@@ -11004,6 +11004,10 @@ html[data-theme="dark"] .banned-chips span {
 .doc-figure {
   margin: 22px auto 28px;
 }
+.is-tri-pilot .doc-cover,
+.is-tri-pilot .doc-cover-frame {
+  cursor: zoom-in;
+}
 .doc-fig-frame {
   position: relative;
   border-radius: 16px;
@@ -11237,6 +11241,22 @@ html[data-theme="dark"] .banned-chips span {
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
   object-fit: contain;
   background: #fff;
+  cursor: zoom-in;
+}
+.img-lightbox.is-detail-zoom .ilb-stage {
+  width: min(1360px, 94vw);
+  height: calc(100vh - 132px);
+  max-width: 94vw;
+  overflow: auto;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+.img-lightbox.is-detail-zoom .ilb-stage img {
+  max-width: none;
+  max-height: none;
+  width: min(1600px, 150vw);
+  margin: 0 auto;
+  cursor: zoom-out;
 }
 .ilb-nav {
   position: absolute;
