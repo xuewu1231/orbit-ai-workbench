@@ -9357,6 +9357,18 @@ html[data-theme="dark"] .banned-chips span {
 .seen-room.is-editing #seen-edit:hover,
 .reader-piece.is-editing #reader-tag-edit:hover { color: var(--bg-card); }
 .seen-edit-actions { display: flex; align-items: center; gap: 12px; padding-top: 4px; }
+.seen-sort { display: flex; gap: 2px; }
+.seen-sort button {
+  border: 0;
+  background: transparent;
+  color: var(--ink-secondary);
+  font: inherit;
+  font-size: 13px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.seen-sort button.is-on { color: var(--ink-primary); background: var(--bg-subtle); font-weight: 600; }
 .seen-edit-hint {
   display: none;
   margin: 8px 0 0;
