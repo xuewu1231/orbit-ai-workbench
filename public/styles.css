@@ -10365,11 +10365,44 @@ html[data-theme="dark"] .banned-chips span {
 .is-tri-pilot[data-right="closed"]:not([data-left="closed"]) .tri-stage-grid {
   grid-template-columns: 226px minmax(0, 888px);
 }
-.is-tri-pilot[data-left="closed"][data-right="closed"] .tri-stage-grid {
-  grid-template-columns: minmax(0, 920px);
+.is-tri-pilot[data-left="closed"][data-right="closed"] {
+  max-width: none;
+  width: min(1480px, calc(100vw - 168px));
 }
+.is-tri-pilot[data-left="closed"][data-right="closed"] .tri-stage-grid,
 .is-tri-pilot[data-left="closed"][data-right="closed"]:has(#reader-sheet[data-measure="wide"]) .tri-stage-grid {
-  grid-template-columns: minmax(0, 1080px);
+  grid-template-columns: minmax(0, 1fr);
+}
+.is-tri-pilot[data-left="closed"][data-right="closed"] .tri-topbar {
+  margin-top: 8px;
+}
+.is-tri-pilot[data-left="closed"][data-right="closed"] .tri-sheet-inner {
+  padding: 18px 28px 36px;
+}
+.is-tri-pilot[data-left="closed"][data-right="closed"] .tri-hero,
+.is-tri-pilot[data-left="closed"][data-right="closed"] .studio-note-shell,
+.is-tri-pilot[data-left="closed"][data-right="closed"] .tri-seq-nav,
+.is-tri-pilot[data-left="closed"][data-right="closed"] .reader-end-bar,
+.is-tri-pilot[data-left="closed"][data-right="closed"] .tri-prose > p,
+.is-tri-pilot[data-left="closed"][data-right="closed"] .tri-prose > ul,
+.is-tri-pilot[data-left="closed"][data-right="closed"] .tri-prose > ol,
+.is-tri-pilot[data-left="closed"][data-right="closed"] .tri-prose > .chapter-h2,
+.is-tri-pilot[data-left="closed"][data-right="closed"] .tri-prose > .chapter-h3,
+.is-tri-pilot[data-left="closed"][data-right="closed"] .tri-prose > .chapter-h4,
+.is-tri-pilot[data-left="closed"][data-right="closed"] .tri-prose > .doc-quote,
+.is-tri-pilot[data-left="closed"][data-right="closed"] .tri-prose > .doc-guide-callout,
+.is-tri-pilot[data-left="closed"][data-right="closed"] .tri-prose > hr,
+.is-tri-pilot[data-left="closed"][data-right="closed"] .tri-prose > .doc-figure,
+.is-tri-pilot[data-left="closed"][data-right="closed"] .tri-prose > .doc-gallery,
+.is-tri-pilot[data-left="closed"][data-right="closed"] .tri-prose > .editorial-diagram,
+.is-tri-pilot[data-left="closed"][data-right="closed"] .tri-prose > .doc-table-wrap,
+.is-tri-pilot[data-left="closed"][data-right="closed"] .tri-prose > .doc-codeblock {
+  max-width: none;
+}
+@media (max-width: 1120px) {
+  .is-tri-pilot[data-left="closed"][data-right="closed"] {
+    width: min(100%, calc(100vw - 28px));
+  }
 }
 
 /* Floating Re-open Edge Tabs When Rails Are Collapsed */
