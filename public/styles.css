@@ -93,6 +93,22 @@ button, input, textarea {
   backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--border-subtle);
 }
+body.is-reading-focus .top-navbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  transform: translateY(-100%);
+  transition: transform 0.28s ease;
+  pointer-events: none;
+}
+body.is-reading-focus .top-navbar.is-peek {
+  transform: translateY(0);
+  pointer-events: auto;
+  box-shadow: var(--shadow-float);
+}
+@media (prefers-reduced-motion: reduce) {
+  body.is-reading-focus .top-navbar { transition: none; }
+}
 
 .scroll-progress-bar {
   position: absolute;
