@@ -404,14 +404,6 @@
     img.src = src;
   }
 
-  function warmPreviews() {
-    document.querySelectorAll('[data-preview-img]').forEach((card) => {
-      warmPreview(card.getAttribute('data-preview-img'));
-    });
-  }
-
-  warmPreviews();
-
   function showPop(card) {
     if (!pop) return;
     const url = card.getAttribute('data-preview-url');
@@ -460,6 +452,7 @@
   if (pop && canHover) {
     document.querySelectorAll('[data-preview-url]').forEach((card) => {
       card.addEventListener('mouseenter', () => {
+        warmPreview(card.getAttribute('data-preview-img'));
         const galleryRoot = card.closest('#vault-gallery-root');
         if (galleryRoot && galleryRoot.getAttribute('data-view') === 'gallery' && card.getAttribute('data-preview-img')) return;
         popCard = card;
