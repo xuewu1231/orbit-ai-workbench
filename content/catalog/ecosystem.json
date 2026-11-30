@@ -807,6 +807,20 @@
       "whenToUse": "已经知道要什么零件，想让它先长出来、再装进现有页面的时候。"
     },
     {
+      "id": "v-metalforge",
+      "shelf": "design",
+      "kind": "webgl-3d",
+      "kindLabel": "3D 空间与着色器",
+      "name": "MetalForge",
+      "tag": "SwiftUI、RN 与网页着色器",
+      "url": "https://metalforge.xyz/?platform=swiftui",
+      "preview": "/previews/metalforge.jpg",
+      "swatches": ["#0C0C0E", "#1A1A1E", "#F4F1EA", "#7C5CFF"],
+      "whyGood": "标注：给 SwiftUI、React Native 和网页用的着色器与动画。官网自己写的是 shaders and animations，一行代码接一个效果，平台可以切。SwiftUI 这一栏现在有四百多个。还在 beta，并带一个 MCP，让 AI 按效果名加进项目。目录里有液态球、全息贴纸、玻璃表单、胶片颗粒、故障文字。",
+      "borrow": ["一个效果一行接入，不要为了一处光晕引进一整套三维引擎", "同一套效果在 SwiftUI、React Native 和网页上各写各的", "给 AI 一条 MCP，按效果名装进去，不要凭截图重画"],
+      "whenToUse": "要给 SwiftUI、React Native 或网页加一处着色器，又不想从零写 Metal 的时候。"
+    },
+    {
       "id": "v-tryspherium",
       "shelf": "design",
       "kind": "webgl-3d",
