@@ -1185,6 +1185,16 @@
     });
     packSeen();
   }
+  const SEEN_SORT_KEY = 'orbit-seen-sort';
+  let seenSort = 'added';
+  try { if (localStorage.getItem(SEEN_SORT_KEY) === 'shelf') seenSort = 'shelf'; } catch (err) {}
+  function paintSeenSort() {
+    document.querySelectorAll('[data-seen-sort]').forEach((btn) => {
+      const on = btn.getAttribute('data-seen-sort') === seenSort;
+      btn.classList.toggle('is-on', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
   function packSeen() {
     if (!seenList) return;
     const n = window.matchMedia('(max-width: 800px)').matches ? 1 : 2;
@@ -1203,7 +1213,13 @@
       }
     }
     const heights = cols.map(() => 0);
-    [...seenHits].sort((a, b) => Number(a.dataset.pack) - Number(b.dataset.pack)).forEach((card) => {
+    [...seenHits].sort((a, b) => {
+      if (seenSort === 'added') {
+        const byAdded = (b.getAttribute('data-added') || '').localeCompare(a.getAttribute('data-added') || '');
+        if (byAdded) return byAdded;
+      }
+      return Number(a.dataset.pack) - Number(b.dataset.pack);
+    }).forEach((card) => {
       if (card.hidden) {
         cols[0].appendChild(card);
         return;
@@ -1214,6 +1230,7 @@
       heights[idx] += card.offsetHeight + 10;
     });
     seenList.classList.add('is-packed');
+    paintSeenSort();
   }
   function cleanTag(raw) {
     return String(raw || '').trim().replace(/[,，"'<>]/g, '');
@@ -1277,6 +1294,13 @@
   if (seenList || document.querySelector('[data-piece]')) {
     loadSeen();
     if (seenList && seenTag !== 'all' && !document.querySelector(`[data-seen-tag="${CSS.escape(seenTag)}"]`)) seenTag = 'all';
+    document.querySelectorAll('[data-seen-sort]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        seenSort = btn.getAttribute('data-seen-sort') === 'shelf' ? 'shelf' : 'added';
+        try { localStorage.setItem(SEEN_SORT_KEY, seenSort); } catch (err) {}
+        packSeen();
+      });
+    });
     if (seenTags) {
       seenTags.addEventListener('click', (e) => {
         const drop = e.target.closest('[data-drop-tag]');
