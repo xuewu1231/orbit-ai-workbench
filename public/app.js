@@ -5005,6 +5005,9 @@
       sheet.setAttribute('data-measure', state.measure);
 
       const bothClosed = state.left === 'closed' && state.right === 'closed';
+      const tuckNav = bothClosed && window.matchMedia('(min-width: 1121px)').matches;
+      document.body.classList.toggle('is-reading-focus', tuckNav);
+      if (!tuckNav) document.querySelector('.top-navbar')?.classList.remove('is-peek');
       document.querySelectorAll('.tri-pane-btn[data-tri-toggle="left"]').forEach((b) =>
         b.classList.toggle('is-on', state.left === 'open')
       );
@@ -5054,6 +5057,22 @@
 
     window.addEventListener('scroll', syncHairlineAndRemain, { passive: true });
     window.addEventListener('resize', syncHairlineAndRemain, { passive: true });
+    window.matchMedia('(min-width: 1121px)').addEventListener('change', applyState);
+
+    document.addEventListener('mousemove', (e) => {
+      if (!document.body.classList.contains('is-reading-focus')) return;
+      const nav = document.querySelector('.top-navbar');
+      if (!nav) return;
+      const box = nav.getBoundingClientRect();
+      const overNav = e.clientY >= box.top && e.clientY <= box.bottom + 8;
+      nav.classList.toggle('is-peek', e.clientY <= 16 || overNav);
+    });
+    document.addEventListener('focusin', (e) => {
+      const nav = document.querySelector('.top-navbar');
+      if (nav && nav.contains(e.target) && document.body.classList.contains('is-reading-focus')) {
+        nav.classList.add('is-peek');
+      }
+    });
 
     document.addEventListener('click', async (e) => {
       const sideBtn = e.target.closest('[data-tri-toggle]');
