@@ -10774,6 +10774,12 @@ html[data-theme="dark"] .banned-chips span {
 .is-tri-pilot .doc-cover.is-slice {
   height: 350px;
 }
+.is-tri-pilot .doc-cover.is-full {
+  height: auto;
+  max-height: none;
+  object-fit: contain;
+  object-position: center top;
+}
 
 .is-tri-pilot .tri-hero,
 .is-tri-pilot .studio-note-shell,
@@ -11016,8 +11022,8 @@ html[data-theme="dark"] .banned-chips span {
   .is-tri-pilot .tri-sheet-inner { padding: 16px 14px 32px; }
   .reader-page-root .reader-hero h1 { font-size: 24px; }
   .reader-page-root.is-tri-pilot .reader-hero > :not(.doc-cover):not(.doc-cover-frame) { padding-right: 0; }
-  .is-tri-pilot .doc-cover,
   .is-tri-pilot .doc-cover.is-slice { max-height: 168px; height: auto; }
+  .is-tri-pilot .doc-cover.is-full { max-height: none; height: auto; object-fit: contain; }
   .stage-wrap, .logo-wall { padding-left: 16px; padding-right: 16px; overflow: hidden; }
   .depot-pulse-bar { max-width: calc(100vw - 32px); }
   .dp-items { flex-wrap: wrap; }
