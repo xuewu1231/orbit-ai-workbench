@@ -16,6 +16,7 @@ audioDuration: 8:00
 originalAuthor: NO1ennn
 originalOrg: X
 sourceUrl: https://x.com/N01ennn/status/2126759995866014141
+cover: "/covers/neon-agent-team.jpg"
 coverAccent: slate
 coverSymbol: rings
 pairedSkill: ""
