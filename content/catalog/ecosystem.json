@@ -311,8 +311,8 @@
       "tag": "Agent 能装的组件库",
       "url": "https://uiarc.dev",
       "preview": "/previews/uiarc.jpg",
-      "swatches": ["#F6F7F9", "#FFFFFF", "#111113", "#5B5BD6"],
-      "whyGood": "标注：给编码 Agent 装进项目的 React 界面库。免费的是菜单、表单、对话框和表格；Pro 是动效更重的组件和整块页面。安装走 shadcn CLI，也有 MCP。每个组件有一份 Markdown，站点有 llms.txt。",
+      "swatches": ["#FFFDF9", "#FFFFFF", "#0B0B0B", "#EFE6CF"],
+      "whyGood": "标注：给编码 Agent 装进项目的 React 界面库。官网自己写的是 “The React UI library your AI agents can build with”。现在有 259 个带动画的组件、133 个区块。免费的是菜单、表单、对话框和表格；Pro 是图表、看板和整块流程，例如营收地球仪、客户星团。安装走 shadcn CLI，也有 MCP。每个组件有一份 Markdown，站点有 llms.txt。",
       "borrow": ["组件页同时给人看和给 Agent 读，不要只放一张图", "免费核心和付费动效分开，先用免费的把结构搭上", "键盘和减弱动效跟着组件走，不要事后补"],
       "whenToUse": "让 Cursor、Claude 或 Codex 按组件名把源码装进现有 shadcn 项目的时候。"
     },
