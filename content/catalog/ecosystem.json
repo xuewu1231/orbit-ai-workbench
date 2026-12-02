@@ -813,7 +813,7 @@
       "kindLabel": "3D 空间与着色器",
       "name": "MetalForge",
       "tag": "SwiftUI、RN 与网页着色器",
-      "url": "https://metalforge.xyz/?platform=swiftui",
+      "url": "https://metalforge.xyz/",
       "preview": "/previews/metalforge.jpg",
       "swatches": ["#0C0C0E", "#1A1A1E", "#F4F1EA", "#7C5CFF"],
       "whyGood": "标注：给 SwiftUI、React Native 和网页用的着色器与动画。官网自己写的是 shaders and animations，一行代码接一个效果，平台可以切。SwiftUI 这一栏现在有四百多个。还在 beta，并带一个 MCP，让 AI 按效果名加进项目。目录里有液态球、全息贴纸、玻璃表单、胶片颗粒、故障文字。",

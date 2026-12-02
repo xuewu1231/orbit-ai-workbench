@@ -1440,6 +1440,14 @@
   let activeLane = 'all';
   let vaultQuery = '';
   let vaultFilterKey = '';
+  const VAULT_ORDER_KEY = 'orbit-vault-order';
+  let vaultOrder = 'module';
+  try {
+    if (localStorage.getItem(VAULT_ORDER_KEY) === 'added') vaultOrder = 'added';
+  } catch (e) {}
+  const timeGrid = $('vault-time');
+  const timeNote = $('vault-time-note');
+  const timeEmpty = $('vault-time-empty');
   function markTabs(tabs, attr, value) {
     tabs.forEach((tab) => {
       const on = tab.getAttribute(attr) === value;
@@ -1476,7 +1484,75 @@
     const on = root.classList.contains('is-open') || root.classList.contains('is-hit');
     btn.setAttribute('aria-expanded', on ? 'true' : 'false');
   }
+  function syncOrderButtons() {
+    document.querySelectorAll('[data-vault-order]').forEach((btn) => {
+      const on = btn.getAttribute('data-vault-order') === vaultOrder;
+      btn.classList.toggle('is-on', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    const root = $('vault-gallery-root');
+    if (root) root.setAttribute('data-order', vaultOrder);
+  }
+  function parkForTime() {
+    if (!timeGrid || timeGrid.dataset.parked === '1') return;
+    const cards = [...document.querySelectorAll('#shelf-design .mark-card')];
+    cards.forEach((card) => {
+      const marker = document.createComment('vault-slot');
+      card.parentNode.insertBefore(marker, card);
+      card.__vaultSlot = marker;
+    });
+    cards.sort((a, b) => {
+      const byAdded = (b.getAttribute('data-added') || '').localeCompare(a.getAttribute('data-added') || '');
+      if (byAdded) return byAdded;
+      const name = (card) => (card.querySelector('h3') ? card.querySelector('h3').textContent : '');
+      return name(a).localeCompare(name(b), 'zh');
+    });
+    cards.forEach((card) => timeGrid.appendChild(card));
+    timeGrid.dataset.parked = '1';
+  }
+  function restoreModule() {
+    if (!timeGrid || timeGrid.dataset.parked !== '1') return;
+    [...timeGrid.querySelectorAll('.mark-card')].forEach((card) => {
+      const marker = card.__vaultSlot;
+      if (marker && marker.parentNode) {
+        marker.parentNode.insertBefore(card, marker);
+        marker.remove();
+      }
+      delete card.__vaultSlot;
+      card.style.display = '';
+    });
+    timeGrid.dataset.parked = '0';
+    timeGrid.hidden = true;
+    if (timeNote) timeNote.hidden = true;
+    if (timeEmpty) timeEmpty.hidden = true;
+  }
+  function paintTime() {
+    const laneOn = activeLane !== 'all';
+    let shown = 0;
+    timeGrid.querySelectorAll('.mark-card').forEach((card) => {
+      const kind = card.getAttribute('data-vault-kind') || '';
+      const okLane = !laneOn || kind === activeLane;
+      const okQ = !vaultQuery || (card.getAttribute('data-vault-search') || '').toLowerCase().includes(vaultQuery);
+      const show = okLane && okQ;
+      card.style.display = show ? '' : 'none';
+      if (show) shown += 1;
+    });
+    document.querySelectorAll('[data-design-lane]').forEach((lane) => {
+      lane.style.display = 'none';
+    });
+    document.querySelectorAll('[data-lane-empty]').forEach((el) => {
+      el.hidden = true;
+    });
+    timeGrid.hidden = shown === 0;
+    if (timeNote) timeNote.hidden = false;
+    if (timeEmpty) timeEmpty.hidden = shown !== 0;
+  }
   function applyVault() {
+    if (vaultOrder === 'added' && timeGrid) {
+      if (timeGrid.dataset.parked !== '1') parkForTime();
+      paintTime();
+      return;
+    }
     const filterKey = activeLane + '|' + vaultQuery;
     const filterChanged = filterKey !== vaultFilterKey;
     vaultFilterKey = filterKey;
@@ -1540,6 +1616,22 @@
       applyVault();
     });
   });
+  document.querySelectorAll('[data-vault-order]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      vaultOrder = btn.getAttribute('data-vault-order') === 'added' ? 'added' : 'module';
+      try { localStorage.setItem(VAULT_ORDER_KEY, vaultOrder); } catch (e) {}
+      syncOrderButtons();
+      if (vaultOrder === 'added') parkForTime();
+      else restoreModule();
+      vaultFilterKey = '';
+      applyVault();
+    });
+  });
+  syncOrderButtons();
+  if (vaultOrder === 'added') {
+    parkForTime();
+    applyVault();
+  }
   if (vaultSearch) vaultSearch.addEventListener('input', (e) => { vaultQuery = e.target.value.trim().toLowerCase(); applyVault(); });
   const vaultParams = new URLSearchParams(window.location.search);
   const urlShelf = vaultParams.get('shelf');
