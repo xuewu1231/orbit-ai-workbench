@@ -3162,21 +3162,23 @@
     ctx.fillText(kicker, innerX + 18, curY + 30);
     curY += 96;
 
-    // Title
-    const titleSize = ratio === '16:9' ? 48 : 52;
+    // Title (auto-scale slightly for longer verbatim podcast quotes so they never cut off mid-sentence)
+    const titleLen = String(opts.title || '').length;
+    const titleSize = titleLen > 48 ? (ratio === '16:9' ? 34 : 38) : titleLen > 32 ? (ratio === '16:9' ? 40 : 44) : ratio === '16:9' ? 48 : 52;
+    const maxTitleLines = titleLen > 48 ? (ratio === '16:9' ? 5 : 7) : 4;
     ctx.font = `800 ${titleSize}px "Plus Jakarta Sans", "PingFang SC", sans-serif`;
     ctx.fillStyle = pal.ink;
-    const titleLines = wrapCanvasText(ctx, opts.title || '', maxW).slice(0, 4);
+    const titleLines = wrapCanvasText(ctx, opts.title || '', maxW).slice(0, maxTitleLines);
     for (const ln of titleLines) {
       ctx.fillText(ln, innerX, curY);
-      curY += titleSize * 1.32;
+      curY += titleSize * 1.36;
     }
 
     // Accent Divider
-    curY += 12;
+    curY += 14;
     ctx.fillStyle = pal.accent;
     ctx.fillRect(innerX, curY, 88, 6);
-    curY += 52;
+    curY += 56;
 
     // Body Copy
     const bodySize = ratio === '16:9' ? 27 : 30;
@@ -6354,3 +6356,417 @@ document.querySelectorAll('[data-jargon-translator]').forEach((card) => {
     }
   });
 })();
+
+/* ============================================================================
+   PODCAST KNOWLEDGE SYSTEM — /podcasts & /read/<podcast-slug>
+   ============================================================================ */
+(function () {
+  const toastEl = document.getElementById('orbit-toast');
+  let podToastTimer = null;
+  function podToast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.hidden = false;
+    toastEl.style.animation = 'none';
+    void toastEl.offsetWidth;
+    toastEl.style.animation = '';
+    clearTimeout(podToastTimer);
+    podToastTimer = setTimeout(() => { toastEl.hidden = true; }, 2300);
+  }
+
+  async function podCopy(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (err) {}
+      document.body.removeChild(ta);
+      return true;
+    }
+  }
+
+  // 1. Copy golden quote buttons (works on both /podcasts and /read/<slug>)
+  document.addEventListener('click', async (e) => {
+    const quoteBtn = e.target.closest('[data-copy-quote]');
+    if (quoteBtn) {
+      e.preventDefault();
+      const text = quoteBtn.getAttribute('data-copy-quote') || '';
+      if (!text) return;
+      await podCopy(text);
+      const orig = quoteBtn.textContent;
+      quoteBtn.textContent = '✓ 已复制';
+      quoteBtn.classList.add('is-done');
+      podToast('✦ 已复制原声金句');
+      setTimeout(() => {
+        quoteBtn.textContent = orig;
+        quoteBtn.classList.remove('is-done');
+      }, 1450);
+      return;
+    }
+
+    const qPromptBtn = e.target.closest('[data-copy-queue-prompt]');
+    if (qPromptBtn) {
+      e.preventDefault();
+      const text = qPromptBtn.getAttribute('data-copy-queue-prompt') || '';
+      if (!text) return;
+      await podCopy(text);
+      const lbl = qPromptBtn.querySelector('.btn-label');
+      if (lbl) {
+        const orig = lbl.textContent;
+        qPromptBtn.classList.add('is-done');
+        lbl.textContent = '已复制指令';
+        setTimeout(() => {
+          qPromptBtn.classList.remove('is-done');
+          lbl.textContent = orig;
+        }, 1500);
+      }
+      podToast('✦ 已复制四层播客总结指令，直接发给 AI 即可');
+    }
+  });
+
+  // 2. Interactive Podcast Action Checklist (persisted in localStorage per slug)
+  const ACT_KEY = 'orbit-pod-actions-v1';
+  const actionBoxes = document.querySelectorAll('.pod-actions-box');
+  if (actionBoxes.length) {
+    let savedActs = {};
+    try { savedActs = JSON.parse(localStorage.getItem(ACT_KEY) || '{}'); } catch (e) {}
+    actionBoxes.forEach((box) => {
+      const checks = [...box.querySelectorAll('.pac-check[data-pod-action]')];
+      const stat = box.querySelector('[data-pod-actions-stat]');
+      const syncStat = () => {
+        const done = checks.filter((c) => c.checked).length;
+        if (stat) stat.textContent = `${done} / ${checks.length} 已完成`;
+      };
+      checks.forEach((chk) => {
+        const key = chk.getAttribute('data-pod-action');
+        if (savedActs[key]) {
+          chk.checked = true;
+          chk.closest('.pac-item')?.classList.add('is-checked');
+        }
+        chk.addEventListener('change', () => {
+          chk.closest('.pac-item')?.classList.toggle('is-checked', chk.checked);
+          if (chk.checked) savedActs[key] = 1;
+          else delete savedActs[key];
+          try { localStorage.setItem(ACT_KEY, JSON.stringify(savedActs)); } catch (e) {}
+          syncStat();
+        });
+      });
+      syncStat();
+    });
+  }
+
+  // 3. /podcasts Room — Search, Tag Filter, Golden Quotes Wall Toggle & Listening Queue
+  const podRoom = document.getElementById('pod-room');
+  if (!podRoom) return;
+
+  const podSearch = document.getElementById('pod-search');
+  const podTags = document.getElementById('pod-tags');
+  const podCards = [...document.querySelectorAll('[data-pod-card]')];
+  const podEmpty = document.getElementById('pod-empty');
+  let activePodTag = new URL(window.location.href).searchParams.get('tag') || 'all';
+  if (activePodTag !== 'all' && !podRoom.querySelector(`[data-pod-tag="${CSS.escape(activePodTag)}"]`)) {
+    activePodTag = 'all';
+  }
+
+  function applyPodFilter() {
+    const q = (podSearch?.value || '').trim().toLowerCase();
+    let visible = 0;
+    podCards.forEach((card) => {
+      const tags = (card.getAttribute('data-tags') || '').split(',').filter(Boolean);
+      const blob = (card.getAttribute('data-search') || '').toLowerCase();
+      const okTag = activePodTag === 'all' || tags.includes(activePodTag);
+      const okQ = !q || blob.includes(q);
+      const show = okTag && okQ;
+      card.hidden = !show;
+      if (show) visible += 1;
+    });
+    if (podEmpty) podEmpty.hidden = visible > 0;
+    podRoom.querySelectorAll('[data-pod-tag]').forEach((tab) => {
+      const on = tab.getAttribute('data-pod-tag') === activePodTag;
+      tab.classList.toggle('is-active', on);
+      tab.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+  }
+
+  function selectPodTag(tag) {
+    activePodTag = tag || 'all';
+    const url = new URL(window.location.href);
+    if (activePodTag === 'all') url.searchParams.delete('tag');
+    else url.searchParams.set('tag', activePodTag);
+    history.replaceState(null, '', url);
+    applyPodFilter();
+  }
+
+  if (podSearch) podSearch.addEventListener('input', applyPodFilter);
+  if (podTags) {
+    podTags.addEventListener('click', (e) => {
+      const tab = e.target.closest('[data-pod-tag]');
+      if (!tab) return;
+      selectPodTag(tab.getAttribute('data-pod-tag'));
+    });
+  }
+  podRoom.addEventListener('click', (e) => {
+    const jump = e.target.closest('[data-pod-tag-jump]');
+    if (!jump) return;
+    selectPodTag(jump.getAttribute('data-pod-tag-jump'));
+    document.getElementById('pod-digest-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  applyPodFilter();
+
+  // Golden Quotes Wall Expand/Collapse
+  const quotesToggle = document.getElementById('pod-quotes-toggle');
+  if (quotesToggle) {
+    const extras = [...document.querySelectorAll('#pod-wall-grid .is-extra-quote')];
+    const total = document.querySelectorAll('#pod-wall-grid .pod-quote-card').length;
+    quotesToggle.addEventListener('click', () => {
+      const expanded = quotesToggle.getAttribute('data-expanded') === 'true';
+      const next = !expanded;
+      extras.forEach((el) => { el.hidden = !next; });
+      quotesToggle.setAttribute('data-expanded', String(next));
+      quotesToggle.textContent = next ? '收起多余金句 ↑' : `展开全部 ${total} 句原声金句 ↓`;
+    });
+  }
+
+  // Listening & Digest Queue (localStorage-backed status edits + custom Xiaoyuzhou links)
+  const QUEUE_KEY = 'orbit-podcast-queue-v1';
+  const queueList = document.getElementById('pod-queue-list');
+  const queueAddForm = document.getElementById('pq-add-form');
+  const queueTabs = document.getElementById('pq-status-tabs');
+  const queueEmpty = document.getElementById('pq-empty');
+  const queueResetBtn = document.getElementById('pq-reset-btn');
+  const queueHeadingCount = document.getElementById('pod-queue-heading-count');
+  const queueTotalStat = document.getElementById('pod-queue-total-stat');
+
+  if (!queueList) return;
+
+  const STATUS_CLS = {
+    'to-summarize': 'st-blue',
+    'to-listen': 'st-amber',
+    listening: 'st-mint',
+    'listened-pending': 'st-slate',
+    digested: 'st-done',
+  };
+
+  function escHtml(str = '') {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function buildQueuePrompt(item) {
+    const lines = [
+      '任务：请帮我把这期小宇宙播客整理成 Orbit 阅读系统的「四层结构播客精读卡」。',
+      `节目与单集：${item.showName || '小宇宙播客'} · 《${item.title || '待补充标题'}》`,
+      `小宇宙链接：${item.url || ''}`,
+      '输出结构要求（四层结构）：\n1. 第一层（三分钟省流卡）：一句话核心结论 + 3 个最反直觉或高价值洞见。\n2. 第二层（可视化框架图）：提炼 1 个最适合画成 SVG 结构图的核心模型。\n3. 第三层（逐章精要 + 时间轴地图）：按节目逻辑拆解核心案例、真实数字与关键时间戳。\n4. 第四层（原声金句卡 + 行动清单）：提炼 6～8 句高浓度原话（附发言人与时间戳），以及 3～4 条结合我做小红书/抖音/AI工作台的可执行动作。',
+    ];
+    return lines.join('\n\n');
+  }
+
+  let queueState = { statuses: {}, custom: [], removed: [] };
+  try {
+    const raw = JSON.parse(localStorage.getItem(QUEUE_KEY) || 'null');
+    if (raw && typeof raw === 'object') {
+      queueState = {
+        statuses: raw.statuses || {},
+        custom: Array.isArray(raw.custom) ? raw.custom : [],
+        removed: Array.isArray(raw.removed) ? raw.removed : [],
+      };
+    }
+  } catch (e) {}
+
+  let activeQueueFilter = 'all';
+
+  function hasQueueMods() {
+    return (
+      Object.keys(queueState.statuses).length > 0 ||
+      queueState.custom.length > 0 ||
+      queueState.removed.length > 0
+    );
+  }
+
+  function saveQueueState() {
+    if (!hasQueueMods()) localStorage.removeItem(QUEUE_KEY);
+    else localStorage.setItem(QUEUE_KEY, JSON.stringify(queueState));
+    if (queueResetBtn) queueResetBtn.hidden = !hasQueueMods();
+  }
+
+  function applySelectTone(sel, status) {
+    Object.values(STATUS_CLS).forEach((c) => sel.classList.remove(c));
+    sel.classList.add(STATUS_CLS[status] || 'st-slate');
+  }
+
+  function createCustomCardEl(item) {
+    const article = document.createElement('article');
+    article.className = 'pq-card is-custom';
+    article.dataset.pqId = item.id;
+    article.dataset.pqStatus = item.status || 'to-summarize';
+    const cls = STATUS_CLS[item.status] || 'st-blue';
+    const promptText = buildQueuePrompt(item);
+    article.innerHTML = `
+      <div class="pq-top">
+        <div class="pq-cover-wrap"><span class="pq-cover is-empty" aria-hidden="true">♪</span></div>
+        <div class="pq-meta">
+          <div class="pq-head-line">
+            <span class="pq-show">${escHtml(item.showName || '小宇宙 · 本地新增')}</span>
+            <select class="pq-status-select ${cls}" data-pq-select aria-label="切换这期播客的状态">
+              <option value="to-summarize"${item.status === 'to-summarize' ? ' selected' : ''}>待总结</option>
+              <option value="to-listen"${item.status === 'to-listen' ? ' selected' : ''}>待听</option>
+              <option value="listening"${item.status === 'listening' ? ' selected' : ''}>在听</option>
+              <option value="listened-pending"${item.status === 'listened-pending' ? ' selected' : ''}>已听待整理</option>
+              <option value="digested"${item.status === 'digested' ? ' selected' : ''}>已消化</option>
+            </select>
+          </div>
+          <h3 class="pq-title">${escHtml(item.title)}</h3>
+          <p class="pq-note">本地加入清单 · 点下方一键复制 AI 四层精读指令</p>
+        </div>
+      </div>
+      <footer class="pq-foot">
+        <div class="pq-tags">
+          <span class="post-tag is-quiet" style="--tag:#2563eb">小宇宙</span>
+        </div>
+        <div class="pq-actions">
+          <button type="button" class="ai-copy-btn sm" data-copy-queue-prompt="${escHtml(promptText)}"><span class="btn-label">复制给 AI 总结</span></button>
+          ${item.url ? `<a class="pq-ext" href="${escHtml(item.url)}" target="_blank" rel="noopener">去小宇宙听 ↗</a>` : ''}
+          <button type="button" class="pq-del-btn" data-pq-remove="${escHtml(item.id)}" title="从清单移除">移除</button>
+        </div>
+      </footer>`;
+    return article;
+  }
+
+  function refreshQueueView() {
+    const cards = [...queueList.querySelectorAll('.pq-card')];
+    const counts = { all: 0, 'to-summarize': 0, 'to-listen': 0, listening: 0, 'listened-pending': 0, digested: 0 };
+    let visible = 0;
+    cards.forEach((card) => {
+      const st = card.dataset.pqStatus || 'to-listen';
+      counts.all += 1;
+      if (counts[st] !== undefined) counts[st] += 1;
+      const show = activeQueueFilter === 'all' || st === activeQueueFilter;
+      card.hidden = !show;
+      if (show) visible += 1;
+    });
+    if (queueEmpty) queueEmpty.hidden = visible > 0;
+    if (queueHeadingCount) queueHeadingCount.textContent = String(counts.all);
+    if (queueTotalStat) queueTotalStat.textContent = String(counts.all);
+    if (queueTabs) {
+      queueTabs.querySelectorAll('[data-pq-count]').forEach((el) => {
+        const key = el.getAttribute('data-pq-count');
+        el.textContent = String(counts[key] || 0);
+      });
+      queueTabs.querySelectorAll('[data-pq-filter]').forEach((tab) => {
+        const on = tab.getAttribute('data-pq-filter') === activeQueueFilter;
+        tab.classList.toggle('is-active', on);
+        tab.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+    }
+    if (queueResetBtn) queueResetBtn.hidden = !hasQueueMods();
+  }
+
+  // Hydrate saved overrides & custom entries
+  queueList.querySelectorAll('.pq-card').forEach((card) => {
+    const id = card.dataset.pqId;
+    if (queueState.removed.includes(id)) {
+      card.remove();
+      return;
+    }
+    const override = queueState.statuses[id];
+    if (override) {
+      card.dataset.pqStatus = override;
+      const sel = card.querySelector('[data-pq-select]');
+      if (sel) {
+        sel.value = override;
+        applySelectTone(sel, override);
+      }
+    }
+  });
+  [...queueState.custom].reverse().forEach((item) => {
+    const el = createCustomCardEl(item);
+    queueList.prepend(el);
+  });
+  refreshQueueView();
+
+  if (queueTabs) {
+    queueTabs.addEventListener('click', (e) => {
+      const tab = e.target.closest('[data-pq-filter]');
+      if (!tab) return;
+      activeQueueFilter = tab.getAttribute('data-pq-filter') || 'all';
+      refreshQueueView();
+    });
+  }
+
+  queueList.addEventListener('change', (e) => {
+    const sel = e.target.closest('[data-pq-select]');
+    if (!sel) return;
+    const card = sel.closest('.pq-card');
+    if (!card) return;
+    const id = card.dataset.pqId;
+    const next = sel.value;
+    card.dataset.pqStatus = next;
+    applySelectTone(sel, next);
+    const customMatch = queueState.custom.find((c) => c.id === id);
+    if (customMatch) customMatch.status = next;
+    else queueState.statuses[id] = next;
+    saveQueueState();
+    refreshQueueView();
+    podToast('✓ 已更新播客状态');
+  });
+
+  queueList.addEventListener('click', (e) => {
+    const delBtn = e.target.closest('[data-pq-remove]');
+    if (!delBtn) return;
+    const id = delBtn.getAttribute('data-pq-remove');
+    queueState.custom = queueState.custom.filter((c) => c.id !== id);
+    delBtn.closest('.pq-card')?.remove();
+    saveQueueState();
+    refreshQueueView();
+    podToast('已从待听清单移除');
+  });
+
+  if (queueAddForm) {
+    queueAddForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const rawInput = (document.getElementById('pq-add-url')?.value || '').trim();
+      const customTitle = (document.getElementById('pq-add-title')?.value || '').trim();
+      const status = document.getElementById('pq-add-status')?.value || 'to-summarize';
+      if (!rawInput) return;
+
+      const urlMatch = rawInput.match(/https?:\/\/[^\s，。；、》」)]+/);
+      const url = urlMatch ? urlMatch[0] : '';
+      let inferredTitle = customTitle;
+      if (!inferredTitle) {
+        const cleaned = rawInput.replace(/https?:\/\/\S+/g, '').replace(/[《》「」【】]/g, ' ').trim();
+        inferredTitle = cleaned ? cleaned.slice(0, 56) : (url ? `小宇宙单集 · ${url.split('/').pop().slice(0, 10)}` : rawInput.slice(0, 56));
+      }
+      const item = {
+        id: 'pq-' + Date.now().toString(36),
+        title: inferredTitle,
+        showName: url.includes('xiaoyuzhoufm.com') ? '小宇宙 · 新增单集' : '播客 · 本地新增',
+        url,
+        status,
+      };
+      queueState.custom.unshift(item);
+      queueList.prepend(createCustomCardEl(item));
+      saveQueueState();
+      refreshQueueView();
+      queueAddForm.reset();
+      podToast('✦ 已加入播客待听 / 待总结清单');
+    });
+  }
+
+  if (queueResetBtn) {
+    queueResetBtn.addEventListener('click', () => {
+      localStorage.removeItem(QUEUE_KEY);
+      window.location.reload();
+    });
+  }
+})();
+

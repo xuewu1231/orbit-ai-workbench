@@ -11,7 +11,7 @@
   - 每条收藏都有「✦ 复制给 AI」（干净纯文本提示词）、悬停网站预览、原站图标、色号一键复制
 - **填空模板**：交接单、反问对齐、岗位卡、收藏卡，填完直接复制给 AI
 - **产品孵化**（`/products`）：已上线、内测中与构想池
-- **看见**（`/curated`）：平时看到、值得再读的东西。上面是帖子（`content/seen/*.md`），下面是文章（`content/curated/*.md`），不分类。
+- **阅读系统**（`/curated`）：文章与帖子（`content/seen/*.md`、`content/curated/*.md`）、独立分目录的**播客精读**（`/podcasts`，数据存放在 `content/podcasts/*.md` 与 `content/podcasts/queue.json`）以及学习站点。
 - **给 AI 读的接口**：`/llms.txt`、`/vault.json`
 
 ## 本地运行
@@ -34,6 +34,7 @@ npm run build   # 导出纯静态站点到 dist/，可直接部署到 Vercel / C
 | 经历 | `content/originals/*.md`（`lane: made / company / method`，公司笔记再写 `module: knowledge / decision / now`；`<!-- PRO_CUT -->` 以下为 Pro 内容） |
 | 看见 · 文章 | `content/curated/*.md`（`studioNoteBody` 为读完留下的笔记） |
 | 看见 · 帖子 | `content/seen/*.md` |
+| 播客精读 / 待听清单 | `content/podcasts/*.md`（四层精读笔记）与 `content/podcasts/queue.json`（待听 / 待总结清单） |
 | 品牌名、定价 | `content/site.json` |
 
 收藏条目的 `shelf` 字段决定放在哪一格（`design` / `learning` / `toolkit`），填了 `url` 会自动使用原站图标，也可以用 `icon` 字段指定图标地址。

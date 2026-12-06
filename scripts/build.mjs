@@ -4,6 +4,7 @@ import { ROOT_DIR, loadAllSiteData } from '../lib/content-loader.mjs';
 import {
   renderHomePage,
   renderCatalogPage,
+  renderPodcastsPage,
   renderAiCodingPage,
   renderCodeVideoPage,
   renderCreatorPage,
@@ -39,6 +40,7 @@ writeRoute('/originals/code-video', renderCodeVideoPage(data));
 writeRoute('/originals/motion-harness', renderCodeVideoPage(data));
 writeRoute('/creator', renderCreatorPage(data));
 writeRoute('/curated', renderCatalogPage(data, 'curated'));
+writeRoute('/podcasts', renderPodcastsPage(data));
 writeRoute('/products', renderProductsPage(data));
 writeRoute('/ecosystem', renderEcosystemPage(data));
 writeRoute('/kit', renderKitPage(data));
