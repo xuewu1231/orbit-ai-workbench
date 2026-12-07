@@ -5,6 +5,7 @@ import { ROOT_DIR, loadAllSiteData } from './lib/content-loader.mjs';
 import {
   renderHomePage,
   renderCatalogPage,
+  renderPodcastsPage,
   renderAiCodingPage,
   renderCodeVideoPage,
   renderCreatorPage,
@@ -219,6 +220,7 @@ const server = http.createServer(async (req, res) => {
     if (pathname === '/originals/code-video' || pathname === '/originals/motion-harness') return sendHtml(res, renderCodeVideoPage(data));
     if (pathname === '/creator') return sendHtml(res, renderCreatorPage(data));
     if (pathname === '/curated') return sendHtml(res, renderCatalogPage(data, 'curated'));
+    if (pathname === '/podcasts') return sendHtml(res, renderPodcastsPage(data));
     if (pathname === '/products') return sendHtml(res, renderProductsPage(data));
     if (pathname === '/ecosystem' || pathname === '/vault') return sendHtml(res, renderEcosystemPage(data));
     if (pathname === '/kit') return sendHtml(res, renderKitPage(data));
