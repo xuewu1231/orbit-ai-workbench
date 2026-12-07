@@ -684,8 +684,9 @@
       click(1280);
       await copyText(cmd);
       const orig = btn.textContent;
-      btn.textContent = '✓';
-      toast('⌘ 已复制：' + cmd);
+      btn.textContent = '✓ 已复制';
+      const preview = String(cmd || '').replace(/\s+/g, ' ').trim();
+      toast('⌘ 已复制：' + (preview.length > 36 ? preview.slice(0, 36) + '…' : preview));
       setTimeout(() => { btn.textContent = orig; }, 1400);
     });
   });

@@ -9005,6 +9005,14 @@ html[data-theme="dark"] .banned-chips span {
   font-size: 13.5px;
   line-height: 1.65;
 }
+.doc-codeblock.is-prompt-block pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-x: visible;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", sans-serif;
+  font-size: 14px;
+  line-height: 1.8;
+}
 
 .reader-end-bar {
   margin-top: 40px;
