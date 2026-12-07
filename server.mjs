@@ -136,10 +136,39 @@ const server = http.createServer(async (req, res) => {
     const urlObj = new URL(req.url || '/', `http://localhost:${PORT}`);
     const pathname = urlObj.pathname.replace(/\/+$/, '') || '/';
 
-    if (req.method === 'POST' && (pathname === '/api/vault-add' || pathname === '/api/subscribe' || pathname === '/api/feedback') && !writesEnabled()) {
+    if (req.method === 'GET' && pathname === '/api/annotations') {
+      const filePath = path.join(DATA_DIR, 'annotations.json');
+      let map = {};
+      if (fs.existsSync(filePath)) {
+        try { map = JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { map = {}; }
+      }
+      return sendJson(res, { ok: true, data: map });
+    }
+
+    if (req.method === 'POST' && (pathname === '/api/vault-add' || pathname === '/api/subscribe' || pathname === '/api/feedback' || pathname === '/api/annotations') && !writesEnabled()) {
       res.writeHead(403, { 'Content-Type': 'application/json; charset=utf-8' });
       res.end(JSON.stringify({ ok: false, error: 'writes-disabled' }));
       return;
+    }
+
+    if (req.method === 'POST' && pathname === '/api/annotations') {
+      const payload = await readRequestBody(req);
+      const slug = String(payload.slug || '').trim();
+      if (slug && payload.entry && typeof payload.entry === 'object') {
+        fs.mkdirSync(DATA_DIR, { recursive: true });
+        const filePath = path.join(DATA_DIR, 'annotations.json');
+        let map = {};
+        if (fs.existsSync(filePath)) {
+          try { map = JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { map = {}; }
+        }
+        map[slug] = {
+          articleNote: String(payload.entry.articleNote || ''),
+          highlights: Array.isArray(payload.entry.highlights) ? payload.entry.highlights.slice(0, 200) : [],
+          updatedAt: new Date().toISOString(),
+        };
+        fs.writeFileSync(filePath, JSON.stringify(map, null, 2), 'utf8');
+      }
+      return sendJson(res, { ok: true });
     }
 
     if (req.method === 'POST' && pathname === '/api/vault-add') {
