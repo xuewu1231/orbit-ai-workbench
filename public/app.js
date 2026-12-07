@@ -3561,6 +3561,7 @@
   $('copy-spoken-prompt')?.addEventListener('click', async () => {
     const sk = depotData.skills?.['xiaohongshu-spoken-pack']?.plainPrompt || '';
     const dna = depotData.creator?.voiceDna?.systemPrompt || '';
+    const refBlock = activeVideoRef ? `\n\n【已挂载的动态视频视觉参考】\n${activeVideoRef.aiPrompt}` : '';
     const boardSummary = [
       `中心命题：${$('ex-center')?.value || ''}`,
       `痛点框：${$('ex-pain')?.value || ''}`,
@@ -3568,8 +3569,8 @@
       `实操框：${$('ex-action')?.value || ''}`,
       `收尾金句：${$('ex-takeaway')?.value || ''}`,
     ].join('\n');
-    await copyPlain(`请根据以下白板节点生成自然口播稿与小红书文案：\n${boardSummary}\n\n${sk}\n\n${dna}`);
-    toast('✦ 已复制「白板转口播稿 + 文风 DNA」完整指令给 AI');
+    await copyPlain(`请根据以下白板节点生成自然口播稿与小红书文案：\n${boardSummary}${refBlock}\n\n${sk}\n\n${dna}`);
+    toast(activeVideoRef ? `✦ 已复制「白板转口播 + 视觉参考 + 文风 DNA」指令` : '✦ 已复制「白板转口播稿 + 文风 DNA」完整指令给 AI');
   });
 
   // Teleprompter Smooth Auto-Scroll
@@ -3820,10 +3821,11 @@
   $('copy-topic-brainstorm')?.addEventListener('click', async () => {
     const topic = triInput.value.trim();
     const dna = depotData.creator?.voiceDna?.systemPrompt || '';
+    const refBlock = activeVideoRef ? `\n\n同时请严格对齐我已挂载的视觉参考样本：\n${activeVideoRef.aiPrompt}` : '';
     await copyPlain(
-      `我正在筹备一期 AI 自媒体视频，初步方向是：「${topic}」。\n请结合「热门痛点 × 我的实战体感 × AI 硬核增量」帮我发散 5 个高完播率切入角度（包含：踩坑劝退切角、三格白板拆解切角、前后反差切角），并为每个切角写出前 3 秒开口第一句话。\n\n${dna}`
+      `我正在筹备一期 AI 自媒体视频，初步方向是：「${topic}」。\n请结合「热门痛点 × 我的实战体感 × AI 硬核增量」帮我发散 5 个高完播率切入角度（包含：踩坑劝退切角、三格白板拆解切角、前后反差切角），并为每个切角写出前 3 秒开口第一句话。${refBlock}\n\n${dna}`
     );
-    toast('✦ 已复制选题切角发散指令给 AI');
+    toast(activeVideoRef ? `✦ 已复制选题发散指令（已附带「${activeVideoRef.title.slice(0, 12)}…」视觉参考）` : '✦ 已复制选题切角发散指令给 AI');
   });
 
   // Inject Hook from Hook Vault into Step 2 Script
@@ -3836,6 +3838,374 @@
       $('step-teleprompter')?.scrollIntoView({ behavior: 'smooth' });
       toast('↑ 已将该黄金钩子塞进 Step 2 口播稿第一句！');
     });
+  });
+
+  /* -------------------------------------------------------------------------
+     4B. Dynamic Video Language Visual Reference Vault (/creator#video-ref-vault)
+     ----------------------------------------------------------------------- */
+  let activeVideoRef = null;
+  const videoRefs = depotData.videoRefs || [];
+  const vrefBasePath = (window.__BASE_PATH__ || '').replace(/\/+$/, '');
+  const vrefWithBase = (p) => (p && vrefBasePath && p.startsWith('/') && !p.startsWith(vrefBasePath + '/') ? `${vrefBasePath}${p}` : p || '');
+
+  const vrefCards = [...document.querySelectorAll('.vref-card')];
+  const vrefCountEl = $('vref-match-count');
+  const vrefEmptyEl = $('vref-empty');
+  const vrefActiveBanner = $('vref-active-banner');
+  const vrefActiveText = $('vref-active-text');
+  let selectedVrefDim = 'all';
+  let selectedVrefCraft = 'all';
+
+  function applyVrefFilters() {
+    let shown = 0;
+    vrefCards.forEach((card) => {
+      const dims = (card.getAttribute('data-vref-dims') || '').split(',').filter(Boolean);
+      const craft = card.getAttribute('data-vref-craft') || '';
+      const okDim = selectedVrefDim === 'all' || dims.includes(selectedVrefDim);
+      const okCraft = selectedVrefCraft === 'all' || craft === selectedVrefCraft;
+      const visible = okDim && okCraft;
+      card.hidden = !visible;
+      if (visible) shown += 1;
+    });
+    if (vrefCountEl) vrefCountEl.textContent = `显示 ${shown} / ${vrefCards.length} 条资产`;
+    if (vrefEmptyEl) vrefEmptyEl.hidden = shown > 0;
+  }
+
+  document.querySelectorAll('[data-vref-filter-dim]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selectedVrefDim = btn.getAttribute('data-vref-filter-dim') || 'all';
+      document.querySelectorAll('[data-vref-filter-dim]').forEach((b) => b.classList.toggle('is-on', b === btn));
+      applyVrefFilters();
+    });
+  });
+
+  document.querySelectorAll('[data-vref-filter-craft]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selectedVrefCraft = btn.getAttribute('data-vref-filter-craft') || 'all';
+      document.querySelectorAll('[data-vref-filter-craft]').forEach((b) => b.classList.toggle('is-on', b === btn));
+      applyVrefFilters();
+    });
+  });
+
+  $('vref-reset-filters')?.addEventListener('click', () => {
+    selectedVrefDim = 'all';
+    selectedVrefCraft = 'all';
+    document.querySelectorAll('[data-vref-filter-dim]').forEach((b) => b.classList.toggle('is-on', b.getAttribute('data-vref-filter-dim') === 'all'));
+    document.querySelectorAll('[data-vref-filter-craft]').forEach((b) => b.classList.toggle('is-on', b.getAttribute('data-vref-filter-craft') === 'all'));
+    applyVrefFilters();
+  });
+
+  // Inline 5-tile keyframe scrubber on every card
+  vrefCards.forEach((card) => {
+    const stageImg = card.querySelector('.vref-stage-img');
+    const capTc = card.querySelector('.vref-cap-tc');
+    const capText = card.querySelector('.vref-cap-text');
+    const thumbs = [...card.querySelectorAll('.vref-thumb')];
+    thumbs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const thumbImg = btn.querySelector('img');
+        if (stageImg && thumbImg) stageImg.src = thumbImg.src;
+        const tc = btn.getAttribute('data-frame-tc') || 'COVER';
+        const label = btn.getAttribute('data-frame-label') || '';
+        const note = btn.getAttribute('data-frame-note') || '';
+        if (capTc) capTc.textContent = tc;
+        if (capText) capText.textContent = note ? `${label} · ${note}` : label;
+        thumbs.forEach((t) => t.classList.toggle('is-active', t === btn));
+      });
+    });
+  });
+
+  // Clickable HEX palette swatches
+  document.addEventListener('click', async (e) => {
+    const sw = e.target.closest('[data-copy-hex]');
+    if (!sw) return;
+    const hex = sw.getAttribute('data-copy-hex') || '';
+    if (!hex) return;
+    await copyPlain(hex);
+    toast(`✓ 已复制配色色值 ${hex}`);
+  });
+
+  function mountVideoRef(vr, injectIntoScript = true) {
+    activeVideoRef = vr || null;
+    vrefCards.forEach((c) => c.classList.toggle('is-mounted', Boolean(vr && c.getAttribute('data-vref-id') === vr.id)));
+    if (vrefActiveBanner && vrefActiveText) {
+      if (vr) {
+        vrefActiveText.textContent = `当前挂载视觉参考：${vr.title}（${vr.craft}）· 下方复制选题/口播 AI 指令时将自动附带它的 4 维视听语法`;
+        vrefActiveBanner.hidden = false;
+      } else {
+        vrefActiveBanner.hidden = true;
+      }
+    }
+    if (vr && injectIntoScript && scriptInput) {
+      const cueLine = `[视觉参考：${vr.title}｜${vr.craft}｜配色 ${(vr.palette || []).join(' ')}]`;
+      const hookLine = vr.hookSeed ? `[参考开场钩子] ${vr.hookSeed}` : '';
+      const cleanOld = scriptInput.value.replace(/^\[视觉参考：[^\n]+\]\n(?:\[参考开场钩子\][^\n]+\n\n)?/, '');
+      scriptInput.value = `${cueLine}\n${hookLine ? hookLine + '\n\n' : '\n'}${cleanOld}`;
+      renderTeleprompterScript();
+      $('step-teleprompter')?.scrollIntoView({ behavior: 'smooth' });
+      toast(`↓ 已挂载「${vr.title.slice(0, 14)}…」并带入下方口播流`);
+    }
+  }
+
+  $('vref-clear-active')?.addEventListener('click', () => {
+    mountVideoRef(null, false);
+    toast('已清除当前挂载的视觉参考');
+  });
+
+  // Card 1-click Copy AI Prompt & Apply to Pipeline
+  document.querySelectorAll('[data-vref-copy]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = btn.getAttribute('data-vref-copy');
+      const vr = videoRefs.find((x) => x.id === id);
+      if (!vr || !vr.aiPrompt) return;
+      const orig = btn.querySelector('.btn-label')?.textContent || '复制给 AI 借鉴';
+      await copyPlain(vr.aiPrompt);
+      flashDone(btn, '已复制指令', orig);
+      toast(`✦ 已复制「${vr.title.slice(0, 14)}…」的 4 维视听借鉴指令`);
+    });
+  });
+
+  document.querySelectorAll('[data-vref-apply]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-vref-apply');
+      const vr = videoRefs.find((x) => x.id === id);
+      if (vr) mountVideoRef(vr, true);
+    });
+  });
+
+  // 4D Inspector Modal (#video-ref-modal)
+  const vrefModal = $('video-ref-modal');
+  let modalActiveVref = null;
+
+  function openVrefInspector(vr) {
+    if (!vrefModal || !vr) return;
+    modalActiveVref = vr;
+    if ($('vrm-craft')) $('vrm-craft').textContent = vr.craft || '';
+    if ($('vrm-duration')) $('vrm-duration').textContent = `${vr.platform || ''} · ${vr.duration || ''}`;
+    if ($('vrm-title')) $('vrm-title').textContent = vr.title || '';
+    if ($('vrm-creator')) $('vrm-creator').textContent = `${vr.creator || ''} · 收录于 ${vr.added || ''}`;
+
+    const palEl = $('vrm-palette');
+    if (palEl) {
+      palEl.innerHTML = (vr.palette || [])
+        .map((hex) => `<button type="button" class="vrm-hex-pill" style="--sw:${hex}" data-copy-hex="${hex}"><i></i>${hex}</button>`)
+        .join('');
+    }
+
+    const frames = [
+      {
+        src: vrefWithBase(vr.cover),
+        tc: 'COVER',
+        label: '原片封面',
+        note: vr.breakdown?.cover?.structure || vr.oneLiner || '',
+      },
+      ...(vr.keyframes || []).map((kf) => ({
+        src: vrefWithBase(kf.src),
+        tc: kf.tc,
+        label: kf.label,
+        note: kf.note,
+      })),
+    ];
+
+    function setModalFrame(idx) {
+      const fr = frames[idx] || frames[0];
+      if (!fr) return;
+      if ($('vrm-main-img')) {
+        $('vrm-main-img').src = fr.src;
+        $('vrm-main-img').alt = fr.label;
+      }
+      if ($('vrm-main-tc')) $('vrm-main-tc').textContent = fr.tc;
+      if ($('vrm-main-label')) $('vrm-main-label').textContent = fr.label;
+      if ($('vrm-main-note')) $('vrm-main-note').textContent = fr.note;
+      $('vrm-thumbs')?.querySelectorAll('.vref-thumb').forEach((b, i) => b.classList.toggle('is-active', i === idx));
+    }
+
+    const thumbsEl = $('vrm-thumbs');
+    if (thumbsEl) {
+      thumbsEl.innerHTML = '';
+      frames.forEach((fr, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `vref-thumb${idx === 0 ? ' is-active' : ''}`;
+        const im = document.createElement('img');
+        im.src = fr.src;
+        im.alt = fr.label;
+        const sp = document.createElement('span');
+        sp.textContent = fr.tc === 'COVER' ? '封面' : fr.tc;
+        b.appendChild(im);
+        b.appendChild(sp);
+        b.addEventListener('click', () => setModalFrame(idx));
+        thumbsEl.appendChild(b);
+      });
+    }
+    setModalFrame(0);
+
+    const extEl = $('vrm-ext-links');
+    if (extEl) {
+      extEl.innerHTML = '';
+      if (vr.sourceUrl) {
+        const a = document.createElement('a');
+        a.href = vr.sourceUrl;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.className = 'soft-pill-btn sm';
+        a.textContent = '跳转查看原视频 ↗';
+        extEl.appendChild(a);
+      }
+      if (vr.relatedArticleSlug) {
+        const a2 = document.createElement('a');
+        a2.href = vrefWithBase(`/read/${vr.relatedArticleSlug}`);
+        a2.className = 'soft-pill-btn sm';
+        a2.textContent = '打开站内图文精读 →';
+        extEl.appendChild(a2);
+      }
+    }
+
+    const cov = vr.breakdown?.cover || {};
+    if ($('vrm-cover-structure')) $('vrm-cover-structure').textContent = cov.structure || '';
+    if ($('vrm-cover-typo')) $('vrm-cover-typo').textContent = cov.typography ? `字效与层级：${cov.typography}` : '';
+    if ($('vrm-cover-takeaway')) $('vrm-cover-takeaway').textContent = cov.takeaway ? `可迁移规律：${cov.takeaway}` : '';
+
+    const motionEl = $('vrm-motion-list');
+    if (motionEl) {
+      motionEl.innerHTML = '';
+      (vr.breakdown?.motion || []).forEach((item) => {
+        const li = document.createElement('li');
+        li.textContent = item;
+        motionEl.appendChild(li);
+      });
+    }
+
+    const fxEl = $('vrm-fx-list');
+    if (fxEl) {
+      fxEl.innerHTML = '';
+      (vr.breakdown?.fx || []).forEach((item) => {
+        const li = document.createElement('li');
+        li.textContent = item;
+        fxEl.appendChild(li);
+      });
+    }
+
+    const pacingEl = $('vrm-pacing-grid');
+    if (pacingEl) {
+      const p = vr.breakdown?.pacing || {};
+      const rows = [
+        ['前 3 秒钩子', p.hookType],
+        ['切镜节奏', p.cutCadence],
+        ['声音卡点', p.audioCue],
+        ['复刻工具链', p.replicateWith],
+      ].filter(([, v]) => v);
+      pacingEl.innerHTML = '';
+      rows.forEach(([k, v]) => {
+        const row = document.createElement('div');
+        row.className = 'vrm-pacing-row';
+        const sp = document.createElement('span');
+        sp.textContent = k;
+        const st = document.createElement('strong');
+        st.textContent = v;
+        row.appendChild(sp);
+        row.appendChild(st);
+        pacingEl.appendChild(row);
+      });
+    }
+
+    if ($('vrm-prompt-text')) $('vrm-prompt-text').value = vr.aiPrompt || '';
+    vrefModal.hidden = false;
+  }
+
+  document.querySelectorAll('[data-vref-inspect]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-vref-inspect');
+      const vr = videoRefs.find((x) => x.id === id);
+      if (vr) openVrefInspector(vr);
+    });
+  });
+
+  $('vrm-copy-prompt')?.addEventListener('click', async () => {
+    const txt = $('vrm-prompt-text')?.value || '';
+    if (!txt) return;
+    await copyPlain(txt);
+    flashDone($('vrm-copy-prompt'), '已复制指令', '复制这条给 AI 借鉴');
+    toast('✦ 已复制该爆款视频的 4 维借鉴指令');
+  });
+
+  $('vrm-send-pipeline')?.addEventListener('click', () => {
+    if (!modalActiveVref) return;
+    if (vrefModal) vrefModal.hidden = true;
+    mountVideoRef(modalActiveVref, true);
+  });
+
+  // Quick Intake Modal (#video-ref-intake-modal)
+  const intakeModal = $('video-ref-intake-modal');
+  const vriTitle = $('vri-title');
+  const vriUrl = $('vri-url');
+  const vriCraft = $('vri-craft');
+  const vriWhy = $('vri-why');
+  const vriOutput = $('vri-output');
+
+  function syncIntakePrompt() {
+    if (!vriOutput) return;
+    const basePrompt = depotData.videoRefIntakePrompt || '';
+    const t = vriTitle?.value.trim() || '（待补充爆款标题）';
+    const u = vriUrl?.value.trim() || '（粘贴爆款视频链接或附 3–4 张关键帧截图）';
+    const c = vriCraft?.value || '代码动画';
+    const w = vriWhy?.value.trim() || '重点拆解它的封面结构、动画转场、特效克制与节奏卡点';
+    vriOutput.value = `【收录新爆款到 Orbit 动态视频语言视觉参考库】\n视频名称：${t}\n视频链接：${u}\n预计制作工艺：${c}\n我想重点借鉴的亮点：${w}\n\n${basePrompt}`;
+  }
+
+  $('open-vref-intake-btn')?.addEventListener('click', () => {
+    syncIntakePrompt();
+    if (intakeModal) intakeModal.hidden = false;
+  });
+  [vriTitle, vriUrl, vriCraft, vriWhy].forEach((el) => el?.addEventListener('input', syncIntakePrompt));
+
+  $('vri-copy-intake')?.addEventListener('click', async () => {
+    syncIntakePrompt();
+    await copyPlain(vriOutput?.value || '');
+    flashDone($('vri-copy-intake'), '已复制指令', '复制入库拆解指令给 AI');
+    toast('✦ 已复制入库拆解指令，直接粘贴发给 AI 即可生成标准卡片');
+  });
+
+  $('vri-copy-json')?.addEventListener('click', async () => {
+    const slug = `vref-${Date.now().toString(36).slice(-5)}`;
+    const tpl = {
+      id: slug,
+      title: vriTitle?.value.trim() || '爆款视频名称',
+      creator: '作者 (@handle)',
+      platform: 'X / YouTube / B站 / 小红书',
+      duration: '01:00',
+      added: new Date().toISOString().slice(0, 10),
+      craft: vriCraft?.value || '代码动画',
+      craftKey: 'code-motion',
+      borrowDims: ['cover', 'motion', 'fx', 'pacing'],
+      borrowLabels: ['封面结构', '动效转场', '特效包装', '节奏剪辑'],
+      sourceUrl: vriUrl?.value.trim() || 'https://...',
+      relatedArticleSlug: '',
+      cover: '/covers/your-video-cover.jpg',
+      palette: ['#0B0D12', '#F7F4EC', '#2563EB', '#F59E0B'],
+      oneLiner: vriWhy?.value.trim() || '一句话总结它最值得借鉴的视听语言',
+      keyframes: [
+        { src: '/articles/your-slug/01.jpg', tc: '00:03', label: '前 3 秒钩子帧', note: '说明抓人点' },
+        { src: '/articles/your-slug/02.jpg', tc: '00:15', label: '核心动效帧', note: '说明动画与转场' },
+      ],
+      breakdown: {
+        cover: { structure: '', typography: '', takeaway: '' },
+        motion: ['', ''],
+        fx: ['', ''],
+        pacing: { hookType: '', cutCadence: '', audioCue: '', replicateWith: '' },
+      },
+      hookSeed: '',
+      aiPrompt: '',
+    };
+    await copyPlain(JSON.stringify(tpl, null, 2));
+    toast('✓ 已复制 video-refs.json 标准条目模板');
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (vrefModal && !vrefModal.hidden) vrefModal.hidden = true;
+      if (intakeModal && !intakeModal.hidden) intakeModal.hidden = true;
+    }
   });
 
   // Check if Signals were sent over from /originals
