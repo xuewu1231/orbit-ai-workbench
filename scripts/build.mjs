@@ -65,6 +65,7 @@ const CONTEXT_DIR = path.join(DIST_DIR, 'context');
 fs.mkdirSync(CONTEXT_DIR, { recursive: true });
 fs.writeFileSync(path.join(CONTEXT_DIR, 'design.txt'), renderRoleContextTxt(data, 'design'), 'utf8');
 fs.writeFileSync(path.join(CONTEXT_DIR, 'creator.txt'), renderRoleContextTxt(data, 'creator'), 'utf8');
+fs.writeFileSync(path.join(CONTEXT_DIR, 'video-refs.txt'), renderRoleContextTxt(data, 'video-refs'), 'utf8');
 fs.writeFileSync(path.join(CONTEXT_DIR, 'skills.txt'), renderRoleContextTxt(data, 'skills'), 'utf8');
 
 const SKILLS_OUT_DIR = path.join(DIST_DIR, 'skills');
@@ -84,5 +85,5 @@ fs.writeFileSync(
 );
 
 console.log(
-  `Built ${data.allArticles.length + 6} pages + llms.txt + context/{design,creator,skills}.txt + ${(data.skills || []).length} skills + vault.json into ${DIST_DIR}`
+  `Built ${data.allArticles.length + 6} pages + llms.txt + context/{design,creator,video-refs,skills}.txt + ${(data.skills || []).length} skills + vault.json into ${DIST_DIR}`
 );

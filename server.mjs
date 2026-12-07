@@ -199,6 +199,11 @@ const server = http.createServer(async (req, res) => {
       res.end(renderRoleContextTxt(data, 'creator'));
       return;
     }
+    if (pathname === '/context/video-refs.txt') {
+      res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end(renderRoleContextTxt(data, 'video-refs'));
+      return;
+    }
     if (pathname === '/context/skills.txt') {
       res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
       res.end(renderRoleContextTxt(data, 'skills'));
