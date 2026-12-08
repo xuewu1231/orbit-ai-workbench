@@ -5596,6 +5596,26 @@ html[data-theme="dark"] .td-stage-surface {
   line-height: 1.6;
 }
 
+.td-empty-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+.td-day-group.is-carryover {
+  margin-top: 18px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border-subtle);
+}
+
+.td-day-group.is-carryover .td-day-group-head {
+  border-bottom-color: transparent;
+  padding-bottom: 4px;
+}
+
 /* Single Task Row */
 @keyframes tdRowEnter {
   from {
