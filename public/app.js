@@ -5973,16 +5973,42 @@
     t._tdTimer = setTimeout(() => { t.hidden = true; }, 2200);
   }
 
+  const MIGRATED_KEY = 'orbit-memos-migrated-v19';
+
+  function normalizeDayString(val) {
+    if (typeof val !== 'string') return '';
+    const m = val.trim().match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+    if (!m) return '';
+    return `${m[1]}-${pad2(Number(m[2]))}-${pad2(Number(m[3]))}`;
+  }
+
+  function decodeLegacyTimestamp(id) {
+    if (typeof id !== 'string' || id.startsWith('td-') || !/^[a-z0-9]{10,16}$/i.test(id)) return 0;
+    const ms = parseInt(id.slice(0, 8), 36);
+    const minTs = Date.UTC(2024, 0, 1);
+    const maxTs = Date.now() + 86400000;
+    return Number.isFinite(ms) && ms >= minTs && ms <= maxTs ? ms : 0;
+  }
+
   /* Backward-compatible Item Normalization */
   function normalizeItem(raw, fallbackIdx = 0) {
-    if (!raw || typeof raw !== 'object' || typeof raw.text !== 'string') return null;
-    const text = raw.text.trim();
+    if (!raw || typeof raw !== 'object') return null;
+    const rawImages = Array.isArray(raw.images)
+      ? raw.images.filter((id) => typeof id === 'string' && id).slice(0, IMAGE_CAP)
+      : [];
+    const rawText = typeof raw.text === 'string' ? raw.text.trim() : '';
+    const text = rawText || (rawImages.length ? '截图备忘' : '');
     if (!text) return null;
+    const id = typeof raw.id === 'string' && raw.id ? raw.id : newId('td');
+    const legacyMs = !raw.createdAt ? decodeLegacyTimestamp(id) : 0;
+    const fallbackCreated = legacyMs
+      ? new Date(legacyMs).toISOString()
+      : new Date(Date.now() - (fallbackIdx + 1) * 1000).toISOString();
     const item = {
-      id: typeof raw.id === 'string' && raw.id ? raw.id : newId('td'),
+      id,
       text: text.slice(0, 200),
       done: Boolean(raw.done),
-      day: typeof raw.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.day) ? raw.day : '',
+      day: normalizeDayString(raw.day),
       timeSlot: ['morning', 'afternoon', 'evening'].includes(raw.timeSlot) ? raw.timeSlot : '',
       dueTime: typeof raw.dueTime === 'string' && /^\d{2}:\d{2}$/.test(raw.dueTime) ? raw.dueTime : '',
       priority: [1, 2, 3].includes(Number(raw.priority)) ? Number(raw.priority) : 0,
@@ -6001,21 +6027,17 @@
             .slice(0, 40)
         : [],
       link: typeof raw.link === 'string' ? raw.link.trim().slice(0, 500) : '',
-      images: Array.isArray(raw.images)
-        ? raw.images.filter((id) => typeof id === 'string' && id).slice(0, IMAGE_CAP)
-        : [],
-      createdAt:
-        typeof raw.createdAt === 'string' && raw.createdAt
-          ? raw.createdAt
-          : new Date(Date.now() - (fallbackIdx + 1) * 1000).toISOString(),
+      images: rawImages,
+      createdAt: typeof raw.createdAt === 'string' && raw.createdAt ? raw.createdAt : fallbackCreated,
       completedAt: typeof raw.completedAt === 'string' ? raw.completedAt : '',
     };
     return item;
   }
 
-  /* State Initialization */
+  /* State Initialization & One-Time Legacy Sync */
   let items = [];
   let dayNotes = {};
+  let legacySyncedCount = 0;
   try {
     const saved = JSON.parse(localStorage.getItem(ITEMS_KEY) || '[]');
     if (Array.isArray(saved)) {
@@ -6025,6 +6047,27 @@
   try {
     const savedNotes = JSON.parse(localStorage.getItem(DAYNOTES_KEY) || '{}');
     if (savedNotes && typeof savedNotes === 'object') dayNotes = savedNotes;
+  } catch (e) {}
+
+  try {
+    if (localStorage.getItem(MIGRATED_KEY) !== '1') {
+      const t0 = todayStamp(0);
+      items.forEach((it) => {
+        if (!it.day) {
+          if (!it.done) {
+            it.day = t0;
+          } else {
+            const legacyMs = decodeLegacyTimestamp(it.id);
+            it.day = legacyMs ? stampFromDate(new Date(legacyMs)) : t0;
+          }
+          legacySyncedCount += 1;
+        }
+      });
+      if (legacySyncedCount > 0) {
+        localStorage.setItem(ITEMS_KEY, JSON.stringify(items));
+      }
+      localStorage.setItem(MIGRATED_KEY, '1');
+    }
   } catch (e) {}
 
   let view = 'today'; // 'today' | 'tomorrow' | 'week' | 'all' | 'inbox' | 'day'
@@ -7277,7 +7320,13 @@
 
     /* Render Open List (Flat for single-day/inbox, Date-Grouped for week/all) */
     if (openContainer) {
-      if (!openScope.length) {
+      const overdueOpen =
+        view === 'today'
+          ? sortItems(overdueItems.filter((i) => matchesFilter(i) && matchesSearch(i)))
+          : [];
+      const inboxOpenCount = items.filter((i) => !i.done && !i.day).length;
+
+      if (!openScope.length && !overdueOpen.length) {
         const empty = document.createElement('div');
         empty.className = 'td-empty-state';
         if (query || filterMode !== 'all') {
@@ -7286,6 +7335,39 @@
           empty.innerHTML = '<strong>这一天的待办已全部清完</strong><p>有新想法时，直接在上方输入框回车就能置顶添加。</p>';
         } else {
           empty.innerHTML = `<strong>${singleDay ? `${shortDayLabel(singleDay)}还空着` : '还没有待办记录'}</strong><p>在最上面的输入框写下第一件要做的事，回车立即出现在最顶部。</p>`;
+          if (view === 'today' && inboxOpenCount > 0) {
+            const ops = document.createElement('div');
+            ops.className = 'td-empty-actions';
+            const syncBtn = document.createElement('button');
+            syncBtn.type = 'button';
+            syncBtn.className = 'td-overdue-btn is-primary';
+            syncBtn.textContent = `把未排期的 ${inboxOpenCount} 条待办同步到今天`;
+            syncBtn.addEventListener('click', () => {
+              let moved = 0;
+              items.forEach((it) => {
+                if (!it.done && !it.day) {
+                  it.day = t0;
+                  moved += 1;
+                }
+              });
+              if (moved) {
+                saveAll();
+                render();
+                showToast(`已将 ${moved} 条未排期待办同步到今天`);
+              }
+            });
+            const goBtn = document.createElement('button');
+            goBtn.type = 'button';
+            goBtn.className = 'td-overdue-btn';
+            goBtn.textContent = '去未排期查看';
+            goBtn.addEventListener('click', () => {
+              view = 'inbox';
+              syncComposerDayToView(true);
+              render();
+            });
+            ops.append(syncBtn, goBtn);
+            empty.appendChild(ops);
+          }
         }
         openContainer.replaceChildren(empty);
       } else if (view === 'week' || view === 'all') {
@@ -7341,10 +7423,36 @@
         });
         openContainer.replaceChildren(frag);
       } else {
-        const ul = document.createElement('ul');
-        ul.className = 'td-list';
-        openScope.forEach((it, idx) => ul.appendChild(buildTaskRow(it, idx, openScope, false)));
-        openContainer.replaceChildren(ul);
+        const frag = document.createDocumentFragment();
+        if (openScope.length) {
+          const ul = document.createElement('ul');
+          ul.className = 'td-list';
+          openScope.forEach((it, idx) => ul.appendChild(buildTaskRow(it, idx, openScope, false)));
+          frag.appendChild(ul);
+        }
+        if (overdueOpen.length) {
+          const carrySec = document.createElement('section');
+          carrySec.className = 'td-day-group is-carryover';
+          const head = document.createElement('div');
+          head.className = 'td-day-group-head';
+          const title = document.createElement('span');
+          title.className = 'td-day-group-title';
+          title.innerHTML = `此前日期遗留未完成 <small>${overdueOpen.length} 项 · 可直接处理或顺延到今天</small>`;
+          const moveAll = document.createElement('button');
+          moveAll.type = 'button';
+          moveAll.className = 'td-day-group-add';
+          moveAll.textContent = '全部移到今天 →';
+          moveAll.addEventListener('click', () => {
+            if (rolloverBtn) rolloverBtn.click();
+          });
+          head.append(title, moveAll);
+          const ul = document.createElement('ul');
+          ul.className = 'td-list';
+          overdueOpen.forEach((it, idx) => ul.appendChild(buildTaskRow(it, idx, overdueOpen, true)));
+          carrySec.append(head, ul);
+          frag.appendChild(carrySec);
+        }
+        openContainer.replaceChildren(frag);
       }
     }
 
@@ -7781,6 +7889,9 @@
 
   syncComposerDayToView(true);
   render();
+  if (legacySyncedCount > 0) {
+    showToast(`已自动同步此前 ${legacySyncedCount} 条旧版待办到日期视图`);
+  }
 })();
 
 document.querySelectorAll('[data-jargon-translator]').forEach((card) => {
