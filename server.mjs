@@ -145,7 +145,24 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, { ok: true, data: map });
     }
 
-    if (req.method === 'POST' && (pathname === '/api/vault-add' || pathname === '/api/subscribe' || pathname === '/api/feedback' || pathname === '/api/annotations') && !writesEnabled()) {
+    if (req.method === 'GET' && pathname === '/api/todos') {
+      const filePath = path.join(DATA_DIR, 'todos.json');
+      let store = { items: [], dayNotes: {} };
+      if (fs.existsSync(filePath)) {
+        try {
+          const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+          if (parsed && typeof parsed === 'object') {
+            store = {
+              items: Array.isArray(parsed.items) ? parsed.items : [],
+              dayNotes: parsed.dayNotes && typeof parsed.dayNotes === 'object' ? parsed.dayNotes : {},
+            };
+          }
+        } catch {}
+      }
+      return sendJson(res, { ok: true, data: store });
+    }
+
+    if (req.method === 'POST' && (pathname === '/api/vault-add' || pathname === '/api/subscribe' || pathname === '/api/feedback' || pathname === '/api/annotations' || pathname === '/api/todos') && !writesEnabled()) {
       res.writeHead(403, { 'Content-Type': 'application/json; charset=utf-8' });
       res.end(JSON.stringify({ ok: false, error: 'writes-disabled' }));
       return;
@@ -167,6 +184,21 @@ const server = http.createServer(async (req, res) => {
           updatedAt: new Date().toISOString(),
         };
         fs.writeFileSync(filePath, JSON.stringify(map, null, 2), 'utf8');
+      }
+      return sendJson(res, { ok: true });
+    }
+
+    if (req.method === 'POST' && pathname === '/api/todos') {
+      const payload = await readRequestBody(req);
+      if (payload && typeof payload === 'object') {
+        fs.mkdirSync(DATA_DIR, { recursive: true });
+        const filePath = path.join(DATA_DIR, 'todos.json');
+        const nextStore = {
+          items: Array.isArray(payload.items) ? payload.items.slice(0, 1000) : [],
+          dayNotes: payload.dayNotes && typeof payload.dayNotes === 'object' ? payload.dayNotes : {},
+          updatedAt: new Date().toISOString(),
+        };
+        fs.writeFileSync(filePath, JSON.stringify(nextStore, null, 2), 'utf8');
       }
       return sendJson(res, { ok: true });
     }
