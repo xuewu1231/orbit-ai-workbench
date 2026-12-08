@@ -9124,3 +9124,629 @@ document.querySelectorAll('[data-jargon-translator]').forEach((card) => {
   renderEverything();
 })();
 
+// ============================================================================
+// PODCAST END-OF-EPISODE REFLECTION WORKBENCH & CROSS-EPISODE NOTES SYNC
+// Harmonized with V18 Editorial Reader Annotations (orbit-reader-annotations-v1)
+// ============================================================================
+(function initPodcastNotesWorkbench() {
+  const POD_KEY = 'orbit-pod-notes-v1';
+  const READER_KEY = 'orbit-reader-annotations-v1';
+  const TYPE_LABELS = {
+    highlight: '划重点',
+    idea: '听后想法',
+    try: '准备去试',
+    question: '待深挖',
+  };
+
+  function toast(msg) {
+    const t = document.getElementById('orbit-toast');
+    if (t) {
+      t.textContent = msg;
+      t.classList.add('is-show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => t.classList.remove('is-show'), 2100);
+    }
+  }
+
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (err) {}
+      document.body.removeChild(ta);
+      return true;
+    }
+  }
+
+  function escHtml(str = '') {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function readJson(key) {
+    try {
+      const raw = JSON.parse(localStorage.getItem(key) || '{}');
+      return raw && typeof raw === 'object' ? raw : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function writePodStore(store) {
+    try {
+      const cleaned = {};
+      Object.keys(store).forEach((k) => {
+        if (Array.isArray(store[k]) && store[k].length) cleaned[k] = store[k];
+      });
+      if (Object.keys(cleaned).length) localStorage.setItem(POD_KEY, JSON.stringify(cleaned));
+      else localStorage.removeItem(POD_KEY);
+    } catch (e) {}
+  }
+
+  function formatTs(ts) {
+    if (!ts) return '';
+    const d = new Date(ts);
+    if (Number.isNaN(d.getTime())) return '';
+    const now = new Date();
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    if (
+      d.getFullYear() === now.getFullYear() &&
+      d.getMonth() === now.getMonth() &&
+      d.getDate() === now.getDate()
+    ) {
+      return `今天 ${hh}:${mm}`;
+    }
+    return `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')} ${hh}:${mm}`;
+  }
+
+  function getCombinedEpisodeData(slug) {
+    const podStore = readJson(POD_KEY);
+    const readerStore = readJson(READER_KEY);
+    const podItems = Array.isArray(podStore[slug]) ? podStore[slug] : [];
+    const readerEntry = readerStore[slug] && typeof readerStore[slug] === 'object' ? readerStore[slug] : null;
+    const readerHls = readerEntry && Array.isArray(readerEntry.highlights) ? readerEntry.highlights : [];
+    const readerMemo = readerEntry && typeof readerEntry.articleNote === 'string' ? readerEntry.articleNote.trim() : '';
+    return {
+      podItems,
+      readerHls,
+      readerMemo,
+      totalCount: podItems.length + readerHls.length + (readerMemo ? 1 : 0),
+    };
+  }
+
+  function formatEpisodeMarkdown(meta, combined) {
+    const lines = [
+      `# ${meta.title || '播客听后笔记'}`,
+      meta.showName || meta.sourceUrl
+        ? `> 节目：${meta.showName || '小宇宙播客'}${meta.sourceUrl ? ` · [小宇宙原声](${meta.sourceUrl})` : ''}`
+        : '',
+      '',
+    ];
+
+    if (combined.readerMemo) {
+      lines.push('## 整期备注 / 读后感', '', combined.readerMemo, '');
+    }
+
+    if (combined.podItems.length) {
+      lines.push('## 听后重点与想法清单', '');
+      combined.podItems.forEach((item) => {
+        const tag = TYPE_LABELS[item.type] || '笔记';
+        const check = item.done ? '[x]' : '[ ]';
+        const anchor = item.anchor && item.anchor !== '整期通用' ? `（${item.anchor}）` : '';
+        if (item.quote && item.note) {
+          lines.push(`- ${check} **[${tag}]**${anchor} ${item.note}`);
+          lines.push(`  > 「${item.quote}」`);
+        } else if (item.quote) {
+          lines.push(`- ${check} **[${tag}]**${anchor} 「${item.quote}」`);
+        } else {
+          lines.push(`- ${check} **[${tag}]**${anchor} ${item.note}`);
+        }
+      });
+      lines.push('');
+    }
+
+    if (combined.readerHls.length) {
+      lines.push('## 正文划线与批注', '');
+      combined.readerHls.forEach((hl) => {
+        lines.push(`- 「${hl.quote || ''}」`);
+        if (hl.note && hl.note.trim()) lines.push(`  - 想法：${hl.note.trim()}`);
+      });
+      lines.push('');
+    }
+
+    return lines.join('\n').trim();
+  }
+
+  // --------------------------------------------------------------------------
+  // A. Cross-Episode Hydration on /podcasts (merges both stores)
+  // --------------------------------------------------------------------------
+  const podRoom = document.getElementById('pod-room');
+  if (podRoom) {
+    let episodesIndex = {};
+    try {
+      episodesIndex = JSON.parse(document.getElementById('podcast-episodes-index')?.textContent || '{}');
+    } catch (e) {}
+
+    const allSlugs = Object.keys(episodesIndex);
+    const bySlug = {};
+    let grandTotal = 0;
+
+    document.querySelectorAll('[data-pod-note-count]').forEach((badge) => {
+      const slug = badge.getAttribute('data-pod-note-count');
+      const combined = getCombinedEpisodeData(slug);
+      bySlug[slug] = combined;
+      if (combined.totalCount > 0) {
+        badge.textContent = `✎ ${combined.totalCount} 条笔记`;
+        badge.hidden = false;
+      } else {
+        badge.hidden = true;
+      }
+    });
+
+    const slugsWithNotes = allSlugs.filter((slug) => {
+      const combined = bySlug[slug] || getCombinedEpisodeData(slug);
+      bySlug[slug] = combined;
+      if (combined.totalCount > 0) {
+        grandTotal += combined.totalCount;
+        return true;
+      }
+      return false;
+    });
+
+    const notesBar = document.getElementById('pod-my-notes-bar');
+    const summaryText = document.getElementById('pmn-summary-text');
+    const toggleBtn = document.getElementById('pmn-toggle-btn');
+    const exportAllBtn = document.getElementById('pmn-export-all-btn');
+    const bodyEl = document.getElementById('pmn-body');
+
+    if (notesBar && grandTotal > 0) {
+      notesBar.hidden = false;
+      if (summaryText) {
+        summaryText.textContent = `已保存 ${grandTotal} 条重点与听后备注（分布在 ${slugsWithNotes.length} 期播客）`;
+      }
+      if (bodyEl) {
+        bodyEl.innerHTML = slugsWithNotes
+          .map((slug) => {
+            const c = bySlug[slug];
+            const ep = episodesIndex[slug] || { title: slug, showName: '播客精读' };
+            const cardLink = document.querySelector(`[data-pod-card][data-pod-slug="${CSS.escape(slug)}"] a.pod-card-head`);
+            const href = cardLink
+              ? `${cardLink.getAttribute('href')}#pod-notes-workbench`
+              : `/read/${encodeURIComponent(slug)}#pod-notes-workbench`;
+            const previewLis = [];
+            c.podItems.forEach((it) => {
+              const tag = TYPE_LABELS[it.type] || '笔记';
+              previewLis.push(`<li>
+                ${it.quote ? `<span class="pmn-quote">「${escHtml(it.quote)}」</span>` : ''}
+                <span class="pmn-type-tag">[${escHtml(tag)}]</span>${escHtml(it.note || (it.anchor && it.anchor !== '整期通用' ? it.anchor : '已划重点'))}
+              </li>`);
+            });
+            c.readerHls.forEach((hl) => {
+              previewLis.push(`<li>
+                <span class="pmn-quote">「${escHtml(hl.quote || '')}」</span>
+                <span class="pmn-type-tag">[正文划线]</span>${escHtml((hl.note || '').trim() || '正文高亮')}
+              </li>`);
+            });
+            if (c.readerMemo) {
+              previewLis.push(`<li><span class="pmn-type-tag">[整期备注]</span>${escHtml(c.readerMemo)}</li>`);
+            }
+            return `<div class="pmn-ep-group">
+              <div class="pmn-ep-head">
+                <a href="${escHtml(href)}">${escHtml(ep.title)} →</a>
+                <span>${escHtml(ep.showName)} · ${c.totalCount} 条</span>
+              </div>
+              <ul class="pmn-ep-items">${previewLis.slice(0, 6).join('')}</ul>
+            </div>`;
+          })
+          .join('');
+      }
+
+      if (toggleBtn && bodyEl) {
+        toggleBtn.addEventListener('click', () => {
+          const open = bodyEl.hidden;
+          bodyEl.hidden = !open;
+          toggleBtn.setAttribute('aria-expanded', String(open));
+          toggleBtn.textContent = open ? '收起总览' : '展开查看';
+        });
+      }
+
+      if (exportAllBtn) {
+        exportAllBtn.addEventListener('click', async () => {
+          const sections = slugsWithNotes.map((slug) => {
+            const ep = episodesIndex[slug] || { title: slug, showName: '播客精读', sourceUrl: '' };
+            return formatEpisodeMarkdown(ep, bySlug[slug]);
+          });
+          await copyText(sections.join('\n\n---\n\n'));
+          toast(`✦ 已复制全部 ${grandTotal} 条播客重点与备注（Markdown）`);
+        });
+      }
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // B. Single Podcast End-of-Episode Reflection Workbench
+  // --------------------------------------------------------------------------
+  const workbench = document.getElementById('pod-notes-workbench');
+  if (!workbench) return;
+
+  const slug = workbench.dataset.podSlug || '';
+  if (!slug) return;
+
+  let meta = { slug, title: document.title, showName: '', sourceUrl: '', tldr: '' };
+  try {
+    const parsed = JSON.parse(document.getElementById('pod-reader-meta')?.textContent || '{}');
+    meta = { ...meta, ...parsed };
+  } catch (e) {}
+
+  const formEl = document.getElementById('pnb-form');
+  const inputEl = document.getElementById('pnb-input');
+  const anchorSel = document.getElementById('pnb-anchor');
+  const typeGroup = document.getElementById('pnb-type-group');
+  const filtersEl = document.getElementById('pnb-filters');
+  const listEl = document.getElementById('pnb-list');
+  const emptyEl = document.getElementById('pnb-empty');
+  const exportMdBtn = document.getElementById('pnb-export-md');
+  const askAiBtn = document.getElementById('pnb-ask-ai');
+
+  let activeType = 'idea';
+  let activeFilter = 'all';
+  let editingId = null;
+
+  let items = (() => {
+    const store = readJson(POD_KEY);
+    return Array.isArray(store[slug]) ? store[slug] : [];
+  })();
+
+  function saveItems() {
+    const store = readJson(POD_KEY);
+    store[slug] = items;
+    writePodStore(store);
+  }
+
+  function syncStarredQuotes() {
+    const starredSet = new Set(items.filter((i) => i.quote).map((i) => i.quote.trim()));
+    document.querySelectorAll('[data-star-quote]').forEach((btn) => {
+      const q = (btn.getAttribute('data-star-quote') || '').trim();
+      const on = starredSet.has(q);
+      btn.classList.toggle('is-starred', on);
+      btn.textContent = on ? '✓ 已划重点' : '划重点';
+    });
+  }
+
+  function syncCounters() {
+    const total = items.length;
+    document.querySelectorAll('[data-pod-live-count]').forEach((el) => {
+      el.textContent = String(total);
+    });
+    const counts = { all: total, highlight: 0, idea: 0, try: 0, question: 0 };
+    items.forEach((it) => {
+      if (counts[it.type] !== undefined) counts[it.type] += 1;
+    });
+    if (filtersEl) {
+      filtersEl.querySelectorAll('[data-pnb-fcount]').forEach((el) => {
+        const k = el.getAttribute('data-pnb-fcount');
+        el.textContent = String(counts[k] || 0);
+      });
+      filtersEl.querySelectorAll('[data-pnb-filter]').forEach((btn) => {
+        const on = btn.getAttribute('data-pnb-filter') === activeFilter;
+        btn.classList.toggle('is-active', on);
+        btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+    }
+  }
+
+  function renderList() {
+    syncCounters();
+    syncStarredQuotes();
+    if (!listEl) return;
+    const filtered = activeFilter === 'all' ? items : items.filter((it) => it.type === activeFilter);
+    if (!filtered.length) {
+      listEl.innerHTML = '';
+      if (emptyEl) {
+        emptyEl.hidden = false;
+        emptyEl.textContent =
+          items.length === 0
+            ? '还没有补记听后想法。点上方时间轴右侧「+ 记想法」、金句卡「划重点」，或直接在下方输入即可。'
+            : '这个分类下暂时还没有记录。';
+      }
+      return;
+    }
+    if (emptyEl) emptyEl.hidden = true;
+
+    listEl.innerHTML = filtered
+      .map((it) => {
+        const kindLabel = TYPE_LABELS[it.type] || '笔记';
+        const isEditing = editingId === it.id;
+        const noteBlock = isEditing
+          ? `<div class="pnb-edit-area">
+              <textarea data-pnb-edit-input="${escHtml(it.id)}" placeholder="补充你的想法、联想或落地备注...">${escHtml(it.note || '')}</textarea>
+              <div class="pnb-edit-btns">
+                <button type="button" class="pnb-ghost-btn" data-pnb-edit-cancel>取消</button>
+                <button type="button" class="solid-pill-btn sm" data-pnb-edit-save="${escHtml(it.id)}">保存备注</button>
+              </div>
+            </div>`
+          : it.note
+            ? `<p class="pnb-note-text" data-pnb-start-edit="${escHtml(it.id)}" title="点击编辑备注">${escHtml(it.note)}</p>`
+            : `<span class="pnb-note-placeholder" data-pnb-start-edit="${escHtml(it.id)}">+ 点击补充你的想法或备注...</span>`;
+
+        return `<li class="pnb-item${it.done ? ' is-done' : ''}" data-pnb-id="${escHtml(it.id)}">
+          <div class="pnb-item-meta">
+            <span class="pnb-kind-tag is-${escHtml(it.type)}">${escHtml(kindLabel)}</span>
+            ${it.anchor && it.anchor !== '整期通用' ? `<span class="pnb-anchor-chip">📍 ${escHtml(it.anchor)}</span>` : ''}
+            <span class="pnb-time">${escHtml(formatTs(it.createdAt))}</span>
+          </div>
+          ${it.quote ? `<blockquote class="pnb-quote">「${escHtml(it.quote)}」</blockquote>` : ''}
+          ${noteBlock}
+          <footer class="pnb-item-foot">
+            <label class="pnb-done-toggle">
+              <input type="checkbox" data-pnb-done="${escHtml(it.id)}"${it.done ? ' checked' : ''} />
+              <span>已消化 / 已落地</span>
+            </label>
+            <div class="pnb-item-actions">
+              <button type="button" class="pnb-act-btn" data-pnb-start-edit="${escHtml(it.id)}">编辑备注</button>
+              <button type="button" class="pnb-act-btn" data-pnb-copy="${escHtml(it.id)}">复制</button>
+              <button type="button" class="pnb-act-btn is-del" data-pnb-del="${escHtml(it.id)}">删除</button>
+            </div>
+          </footer>
+        </li>`;
+      })
+      .join('');
+
+    if (editingId) {
+      const ta = listEl.querySelector(`[data-pnb-edit-input="${CSS.escape(editingId)}"]`);
+      if (ta) {
+        ta.focus();
+        ta.setSelectionRange(ta.value.length, ta.value.length);
+      }
+    }
+  }
+
+  function addItem(payload) {
+    const entry = {
+      id: 'pn-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
+      type: payload.type || 'idea',
+      quote: (payload.quote || '').trim(),
+      note: (payload.note || '').trim(),
+      anchor: payload.anchor || '整期通用',
+      done: false,
+      createdAt: Date.now(),
+    };
+    items.unshift(entry);
+    saveItems();
+    renderList();
+    return entry;
+  }
+
+  function setActiveType(nextType) {
+    activeType = nextType || 'idea';
+    if (!typeGroup) return;
+    typeGroup.querySelectorAll('[data-pnb-type]').forEach((btn) => {
+      const on = btn.getAttribute('data-pnb-type') === activeType;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  // Quote "划重点" & Timeline "+ 记想法" triggers
+  document.addEventListener('click', (e) => {
+    const starBtn = e.target.closest('[data-star-quote]');
+    if (starBtn) {
+      e.preventDefault();
+      const q = (starBtn.getAttribute('data-star-quote') || '').trim();
+      const anchor = (starBtn.getAttribute('data-star-anchor') || '').trim() || '原声金句';
+      if (!q) return;
+      const existing = items.find((it) => it.quote && it.quote.trim() === q);
+      if (existing) {
+        items = items.filter((it) => it.id !== existing.id);
+        saveItems();
+        renderList();
+        toast('已从听后重点清单移除');
+      } else {
+        addItem({ type: 'highlight', quote: q, note: '', anchor });
+        toast('✦ 已将这句金句加入文末重点清单');
+      }
+      return;
+    }
+
+    const tlBtn = e.target.closest('[data-note-anchor]');
+    if (tlBtn) {
+      e.preventDefault();
+      const anchorVal = (tlBtn.getAttribute('data-note-anchor') || '').trim();
+      if (anchorSel && anchorVal) {
+        const hasOpt = [...anchorSel.options].some((o) => o.value === anchorVal);
+        if (!hasOpt) {
+          const opt = document.createElement('option');
+          opt.value = anchorVal;
+          opt.textContent = anchorVal;
+          anchorSel.appendChild(opt);
+        }
+        anchorSel.value = anchorVal;
+      }
+      setActiveType('idea');
+      workbench.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => {
+        if (inputEl) inputEl.focus();
+      }, 360);
+    }
+  });
+
+  if (typeGroup) {
+    typeGroup.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-pnb-type]');
+      if (!btn) return;
+      setActiveType(btn.getAttribute('data-pnb-type'));
+    });
+  }
+
+  if (formEl) {
+    formEl.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = (inputEl?.value || '').trim();
+      if (!text) {
+        inputEl?.focus();
+        return;
+      }
+      const anchor = anchorSel?.value || '整期通用';
+      addItem({ type: activeType, quote: '', note: text, anchor });
+      if (inputEl) inputEl.value = '';
+      if (activeFilter !== 'all' && activeFilter !== activeType) {
+        activeFilter = 'all';
+        renderList();
+      }
+      toast('✦ 已记入听后重点与备注');
+    });
+  }
+
+  if (inputEl && formEl) {
+    inputEl.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+        e.preventDefault();
+        formEl.requestSubmit();
+      }
+    });
+  }
+
+  if (filtersEl) {
+    filtersEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-pnb-filter]');
+      if (!btn) return;
+      activeFilter = btn.getAttribute('data-pnb-filter') || 'all';
+      renderList();
+    });
+  }
+
+  if (listEl) {
+    listEl.addEventListener('change', (e) => {
+      const chk = e.target.closest('[data-pnb-done]');
+      if (!chk) return;
+      const id = chk.getAttribute('data-pnb-done');
+      const target = items.find((i) => i.id === id);
+      if (!target) return;
+      target.done = chk.checked;
+      saveItems();
+      renderList();
+    });
+
+    listEl.addEventListener('click', async (e) => {
+      const editTrigger = e.target.closest('[data-pnb-start-edit]');
+      if (editTrigger) {
+        editingId = editTrigger.getAttribute('data-pnb-start-edit');
+        renderList();
+        return;
+      }
+
+      if (e.target.closest('[data-pnb-edit-cancel]')) {
+        editingId = null;
+        renderList();
+        return;
+      }
+
+      const saveBtn = e.target.closest('[data-pnb-edit-save]');
+      if (saveBtn) {
+        const id = saveBtn.getAttribute('data-pnb-edit-save');
+        const ta = listEl.querySelector(`[data-pnb-edit-input="${CSS.escape(id)}"]`);
+        const target = items.find((i) => i.id === id);
+        if (target && ta) {
+          target.note = ta.value.trim();
+          saveItems();
+        }
+        editingId = null;
+        renderList();
+        toast('✓ 已更新备注');
+        return;
+      }
+
+      const copyBtn = e.target.closest('[data-pnb-copy]');
+      if (copyBtn) {
+        const id = copyBtn.getAttribute('data-pnb-copy');
+        const target = items.find((i) => i.id === id);
+        if (!target) return;
+        const parts = [];
+        if (target.quote) parts.push(`「${target.quote}」`);
+        if (target.note) parts.push(target.note);
+        await copyText(parts.join('\n'));
+        toast('✓ 已复制这条记录');
+        return;
+      }
+
+      const delBtn = e.target.closest('[data-pnb-del]');
+      if (delBtn) {
+        const id = delBtn.getAttribute('data-pnb-del');
+        items = items.filter((i) => i.id !== id);
+        if (editingId === id) editingId = null;
+        saveItems();
+        renderList();
+        toast('已删除该条记录');
+      }
+    });
+
+    listEl.addEventListener('keydown', (e) => {
+      const ta = e.target.closest('[data-pnb-edit-input]');
+      if (!ta) return;
+      if (e.key === 'Escape') {
+        editingId = null;
+        renderList();
+      } else if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+        e.preventDefault();
+        const id = ta.getAttribute('data-pnb-edit-input');
+        const target = items.find((i) => i.id === id);
+        if (target) {
+          target.note = ta.value.trim();
+          saveItems();
+        }
+        editingId = null;
+        renderList();
+        toast('✓ 已更新备注');
+      }
+    });
+  }
+
+  if (exportMdBtn) {
+    exportMdBtn.addEventListener('click', async () => {
+      const combined = getCombinedEpisodeData(slug);
+      if (!combined.totalCount) {
+        toast('还没有可导出的重点或备注，先划几句或写一条吧');
+        return;
+      }
+      await copyText(formatEpisodeMarkdown(meta, combined));
+      toast(`✦ 已复制本期 ${combined.totalCount} 条重点与备注（Markdown）`);
+    });
+  }
+
+  if (askAiBtn) {
+    askAiBtn.addEventListener('click', async () => {
+      const combined = getCombinedEpisodeData(slug);
+      if (!combined.totalCount) {
+        toast('先记下 1～2 条想法或划个重点，再带给 AI 讨论效果更好');
+        return;
+      }
+      const mdNotes = formatEpisodeMarkdown(meta, combined);
+      const prompt = [
+        `我刚听完播客《${meta.title}》（${meta.showName || '小宇宙'}），这是播客核心结论：`,
+        meta.tldr || '',
+        '下面是我复盘时划出的重点和冒出来的个人想法：',
+        mdNotes,
+        '请你结合这些重点和我的想法，先用 Grill me 的方式每次问我 1 个最关键的问题（最多 3 个），帮我把这些零散灵感收敛成下周就能落地的 2～3 个具体动作。',
+      ]
+        .filter(Boolean)
+        .join('\n\n');
+      await copyText(prompt);
+      toast('✦ 已复制「播客要点 + 我的想法」AI 复盘指令');
+    });
+  }
+
+  renderList();
+})();
+
+
