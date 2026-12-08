@@ -10,7 +10,7 @@ title: 我给自己做了一个 Skill，以后不用愁封面设计了
 subtitle: 扒完 150 多张海外顶流博主封面，砍掉花哨套路，用乔治·路易斯、奥格威与保罗·兰德三道硬闸门 + 22 种极简海外风格 + 7 大平台安全区 + 134 张审美校准参考图，开源 MIT 封面设计 Skill（ai_goge）。
 access: free
 date: 2026.12.06
-added: 2026-12-07T10:42:00.000Z
+added: 2026-12-08T01:42:00.000Z
 readingTime: 约 6 分钟阅读
 audioDuration: 6:00
 originalAuthor: 龙哥不懂代码 (@ai_goge)

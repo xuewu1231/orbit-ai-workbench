@@ -10,7 +10,7 @@ title: 超干货 | Gemini 4 Neon + Google Flow，一键搞定 TVC 品牌大片
 subtitle: Antigravity + Gemini 4 Neon + Google Flow 三层混合管线全记录：0 AE、50–100 赠送积分跑通喜茶、霸王茶姬、茶百道、瑞幸、Manner 5 支 50fps 商业大片，附 15 张实测对比图、5 套精细提示词、5 大踩坑与 Skill 封装 SOP。
 access: free
 date: 2026.12.07
-added: 2026-12-07T10:40:00.000Z
+added: 2026-12-08T01:40:00.000Z
 readingTime: 约 13 分钟阅读
 audioDuration: 13:00
 originalAuthor: Serena 木瓜 (@369Serena)

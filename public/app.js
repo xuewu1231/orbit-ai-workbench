@@ -1780,20 +1780,20 @@
     window.addEventListener('scroll', place, { passive: true });
     window.addEventListener('hashchange', place);
   }
-  if (readerSheet) {
-    document.querySelectorAll('[data-font]').forEach((btn) => {
+  if (readerSheet && !document.getElementById('tri-reader-root')) {
+    document.querySelectorAll('button[data-font]').forEach((btn) => {
       btn.addEventListener('click', () => {
         click(1050);
         readerSheet.setAttribute('data-font', btn.getAttribute('data-font'));
-        document.querySelectorAll('[data-font]').forEach((b) => b.classList.remove('is-active'));
+        document.querySelectorAll('button[data-font]').forEach((b) => b.classList.remove('is-active'));
         btn.classList.add('is-active');
       });
     });
-    document.querySelectorAll('[data-size]').forEach((btn) => {
+    document.querySelectorAll('button[data-size]').forEach((btn) => {
       btn.addEventListener('click', () => {
         click(1150);
         readerSheet.setAttribute('data-size', btn.getAttribute('data-size'));
-        document.querySelectorAll('[data-size]').forEach((b) => b.classList.remove('is-active'));
+        document.querySelectorAll('button[data-size]').forEach((b) => b.classList.remove('is-active'));
         btn.classList.add('is-active');
       });
     });
@@ -5415,7 +5415,7 @@
 
 
 /* =============================================================================
-   V15 · UNIFIED 3-COLUMN COLLAPSIBLE READER & INTERACTIVE JARGON TRANSLATOR
+   V15 · EDITORIAL READER (NON-FOCUS MARGIN TOC, FOCUS PAPER MODE & Aa POPOVER)
    ============================================================================= */
 (function () {
   const triRoot = document.getElementById('tri-reader-root');
@@ -5423,29 +5423,42 @@
   const resetBtn = document.getElementById('tri-reset-display');
   const hairlineFill = document.getElementById('tri-hairline-fill');
   const remainEl = document.getElementById('rail-remain-time');
-  const STORE_KEY = 'orbit-tri-reader-prefs-v2';
+  const focusBar = document.getElementById('reader-focus-bar');
+  const focusBarPct = document.getElementById('focus-bar-pct');
+  const typoPopover = document.getElementById('reader-typo-popover');
+  const tocBackdrop = document.getElementById('reader-toc-backdrop');
+  const STORE_KEY = 'orbit-editorial-reader-v3';
 
   if (triRoot && sheet) {
-    const isNarrow = window.matchMedia('(max-width: 1120px)').matches;
+    const desktopMq = window.matchMedia('(min-width: 1180px)');
     const DEFAULTS = {
-      left: isNarrow ? 'closed' : 'open',
-      right: isNarrow ? 'closed' : 'open',
+      toc: 'open',
+      focus: false,
       font: 'sans',
       size: 'md',
       leading: 'normal',
       measure: 'normal',
     };
     let state = { ...DEFAULTS };
+    let drawerOpen = false;
+    let typoOpen = false;
+    let activeTypoTrigger = null;
+    let focusBarHover = false;
+    let focusBarRevealTimer = null;
+    let lastScrollY = window.scrollY || 0;
+    let upScrollAccum = 0;
+
     try {
       const saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
       if (saved && typeof saved === 'object') {
         state = {
           ...state,
-          font: saved.font || state.font,
-          size: saved.size || state.size,
-          leading: saved.leading || state.leading,
-          measure: saved.measure || state.measure,
-          ...(isNarrow ? {} : { left: saved.left || state.left, right: saved.right || state.right }),
+          toc: saved.toc === 'closed' ? 'closed' : 'open',
+          focus: Boolean(saved.focus),
+          font: ['sans', 'serif'].includes(saved.font) ? saved.font : state.font,
+          size: ['sm', 'md', 'lg'].includes(saved.size) ? saved.size : state.size,
+          leading: ['snug', 'normal', 'loose'].includes(saved.leading) ? saved.leading : state.leading,
+          measure: ['normal', 'wide'].includes(saved.measure) ? saved.measure : state.measure,
         };
       }
     } catch (e) {}
@@ -5454,44 +5467,137 @@
       try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
     }
 
-    function applyState() {
-      triRoot.setAttribute('data-left', state.left);
-      triRoot.setAttribute('data-right', state.right);
-      sheet.setAttribute('data-font', state.font);
-      sheet.setAttribute('data-size', state.size);
-      sheet.setAttribute('data-leading', state.leading);
-      sheet.setAttribute('data-measure', state.measure);
+    function isDrawerMode() {
+      return state.focus || !desktopMq.matches;
+    }
 
-      const bothClosed = state.left === 'closed' && state.right === 'closed';
-      const tuckNav = bothClosed && window.matchMedia('(min-width: 1121px)').matches;
-      document.body.classList.toggle('is-reading-focus', tuckNav);
-      if (!tuckNav) document.querySelector('.top-navbar')?.classList.remove('is-peek');
-      document.querySelectorAll('.tri-pane-btn[data-tri-toggle="left"]').forEach((b) =>
-        b.classList.toggle('is-on', state.left === 'open')
-      );
-      document.querySelectorAll('.tri-pane-btn[data-tri-toggle="right"]').forEach((b) =>
-        b.classList.toggle('is-on', state.right === 'open')
-      );
-      document.querySelectorAll('[data-tri-focus]').forEach((b) => {
-        b.classList.toggle('is-on', bothClosed);
-        const lbl = b.querySelector('[data-tri-focus-label]');
-        if (lbl) lbl.textContent = bothClosed ? '退出专注' : '专注居中';
+    function setFocusBarVisible(show, autoHideMs = 0) {
+      if (!focusBar) return;
+      if (focusBarRevealTimer) {
+        clearTimeout(focusBarRevealTimer);
+        focusBarRevealTimer = null;
+      }
+      if (!state.focus) {
+        focusBar.classList.remove('is-visible');
+        return;
+      }
+      focusBar.classList.toggle('is-visible', Boolean(show));
+      if (show && autoHideMs > 0) {
+        focusBarRevealTimer = setTimeout(() => {
+          if (!focusBarHover && !typoOpen && !drawerOpen) {
+            focusBar.classList.remove('is-visible');
+          }
+        }, autoHideMs);
+      }
+    }
+
+    function positionTypoPopover() {
+      if (!typoPopover || !typoOpen || !activeTypoTrigger) return;
+      const rect = activeTypoTrigger.getBoundingClientRect();
+      const popW = Math.min(284, window.innerWidth - 24);
+      const popH = typoPopover.offsetHeight || 228;
+      let left = rect.right - popW;
+      if (left < 12) left = 12;
+      if (left + popW > window.innerWidth - 12) left = window.innerWidth - popW - 12;
+      let top = rect.bottom + 8;
+      if (top + popH > window.innerHeight - 12) {
+        top = Math.max(12, rect.top - popH - 8);
+      }
+      typoPopover.style.left = `${Math.round(left)}px`;
+      typoPopover.style.top = `${Math.round(top)}px`;
+    }
+
+    function closeTypoPopover() {
+      if (!typoPopover) return;
+      typoOpen = false;
+      typoPopover.hidden = true;
+      document.querySelectorAll('[data-reader-typo-toggle]').forEach((b) => {
+        b.classList.remove('is-on');
+        b.setAttribute('aria-expanded', 'false');
       });
+      activeTypoTrigger = null;
+    }
 
+    function openTypoPopover(trigger) {
+      if (!typoPopover) return;
+      if (typoOpen && activeTypoTrigger === trigger) {
+        closeTypoPopover();
+        return;
+      }
+      activeTypoTrigger = trigger;
+      typoOpen = true;
+      typoPopover.hidden = false;
+      document.querySelectorAll('[data-reader-typo-toggle]').forEach((b) => {
+        const isCurrent = b === trigger;
+        b.classList.toggle('is-on', isCurrent);
+        b.setAttribute('aria-expanded', isCurrent ? 'true' : 'false');
+      });
+      positionTypoPopover();
+      if (state.focus) setFocusBarVisible(true);
+    }
+
+    function setDrawer(open) {
+      drawerOpen = Boolean(open);
+      triRoot.setAttribute('data-toc-drawer', drawerOpen ? 'open' : 'closed');
+      if (tocBackdrop) tocBackdrop.hidden = !drawerOpen;
+      if (drawerOpen && state.focus) setFocusBarVisible(false);
+      syncButtons();
+    }
+
+    function syncButtons() {
+      const tocActive = isDrawerMode() ? drawerOpen : state.toc === 'open';
+      document.querySelectorAll('[data-reader-toc-toggle]').forEach((b) => {
+        b.classList.toggle('is-on', tocActive);
+        b.setAttribute('aria-pressed', tocActive ? 'true' : 'false');
+      });
+      document.querySelectorAll('[data-tri-focus]').forEach((b) => {
+        b.classList.toggle('is-on', state.focus);
+        b.setAttribute('aria-pressed', state.focus ? 'true' : 'false');
+        const lbl = b.querySelector('[data-tri-focus-label]');
+        if (lbl) lbl.textContent = state.focus ? '退出专注' : '专注模式';
+      });
       ['font', 'size', 'leading', 'measure'].forEach((attr) => {
-        document.querySelectorAll(`[data-${attr}]`).forEach((btn) => {
+        if (!typoPopover) return;
+        typoPopover.querySelectorAll(`button[data-${attr}]`).forEach((btn) => {
           btn.classList.toggle('is-active', btn.getAttribute(`data-${attr}`) === state[attr]);
         });
       });
-
       if (resetBtn) {
         const customized =
           state.font !== 'sans' || state.size !== 'md' || state.leading !== 'normal' || state.measure !== 'normal';
         resetBtn.hidden = !customized;
       }
+    }
 
-      // Trigger canvas resize if any interactive canvas exists inside article
+    function applyState() {
+      triRoot.setAttribute('data-toc', state.toc);
+      triRoot.setAttribute('data-focus', state.focus ? 'on' : 'off');
+      if (!isDrawerMode() && drawerOpen) {
+        drawerOpen = false;
+        triRoot.setAttribute('data-toc-drawer', 'closed');
+        if (tocBackdrop) tocBackdrop.hidden = true;
+      }
+
+      sheet.setAttribute('data-font', state.font);
+      sheet.setAttribute('data-size', state.size);
+      sheet.setAttribute('data-leading', state.leading);
+      sheet.setAttribute('data-measure', state.measure);
+
+      document.body.classList.toggle('is-reading-focus', state.focus);
+      if (!state.focus) {
+        document.querySelector('.top-navbar')?.classList.remove('is-peek');
+        setFocusBarVisible(false);
+      }
+
+      syncButtons();
       window.dispatchEvent(new Event('resize'));
+    }
+
+    function syncNavHeight() {
+      const nav = document.querySelector('.top-navbar');
+      if (nav && !state.focus) {
+        document.body.style.setProperty('--r-nav-h', `${Math.round(nav.offsetHeight)}px`);
+      }
     }
 
     function syncHairlineAndRemain() {
@@ -5502,6 +5608,7 @@
       const ratio = passed / total;
       const pct = Math.round(ratio * 100);
       if (hairlineFill) hairlineFill.style.width = `${pct}%`;
+      if (focusBarPct) focusBarPct.textContent = `${pct}%`;
       if (remainEl) {
         const totalMins = Number(remainEl.getAttribute('data-total-mins')) || 8;
         if (pct >= 96) {
@@ -5513,45 +5620,118 @@
       }
     }
 
-    window.addEventListener('scroll', syncHairlineAndRemain, { passive: true });
-    window.addEventListener('resize', syncHairlineAndRemain, { passive: true });
-    window.matchMedia('(min-width: 1121px)').addEventListener('change', applyState);
+    function handleFocusScroll() {
+      const curY = window.scrollY || 0;
+      const delta = curY - lastScrollY;
+      lastScrollY = curY;
+
+      if (!state.focus) return;
+      if (curY < 60) {
+        if (!focusBarHover && !typoOpen && !drawerOpen) setFocusBarVisible(false);
+        upScrollAccum = 0;
+        return;
+      }
+      if (delta < 0) {
+        upScrollAccum += Math.abs(delta);
+        if (upScrollAccum > 42) {
+          setFocusBarVisible(true, 2600);
+          upScrollAccum = 0;
+        }
+      } else if (delta > 14) {
+        upScrollAccum = 0;
+        if (!focusBarHover && !typoOpen && !drawerOpen) setFocusBarVisible(false);
+      }
+    }
+
+    window.addEventListener('scroll', () => {
+      syncHairlineAndRemain();
+      handleFocusScroll();
+      if (typoOpen) positionTypoPopover();
+    }, { passive: true });
+    window.addEventListener('resize', () => {
+      syncNavHeight();
+      syncHairlineAndRemain();
+      if (typoOpen) positionTypoPopover();
+    }, { passive: true });
+    desktopMq.addEventListener('change', () => {
+      applyState();
+      syncNavHeight();
+    });
+
+    if (focusBar) {
+      focusBar.addEventListener('mouseenter', () => {
+        focusBarHover = true;
+        setFocusBarVisible(true);
+      });
+      focusBar.addEventListener('mouseleave', () => {
+        focusBarHover = false;
+        if (!typoOpen && !drawerOpen) setFocusBarVisible(true, 900);
+      });
+    }
 
     document.addEventListener('mousemove', (e) => {
-      if (!document.body.classList.contains('is-reading-focus')) return;
-      const nav = document.querySelector('.top-navbar');
-      if (!nav) return;
-      const box = nav.getBoundingClientRect();
-      const overNav = e.clientY >= box.top && e.clientY <= box.bottom + 8;
-      nav.classList.toggle('is-peek', e.clientY <= 16 || overNav);
-    });
-    document.addEventListener('focusin', (e) => {
-      const nav = document.querySelector('.top-navbar');
-      if (nav && nav.contains(e.target) && document.body.classList.contains('is-reading-focus')) {
-        nav.classList.add('is-peek');
+      if (!state.focus || !focusBar) return;
+      if (e.clientY <= 36) {
+        setFocusBarVisible(true);
+      } else if (e.clientY > 110 && !focusBarHover && !typoOpen && !drawerOpen && focusBar.classList.contains('is-visible')) {
+        setFocusBarVisible(true, 800);
       }
     });
 
     document.addEventListener('click', async (e) => {
-      const sideBtn = e.target.closest('[data-tri-toggle]');
-      if (sideBtn) {
-        const side = sideBtn.getAttribute('data-tri-toggle');
-        if (side === 'left' || side === 'right') {
-          state[side] = state[side] === 'open' ? 'closed' : 'open';
+      const typoBtn = e.target.closest('[data-reader-typo-toggle]');
+      if (typoBtn) {
+        e.stopPropagation();
+        openTypoPopover(typoBtn);
+        return;
+      }
+
+      if (typoOpen && typoPopover && !typoPopover.contains(e.target)) {
+        closeTypoPopover();
+      }
+
+      const tocToggle = e.target.closest('[data-reader-toc-toggle]');
+      if (tocToggle) {
+        closeTypoPopover();
+        if (isDrawerMode()) {
+          setDrawer(!drawerOpen);
+        } else {
+          state.toc = state.toc === 'open' ? 'closed' : 'open';
           applyState();
           save();
         }
         return;
       }
-      const focusBtn = e.target.closest('[data-tri-focus]');
-      if (focusBtn) {
-        const bothClosed = state.left === 'closed' && state.right === 'closed';
-        state.left = bothClosed ? 'open' : 'closed';
-        state.right = bothClosed ? 'open' : 'closed';
-        applyState();
-        save();
+
+      if (e.target.closest('[data-reader-toc-close]') || e.target === tocBackdrop) {
+        if (isDrawerMode()) {
+          setDrawer(false);
+        } else {
+          state.toc = 'closed';
+          applyState();
+          save();
+        }
         return;
       }
+
+      const focusBtn = e.target.closest('[data-tri-focus]');
+      if (focusBtn) {
+        closeTypoPopover();
+        setDrawer(false);
+        state.focus = !state.focus;
+        applyState();
+        save();
+        if (state.focus && (window.scrollY || 0) > 100) {
+          setFocusBarVisible(true, 2200);
+        }
+        return;
+      }
+
+      if (e.target.closest('[data-reader-theme-toggle]')) {
+        document.getElementById('theme-toggle')?.click();
+        return;
+      }
+
       if (resetBtn && e.target.closest('#tri-reset-display')) {
         state.font = 'sans';
         state.size = 'md';
@@ -5561,6 +5741,7 @@
         save();
         return;
       }
+
       const copyUrlBtn = e.target.closest('[data-copy-page-url]');
       if (copyUrlBtn) {
         try { await navigator.clipboard.writeText(window.location.href); } catch (err) {}
@@ -5572,18 +5753,21 @@
         }
         return;
       }
-      const tocLink = e.target.closest('.tri-toc-list a');
-      if (tocLink && window.matchMedia('(max-width: 1120px)').matches) {
-        state.left = 'closed';
-        applyState();
+
+      const tocLink = e.target.closest('.reader-toc-list a');
+      if (tocLink && isDrawerMode()) {
+        setDrawer(false);
       }
-      for (const attr of ['font', 'size', 'leading', 'measure']) {
-        const optBtn = e.target.closest(`[data-${attr}]`);
-        if (optBtn && triRoot.contains(optBtn)) {
-          state[attr] = optBtn.getAttribute(`data-${attr}`);
-          applyState();
-          save();
-          return;
+
+      if (typoPopover && typoPopover.contains(e.target)) {
+        for (const attr of ['font', 'size', 'leading', 'measure']) {
+          const optBtn = e.target.closest(`button[data-${attr}]`);
+          if (optBtn) {
+            state[attr] = optBtn.getAttribute(`data-${attr}`);
+            applyState();
+            save();
+            return;
+          }
         }
       }
     });
@@ -5592,24 +5776,49 @@
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const tag = (e.target && e.target.tagName) || '';
       if (tag === 'INPUT' || tag === 'TEXTAREA' || (e.target && e.target.isContentEditable)) return;
+
+      if (e.key === 'Escape') {
+        const anyModal = document.querySelector(
+          '.modal-backdrop:not([hidden]), #img-lightbox:not([hidden]), #reader-note-popover:not([hidden]), #reader-hl-toolbar:not([hidden]), #tri-reader-root[data-notes-drawer="open"]'
+        );
+        if (anyModal) return;
+        if (typoOpen) {
+          e.preventDefault();
+          closeTypoPopover();
+        } else if (drawerOpen) {
+          e.preventDefault();
+          setDrawer(false);
+        } else if (state.focus) {
+          e.preventDefault();
+          state.focus = false;
+          applyState();
+          save();
+        }
+        return;
+      }
+
       if (e.key === '[') {
-        state.left = state.left === 'open' ? 'closed' : 'open';
-        applyState();
-        save();
-      } else if (e.key === ']') {
-        state.right = state.right === 'open' ? 'closed' : 'open';
-        applyState();
-        save();
+        if (isDrawerMode()) {
+          setDrawer(!drawerOpen);
+        } else {
+          state.toc = state.toc === 'open' ? 'closed' : 'open';
+          applyState();
+          save();
+        }
       } else if (e.key === '\\') {
-        const bothClosed = state.left === 'closed' && state.right === 'closed';
-        state.left = bothClosed ? 'open' : 'closed';
-        state.right = bothClosed ? 'open' : 'closed';
+        closeTypoPopover();
+        setDrawer(false);
+        state.focus = !state.focus;
         applyState();
         save();
+        if (state.focus && (window.scrollY || 0) > 100) {
+          setFocusBarVisible(true, 2200);
+        }
       }
     });
 
     applyState();
+    syncNavHeight();
     syncHairlineAndRemain();
   }
 
@@ -7139,5 +7348,791 @@ document.querySelectorAll('[data-jargon-translator]').forEach((card) => {
       window.location.reload();
     });
   }
+})();
+
+
+/* =============================================================================
+   V18 · EDITORIAL HIGHLIGHTS & READING NOTES (划重点 + 想法批注)
+   Works 100% offline/static via localStorage + optional local /api/annotations
+   ============================================================================= */
+(function () {
+  const STORE_KEY = 'orbit-reader-annotations-v1';
+
+  function loadAllStore() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+      return raw && typeof raw === 'object' ? raw : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveAllStore(map) {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(map));
+    } catch (e) {}
+  }
+
+  function entryTotalCount(entry) {
+    if (!entry || typeof entry !== 'object') return 0;
+    const hls = Array.isArray(entry.highlights) ? entry.highlights.length : 0;
+    const hasMemo = entry.articleNote && String(entry.articleNote).trim().length > 0 ? 1 : 0;
+    return hls + hasMemo;
+  }
+
+  /* 1. Hydrate subtle saved-notes indicator pills on /curated cards */
+  const seenCards = document.querySelectorAll('#seen-list .post-card[data-slug]');
+  if (seenCards.length) {
+    const allNotes = loadAllStore();
+    seenCards.forEach((card) => {
+      const slug = card.getAttribute('data-slug');
+      const count = entryTotalCount(allNotes[slug]);
+      if (!count) return;
+      const tagsBox = card.querySelector('.post-tags');
+      if (!tagsBox || tagsBox.querySelector('.card-note-pill')) return;
+      const badge = document.createElement('span');
+      badge.className = 'card-note-pill';
+      badge.textContent = `✎ ${count} 条标注`;
+      badge.title = '这篇里有你保存的划重点或备注';
+      tagsBox.prepend(badge);
+    });
+  }
+
+  /* 2. Reader Page Highlights & Notes Engine */
+  const root = document.getElementById('tri-reader-root');
+  const proseEl = document.querySelector('#reader-sheet .reader-prose');
+  if (!root || !proseEl) return;
+
+  const slug = root.getAttribute('data-article-slug') || '';
+  const articleTitle = root.getAttribute('data-article-title') || document.title;
+  const articleSource = root.getAttribute('data-article-source') || '';
+  if (!slug) return;
+
+  const hlToolbar = document.getElementById('reader-hl-toolbar');
+  const notePop = document.getElementById('reader-note-popover');
+  const rnpQuote = document.getElementById('rnp-quote');
+  const rnpInput = document.getElementById('rnp-input');
+  const rnpTime = document.getElementById('rnp-time');
+  const rnpDelete = document.getElementById('rnp-delete');
+  const rnpCancel = document.getElementById('rnp-cancel');
+  const rnpSave = document.getElementById('rnp-save');
+  const notesDrawer = document.getElementById('reader-notes-drawer');
+  const notesBackdrop = document.getElementById('reader-notes-backdrop');
+  const memoInput = document.getElementById('reader-article-memo');
+  const memoStatus = document.getElementById('reader-memo-status');
+  const hlListEl = document.getElementById('rnd-hl-list');
+  const hlEmptyEl = document.getElementById('rnd-hl-empty');
+  const hlTotalEl = document.getElementById('rnd-hl-total');
+  const inlineNotesSec = document.getElementById('reader-inline-notes');
+  const inlineNotesTitle = document.getElementById('rin-summary-title');
+  const inlineNotesContent = document.getElementById('rin-content');
+  const copyAllBtn = document.getElementById('rnd-copy-all');
+  const exportBtn = document.getElementById('rnd-export-json');
+  const importBtn = document.getElementById('rnd-import-json');
+  const importFile = document.getElementById('rnd-import-file');
+
+  let allStore = loadAllStore();
+  let entry = allStore[slug] && typeof allStore[slug] === 'object'
+    ? {
+        articleNote: String(allStore[slug].articleNote || ''),
+        highlights: Array.isArray(allStore[slug].highlights) ? allStore[slug].highlights : [],
+        updatedAt: allStore[slug].updatedAt || '',
+      }
+    : { articleNote: '', highlights: [], updatedAt: '' };
+
+  let pendingSelection = null;
+  let activeHlId = null;
+  let notesDrawerOpen = false;
+  let memoSaveTimer = null;
+  let serverSyncTimer = null;
+
+  function showToast(msg) {
+    const t = document.getElementById('orbit-toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.hidden = false;
+    t.style.animation = 'none';
+    void t.offsetWidth;
+    t.style.animation = '';
+    clearTimeout(t._hlTimer);
+    t._hlTimer = setTimeout(() => { t.hidden = true; }, 2100);
+  }
+
+  function formatTimeShort(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${pad(d.getMonth() + 1)}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function persist() {
+    entry.updatedAt = new Date().toISOString();
+    allStore = loadAllStore();
+    if (!entry.articleNote.trim() && !entry.highlights.length) {
+      delete allStore[slug];
+    } else {
+      allStore[slug] = entry;
+    }
+    saveAllStore(allStore);
+
+    if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+      clearTimeout(serverSyncTimer);
+      serverSyncTimer = setTimeout(() => {
+        fetch((window.__BASE_PATH__ || '') + '/api/annotations', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ slug, entry }),
+        }).catch(() => {});
+      }, 450);
+    }
+  }
+
+  /* Optional local server hydration on localhost when localStorage has no entry yet */
+  if ((location.hostname === 'localhost' || location.hostname === '127.0.0.1') && !entryTotalCount(entry)) {
+    fetch((window.__BASE_PATH__ || '') + '/api/annotations')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((res) => {
+        if (res && res.ok && res.data && res.data[slug] && entryTotalCount(res.data[slug]) > 0) {
+          entry = {
+            articleNote: String(res.data[slug].articleNote || ''),
+            highlights: Array.isArray(res.data[slug].highlights) ? res.data[slug].highlights : [],
+            updatedAt: res.data[slug].updatedAt || '',
+          };
+          allStore[slug] = entry;
+          saveAllStore(allStore);
+          if (memoInput) memoInput.value = entry.articleNote;
+          renderEverything();
+        }
+      })
+      .catch(() => {});
+  }
+
+  const SKIP_ANCESTOR = 'button, input, textarea, script, style, .dcb-bar, .doc-zoom-pill, .pqc-actions, .pro-gate-wrapper, .interactive-sandbox, .cv-skin-studio, .cv-fx-grid, .cv-springs-box, .cv-flipbook-box';
+
+  function collectTextSegments() {
+    const walker = document.createTreeWalker(proseEl, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        if (!node.nodeValue || !node.nodeValue.length) return NodeFilter.FILTER_REJECT;
+        const el = node.parentElement;
+        if (!el || el.closest(SKIP_ANCESTOR)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      },
+    });
+    const segments = [];
+    let offset = 0;
+    let node;
+    while ((node = walker.nextNode())) {
+      const len = node.nodeValue.length;
+      segments.push({ node, start: offset, end: offset + len });
+      offset += len;
+    }
+    return { segments, fullText: segments.map((s) => s.node.nodeValue).join('') };
+  }
+
+  function unwrapAllMarks() {
+    const marks = proseEl.querySelectorAll('mark.reader-hl');
+    if (!marks.length) return;
+    marks.forEach((mark) => {
+      const parent = mark.parentNode;
+      if (!parent) return;
+      while (mark.firstChild) parent.insertBefore(mark.firstChild, mark);
+      parent.removeChild(mark);
+    });
+    proseEl.normalize();
+  }
+
+  function resolveOffsets(hl, fullText) {
+    const q = String(hl.quote || '');
+    if (!q) return null;
+    if (typeof hl.start === 'number' && typeof hl.end === 'number' && fullText.slice(hl.start, hl.end) === q) {
+      return { start: hl.start, end: hl.end };
+    }
+    const ctx = `${hl.prefix || ''}${q}${hl.suffix || ''}`;
+    if (ctx.length > q.length) {
+      const ctxIdx = fullText.indexOf(ctx);
+      if (ctxIdx !== -1) {
+        const s = ctxIdx + (hl.prefix || '').length;
+        return { start: s, end: s + q.length };
+      }
+    }
+    let bestIdx = -1;
+    let bestDist = Infinity;
+    let pos = 0;
+    const approx = typeof hl.start === 'number' ? hl.start : 0;
+    while ((pos = fullText.indexOf(q, pos)) !== -1) {
+      const d = Math.abs(pos - approx);
+      if (d < bestDist) {
+        bestDist = d;
+        bestIdx = pos;
+      }
+      pos += 1;
+    }
+    return bestIdx !== -1 ? { start: bestIdx, end: bestIdx + q.length } : null;
+  }
+
+  function applyAllHighlights() {
+    unwrapAllMarks();
+    if (!entry.highlights.length) return;
+
+    const { segments, fullText } = collectTextSegments();
+    if (!segments.length) return;
+
+    const resolved = entry.highlights
+      .map((hl) => {
+        const r = resolveOffsets(hl, fullText);
+        return r ? { hl, start: r.start, end: r.end } : null;
+      })
+      .filter(Boolean)
+      .sort((a, b) => a.start - b.start);
+
+    // Prevent overlapping ranges from breaking flat DOM marks
+    const cleanRanges = [];
+    let cursor = 0;
+    for (const item of resolved) {
+      const s = Math.max(item.start, cursor);
+      if (s >= item.end) continue;
+      cleanRanges.push({ hl: item.hl, start: s, end: item.end });
+      cursor = item.end;
+    }
+
+    const slices = [];
+    for (const item of cleanRanges) {
+      const itemSlices = [];
+      for (const seg of segments) {
+        if (seg.end <= item.start) continue;
+        if (seg.start >= item.end) break;
+        const localStart = Math.max(0, item.start - seg.start);
+        const localEnd = Math.min(seg.node.nodeValue.length, item.end - seg.start);
+        if (localEnd > localStart) {
+          itemSlices.push({ node: seg.node, localStart, localEnd, hl: item.hl, isTail: false });
+        }
+      }
+      if (itemSlices.length) {
+        itemSlices[itemSlices.length - 1].isTail = true;
+        slices.push(...itemSlices);
+      }
+    }
+
+    // Wrap from end to start so splitText never invalidates earlier text-node offsets
+    for (let i = slices.length - 1; i >= 0; i -= 1) {
+      const s = slices[i];
+      let target = s.node;
+      if (s.localEnd < target.nodeValue.length) target.splitText(s.localEnd);
+      if (s.localStart > 0) target = target.splitText(s.localStart);
+      const mark = document.createElement('mark');
+      const color = ['amber', 'blue', 'mint'].includes(s.hl.color) ? s.hl.color : 'amber';
+      mark.className = `reader-hl is-${color}${s.hl.note && s.hl.note.trim() ? ' has-note' : ''}`;
+      mark.setAttribute('data-hl-id', s.hl.id);
+      if (s.isTail) mark.setAttribute('data-hl-tail', 'true');
+      if (s.hl.note && s.hl.note.trim()) mark.title = s.hl.note.trim();
+      target.parentNode.insertBefore(mark, target);
+      mark.appendChild(target);
+    }
+  }
+
+  function escapeText(str = '') {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function updateCountBadges() {
+    const total = entryTotalCount(entry);
+    document.querySelectorAll('[data-notes-count]').forEach((el) => {
+      el.textContent = String(total);
+      el.hidden = total === 0;
+    });
+    if (hlTotalEl) hlTotalEl.textContent = `${entry.highlights.length} 条`;
+  }
+
+  function renderDrawerList() {
+    if (!hlListEl || !hlEmptyEl) return;
+    const sorted = [...entry.highlights].sort((a, b) => (a.start || 0) - (b.start || 0));
+    hlEmptyEl.hidden = sorted.length > 0;
+    hlListEl.innerHTML = sorted
+      .map((hl) => {
+        const color = ['amber', 'blue', 'mint'].includes(hl.color) ? hl.color : 'amber';
+        return `<article class="rnd-hl-card is-${color}" data-card-hl-id="${escapeText(hl.id)}">
+          <button type="button" class="rnd-hl-quote" data-jump-hl="${escapeText(hl.id)}" title="点击跳回正文位置">${escapeText(hl.quote)}</button>
+          ${hl.note && hl.note.trim() ? `<p class="rnd-hl-note">${escapeText(hl.note.trim())}</p>` : ''}
+          <div class="rnd-hl-foot">
+            <span>${escapeText(formatTimeShort(hl.createdAt))}</span>
+            <div class="rnd-hl-ops">
+              <button type="button" data-edit-hl="${escapeText(hl.id)}">${hl.note && hl.note.trim() ? '编辑想法' : '加想法'}</button>
+              <button type="button" class="is-del" data-del-hl="${escapeText(hl.id)}">删除</button>
+            </div>
+          </div>
+        </article>`;
+      })
+      .join('');
+  }
+
+  function renderInlineSummary() {
+    if (!inlineNotesSec || !inlineNotesContent) return;
+    const hasMemo = Boolean(entry.articleNote && entry.articleNote.trim());
+    const sorted = [...entry.highlights].sort((a, b) => (a.start || 0) - (b.start || 0));
+    if (!hasMemo && !sorted.length) {
+      inlineNotesSec.hidden = true;
+      inlineNotesContent.innerHTML = '';
+      return;
+    }
+    inlineNotesSec.hidden = false;
+    if (inlineNotesTitle) {
+      const parts = [];
+      if (sorted.length) parts.push(`${sorted.length} 条划重点`);
+      if (hasMemo) parts.push('1 篇总备注');
+      inlineNotesTitle.textContent = `这篇已记录 ${parts.join(' · ')}`;
+    }
+    const blocks = [];
+    if (hasMemo) {
+      blocks.push(`<div class="rin-memo-box"><strong>整篇备注</strong>${escapeText(entry.articleNote.trim())}</div>`);
+    }
+    for (const hl of sorted) {
+      const color = ['amber', 'blue', 'mint'].includes(hl.color) ? hl.color : 'amber';
+      blocks.push(
+        `<div class="rin-item is-${color}" data-jump-hl="${escapeText(hl.id)}">
+          <p class="rin-item-quote">「${escapeText(hl.quote)}」</p>
+          ${hl.note && hl.note.trim() ? `<p class="rin-item-note">✎ ${escapeText(hl.note.trim())}</p>` : ''}
+        </div>`
+      );
+    }
+    inlineNotesContent.innerHTML = blocks.join('');
+  }
+
+  function renderEverything() {
+    applyAllHighlights();
+    updateCountBadges();
+    renderDrawerList();
+    renderInlineSummary();
+  }
+
+  function hideHlToolbar() {
+    if (hlToolbar) hlToolbar.hidden = true;
+    pendingSelection = null;
+  }
+
+  function hideNotePopover() {
+    if (notePop) notePop.hidden = true;
+    activeHlId = null;
+  }
+
+  function setNotesDrawer(open) {
+    notesDrawerOpen = Boolean(open);
+    root.setAttribute('data-notes-drawer', notesDrawerOpen ? 'open' : 'closed');
+    if (notesDrawer) {
+      notesDrawer.classList.toggle('is-open', notesDrawerOpen);
+      notesDrawer.setAttribute('aria-hidden', notesDrawerOpen ? 'false' : 'true');
+    }
+    if (notesBackdrop) notesBackdrop.hidden = !notesDrawerOpen;
+    if (notesDrawerOpen) {
+      hideHlToolbar();
+      hideNotePopover();
+      document.getElementById('reader-focus-bar')?.classList.remove('is-visible');
+    }
+    document.querySelectorAll('[data-reader-notes-toggle]').forEach((b) => {
+      b.classList.toggle('is-on', notesDrawerOpen);
+      b.setAttribute('aria-pressed', notesDrawerOpen ? 'true' : 'false');
+    });
+  }
+
+  function positionFloating(el, anchorRect, preferAbove = false) {
+    const w = el.offsetWidth || 280;
+    const h = el.offsetHeight || 42;
+    let left = anchorRect.left + anchorRect.width / 2 - w / 2;
+    left = Math.max(12, Math.min(window.innerWidth - w - 12, left));
+    let top = preferAbove ? anchorRect.top - h - 10 : anchorRect.bottom + 10;
+    if (preferAbove && top < 12) top = anchorRect.bottom + 10;
+    if (!preferAbove && top + h > window.innerHeight - 12) {
+      top = Math.max(12, anchorRect.top - h - 10);
+    }
+    el.style.left = `${Math.round(left)}px`;
+    el.style.top = `${Math.round(top)}px`;
+  }
+
+  function captureProseSelection() {
+    const sel = window.getSelection();
+    if (!sel || sel.isCollapsed || sel.rangeCount === 0) return null;
+    const range = sel.getRangeAt(0);
+    if (!proseEl.contains(range.startContainer) || !proseEl.contains(range.endContainer)) return null;
+    const startEl = range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement;
+    const endEl = range.endContainer.nodeType === 1 ? range.endContainer : range.endContainer.parentElement;
+    if ((startEl && startEl.closest(SKIP_ANCESTOR)) || (endEl && endEl.closest(SKIP_ANCESTOR))) return null;
+
+    const rawText = range.toString();
+    if (rawText.trim().length < 2) return null;
+
+    const { segments, fullText } = collectTextSegments();
+    let start = -1;
+    let end = -1;
+    for (const seg of segments) {
+      if (range.intersectsNode(seg.node)) {
+        const sLocal = seg.node === range.startContainer ? range.startOffset : 0;
+        const eLocal = seg.node === range.endContainer ? range.endOffset : seg.node.nodeValue.length;
+        if (eLocal > sLocal) {
+          if (start === -1) start = seg.start + sLocal;
+          end = seg.start + eLocal;
+        }
+      }
+    }
+    if (start === -1 || end <= start) return null;
+    const quote = fullText.slice(start, end);
+    if (quote.trim().length < 2) return null;
+
+    const rect = range.getBoundingClientRect();
+    return {
+      start,
+      end,
+      quote,
+      prefix: fullText.slice(Math.max(0, start - 24), start),
+      suffix: fullText.slice(end, Math.min(fullText.length, end + 24)),
+      rect,
+    };
+  }
+
+  function openNotePopoverFor(hlId, anchorRect) {
+    const hl = entry.highlights.find((item) => item.id === hlId);
+    if (!hl || !notePop) return;
+    activeHlId = hl.id;
+    hideHlToolbar();
+
+    if (rnpQuote) {
+      rnpQuote.textContent = hl.quote;
+      rnpQuote.className = `rnp-quote is-${hl.color || 'amber'}`;
+    }
+    if (rnpInput) rnpInput.value = hl.note || '';
+    if (rnpTime) rnpTime.textContent = formatTimeShort(hl.createdAt);
+    notePop.querySelectorAll('[data-rnp-color]').forEach((btn) => {
+      btn.classList.toggle('is-active', btn.getAttribute('data-rnp-color') === (hl.color || 'amber'));
+    });
+
+    notePop.hidden = false;
+    const targetRect =
+      anchorRect ||
+      proseEl.querySelector(`mark.reader-hl[data-hl-id="${CSS.escape(hl.id)}"]`)?.getBoundingClientRect() ||
+      { left: window.innerWidth / 2 - 160, top: 120, bottom: 150, width: 320 };
+    positionFloating(notePop, targetRect, false);
+    if (rnpInput) {
+      setTimeout(() => rnpInput.focus(), 20);
+    }
+  }
+
+  function createHighlightFromSelection(color = 'amber', openNote = false) {
+    if (!pendingSelection) return;
+    const selData = pendingSelection;
+    const hl = {
+      id: 'hl-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
+      color,
+      quote: selData.quote,
+      prefix: selData.prefix,
+      suffix: selData.suffix,
+      start: selData.start,
+      end: selData.end,
+      note: '',
+      createdAt: new Date().toISOString(),
+    };
+    entry.highlights.push(hl);
+    persist();
+    hideHlToolbar();
+    try { window.getSelection()?.removeAllRanges(); } catch (e) {}
+    renderEverything();
+
+    if (openNote) {
+      const markEl = proseEl.querySelector(`mark.reader-hl[data-hl-id="${CSS.escape(hl.id)}"]`);
+      openNotePopoverFor(hl.id, markEl ? markEl.getBoundingClientRect() : selData.rect);
+    } else {
+      showToast('✦ 已划重点，点击高亮文字可补充想法');
+    }
+  }
+
+  function jumpToHighlight(hlId, openEditor = false) {
+    setNotesDrawer(false);
+    const marks = proseEl.querySelectorAll(`mark.reader-hl[data-hl-id="${CSS.escape(hlId)}"]`);
+    if (!marks.length) {
+      showToast('未在当前正文中定位到该段文字');
+      return;
+    }
+    const first = marks[0];
+    first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    marks.forEach((m) => m.classList.add('is-pulse'));
+    setTimeout(() => marks.forEach((m) => m.classList.remove('is-pulse')), 1400);
+    if (openEditor) {
+      setTimeout(() => openNotePopoverFor(hlId, first.getBoundingClientRect()), 380);
+    }
+  }
+
+  function buildAllNotesMarkdown() {
+    const lines = [`《${articleTitle}》 · 我的阅读划线与想法`];
+    if (articleSource) lines.push(`原文出处：${articleSource}`);
+    lines.push('');
+    if (entry.articleNote && entry.articleNote.trim()) {
+      lines.push('【整篇备注】');
+      lines.push(entry.articleNote.trim());
+      lines.push('');
+    }
+    const sorted = [...entry.highlights].sort((a, b) => (a.start || 0) - (b.start || 0));
+    if (sorted.length) {
+      lines.push(`【划重点与句间批注（共 ${sorted.length} 条）】`);
+      sorted.forEach((hl, i) => {
+        lines.push(`${i + 1}. 「${hl.quote.trim()}」`);
+        if (hl.note && hl.note.trim()) lines.push(`   想法：${hl.note.trim()}`);
+      });
+    }
+    return lines.join('\n').trim();
+  }
+
+  async function copyAllNotes() {
+    if (!entryTotalCount(entry)) {
+      showToast('这篇还没有划线或备注');
+      return;
+    }
+    const text = buildAllNotesMarkdown();
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (err) {}
+      document.body.removeChild(ta);
+    }
+    showToast('✦ 已复制本文全部划线与想法');
+  }
+
+  /* Selection listeners inside article prose */
+  function handleSelectionRelease() {
+    setTimeout(() => {
+      if (notePop && !notePop.hidden) return;
+      const captured = captureProseSelection();
+      if (!captured || !hlToolbar) {
+        hideHlToolbar();
+        return;
+      }
+      pendingSelection = captured;
+      hlToolbar.hidden = false;
+      positionFloating(hlToolbar, captured.rect, true);
+    }, 10);
+  }
+
+  proseEl.addEventListener('mouseup', handleSelectionRelease);
+  proseEl.addEventListener('touchend', handleSelectionRelease);
+
+  document.addEventListener('mousedown', (e) => {
+    if (hlToolbar && !hlToolbar.hidden && !hlToolbar.contains(e.target)) {
+      hideHlToolbar();
+    }
+    if (notePop && !notePop.hidden && !notePop.contains(e.target) && !e.target.closest('mark.reader-hl')) {
+      hideNotePopover();
+    }
+  });
+
+  /* Prevent losing text selection when clicking toolbar buttons */
+  if (hlToolbar) {
+    hlToolbar.addEventListener('mousedown', (e) => e.preventDefault());
+  }
+
+  document.addEventListener('click', (e) => {
+    const swatch = e.target.closest('[data-hl-color]');
+    if (swatch && hlToolbar && hlToolbar.contains(swatch)) {
+      createHighlightFromSelection(swatch.getAttribute('data-hl-color'), false);
+      return;
+    }
+
+    if (e.target.closest('[data-hl-with-note]')) {
+      createHighlightFromSelection('amber', true);
+      return;
+    }
+
+    const mark = e.target.closest('mark.reader-hl');
+    if (mark && proseEl.contains(mark)) {
+      const sel = window.getSelection();
+      if (sel && !sel.isCollapsed) return;
+      e.preventDefault();
+      openNotePopoverFor(mark.getAttribute('data-hl-id'), mark.getBoundingClientRect());
+      return;
+    }
+
+    const rnpColorBtn = e.target.closest('[data-rnp-color]');
+    if (rnpColorBtn && activeHlId) {
+      const hl = entry.highlights.find((item) => item.id === activeHlId);
+      if (hl) {
+        hl.color = rnpColorBtn.getAttribute('data-rnp-color');
+        persist();
+        renderEverything();
+        notePop.querySelectorAll('[data-rnp-color]').forEach((b) =>
+          b.classList.toggle('is-active', b.getAttribute('data-rnp-color') === hl.color)
+        );
+        if (rnpQuote) rnpQuote.className = `rnp-quote is-${hl.color}`;
+      }
+      return;
+    }
+
+    if (e.target.closest('[data-reader-notes-toggle]')) {
+      setNotesDrawer(!notesDrawerOpen);
+      return;
+    }
+    if (e.target.closest('[data-reader-notes-close]') || e.target === notesBackdrop) {
+      setNotesDrawer(false);
+      return;
+    }
+
+    const jumpBtn = e.target.closest('[data-jump-hl]');
+    if (jumpBtn) {
+      jumpToHighlight(jumpBtn.getAttribute('data-jump-hl'), false);
+      return;
+    }
+
+    const editBtn = e.target.closest('[data-edit-hl]');
+    if (editBtn) {
+      jumpToHighlight(editBtn.getAttribute('data-edit-hl'), true);
+      return;
+    }
+
+    const delBtn = e.target.closest('[data-del-hl]');
+    if (delBtn) {
+      const id = delBtn.getAttribute('data-del-hl');
+      entry.highlights = entry.highlights.filter((item) => item.id !== id);
+      persist();
+      renderEverything();
+      showToast('已删除该条划线');
+      return;
+    }
+
+    if (e.target.closest('#rnd-copy-all, [data-copy-all-notes]')) {
+      copyAllNotes();
+      return;
+    }
+  });
+
+  if (rnpSave) {
+    rnpSave.addEventListener('click', () => {
+      if (!activeHlId) return;
+      const hl = entry.highlights.find((item) => item.id === activeHlId);
+      if (hl && rnpInput) {
+        hl.note = rnpInput.value.trim();
+        persist();
+        renderEverything();
+        showToast(hl.note ? '✦ 想法已保存' : '已清除该条想法');
+      }
+      hideNotePopover();
+    });
+  }
+  if (rnpCancel) rnpCancel.addEventListener('click', hideNotePopover);
+  if (rnpDelete) {
+    rnpDelete.addEventListener('click', () => {
+      if (!activeHlId) return;
+      entry.highlights = entry.highlights.filter((item) => item.id !== activeHlId);
+      persist();
+      hideNotePopover();
+      renderEverything();
+      showToast('已删除该条划线');
+    });
+  }
+  if (rnpInput) {
+    rnpInput.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+        e.preventDefault();
+        rnpSave?.click();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        hideNotePopover();
+      }
+    });
+  }
+
+  /* Article-level memo auto-save */
+  if (memoInput) {
+    memoInput.value = entry.articleNote || '';
+    memoInput.addEventListener('input', () => {
+      if (memoStatus) memoStatus.textContent = '输入中…';
+      clearTimeout(memoSaveTimer);
+      memoSaveTimer = setTimeout(() => {
+        entry.articleNote = memoInput.value;
+        persist();
+        updateCountBadges();
+        renderInlineSummary();
+        if (memoStatus) memoStatus.textContent = '已自动保存 ✓';
+      }, 320);
+    });
+  }
+
+  /* Export & Import JSON Backup */
+  if (exportBtn) {
+    exportBtn.addEventListener('click', () => {
+      const data = loadAllStore();
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `orbit-reading-notes-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('✦ 已导出全部阅读划线与备注备份');
+    });
+  }
+  if (importBtn && importFile) {
+    importBtn.addEventListener('click', () => importFile.click());
+    importFile.addEventListener('change', async () => {
+      const file = importFile.files && importFile.files[0];
+      if (!file) return;
+      try {
+        const imported = JSON.parse(await file.text());
+        if (imported && typeof imported === 'object') {
+          const merged = { ...loadAllStore(), ...imported };
+          saveAllStore(merged);
+          if (merged[slug]) {
+            entry = {
+              articleNote: String(merged[slug].articleNote || ''),
+              highlights: Array.isArray(merged[slug].highlights) ? merged[slug].highlights : [],
+              updatedAt: merged[slug].updatedAt || '',
+            };
+            if (memoInput) memoInput.value = entry.articleNote;
+            renderEverything();
+          }
+          showToast('✦ 已导入并恢复阅读标注备份');
+        }
+      } catch (err) {
+        showToast('备份文件格式无法识别');
+      }
+      importFile.value = '';
+    });
+  }
+
+  /* Keyboard shortcuts: N toggles Notes Drawer, Esc closes active notes overlay */
+  window.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const tag = (e.target && e.target.tagName) || '';
+    if (e.key === 'Escape') {
+      if (notePop && !notePop.hidden) {
+        e.preventDefault();
+        hideNotePopover();
+        return;
+      }
+      if (hlToolbar && !hlToolbar.hidden) {
+        e.preventDefault();
+        hideHlToolbar();
+        return;
+      }
+      if (notesDrawerOpen) {
+        e.preventDefault();
+        setNotesDrawer(false);
+        return;
+      }
+    }
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || (e.target && e.target.isContentEditable)) return;
+    if (e.key === 'n' || e.key === 'N') {
+      e.preventDefault();
+      setNotesDrawer(!notesDrawerOpen);
+    }
+  });
+
+  renderEverything();
 })();
 
