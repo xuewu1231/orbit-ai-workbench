@@ -5880,10 +5880,6 @@
   const progressPctEl = $('td-progress-pct');
   const progressFillEl = $('td-progress-fill');
 
-  const dayBriefWrap = $('td-day-brief-wrap');
-  const dayBriefInput = $('td-day-brief');
-  const briefSavedEl = $('td-brief-saved');
-
   const overdueBar = $('td-overdue-bar');
   const overdueMsgEl = $('td-overdue-msg');
   const rolloverBtn = $('td-rollover-btn');
@@ -6095,7 +6091,6 @@
   let undoRecord = null;
   let undoTimer = null;
   let serverSyncTimer = null;
-  let briefSaveTimer = null;
   let renderToken = 0;
   const urls = new Map();
 
@@ -7271,15 +7266,6 @@
       if (dayStepperEl) dayStepperEl.hidden = true;
     }
 
-    /* Per-Day Focus / Recap Input */
-    if (dayBriefWrap && dayBriefInput) {
-      dayBriefWrap.hidden = !singleDay;
-      if (singleDay && document.activeElement !== dayBriefInput) {
-        dayBriefInput.value = dayNotes[singleDay] || '';
-        if (briefSavedEl) briefSavedEl.textContent = dayNotes[singleDay] ? '已记录' : '';
-      }
-    }
-
     /* Overdue Banner (only in Today view) */
     const overdueItems = items.filter((i) => !i.done && i.day && i.day < t0);
     if (overdueBar && overdueMsgEl) {
@@ -7541,24 +7527,6 @@
     nextDayBtn.addEventListener('click', () => {
       const base = currentSingleDay() || todayStamp(0);
       selectDate(shiftStamp(base, 1));
-    });
-  }
-
-  /* Daily Focus / Recap Input */
-  if (dayBriefInput) {
-    dayBriefInput.addEventListener('input', () => {
-      const day = currentSingleDay();
-      if (!day) return;
-      if (briefSavedEl) briefSavedEl.textContent = '输入中…';
-      clearTimeout(briefSaveTimer);
-      briefSaveTimer = setTimeout(() => {
-        const val = dayBriefInput.value.trim();
-        if (val) dayNotes[day] = val;
-        else delete dayNotes[day];
-        saveAll();
-        if (briefSavedEl) briefSavedEl.textContent = val ? '已保存 ✓' : '';
-        renderCalendarAndDays();
-      }, 260);
     });
   }
 
