@@ -683,12 +683,39 @@
       const cmd = btn.getAttribute('data-copy');
       click(1280);
       await copyText(cmd);
-      const orig = btn.textContent;
-      btn.textContent = '✓ 已复制';
+      const labelEl = btn.querySelector('.dcb-btn-label');
+      const orig = labelEl ? labelEl.textContent : btn.textContent;
+      if (labelEl) labelEl.textContent = '✓ 已复制';
+      else btn.textContent = '✓ 已复制';
+      btn.classList.add('is-copied');
+      const card = btn.closest('.doc-codeblock');
+      if (card) card.classList.add('is-copied');
       const preview = String(cmd || '').replace(/\s+/g, ' ').trim();
-      toast('⌘ 已复制：' + (preview.length > 36 ? preview.slice(0, 36) + '…' : preview));
-      setTimeout(() => { btn.textContent = orig; }, 1400);
+      toast('✓ 已复制：' + (preview.length > 36 ? preview.slice(0, 36) + '…' : preview));
+      clearTimeout(btn._copyTimer);
+      btn._copyTimer = setTimeout(() => {
+        if (labelEl) labelEl.textContent = orig;
+        else btn.textContent = orig;
+        btn.classList.remove('is-copied');
+        if (card) card.classList.remove('is-copied');
+      }, 1600);
     });
+  });
+
+  document.addEventListener('click', async (e) => {
+    const anchorBtn = e.target.closest('[data-copy-anchor]');
+    if (!anchorBtn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const hash = anchorBtn.getAttribute('data-copy-anchor') || '';
+    const url = location.origin + location.pathname + hash;
+    click(1200);
+    await copyText(url);
+    anchorBtn.classList.add('is-copied');
+    if (history.replaceState && hash) history.replaceState(null, '', hash);
+    toast('🔗 已复制本节直达链接');
+    clearTimeout(anchorBtn._copyTimer);
+    anchorBtn._copyTimer = setTimeout(() => anchorBtn.classList.remove('is-copied'), 1400);
   });
 
   let wants = {};
