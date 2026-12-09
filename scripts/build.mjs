@@ -46,6 +46,7 @@ writeRoute('/ecosystem', renderEcosystemPage(data));
 writeRoute('/kit', renderKitPage(data));
 writeRoute('/learning', renderLearningPage(data));
 for (const article of data.allArticles) writeRoute(`/read/${article.slug}`, renderReaderPage(data, article));
+for (const skArt of data.skillArticles || []) writeRoute(`/read/${skArt.slug}`, renderReaderPage(data, skArt));
 
 const specDoc = data.bySlug.get('spec-code-video-standard');
 const guideDoc = data.bySlug.get('ai-code-video-handbook');
