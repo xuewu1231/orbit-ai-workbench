@@ -24,7 +24,7 @@ relatedSlugs: solo-content-studio-sop,antigravity-chatcut-solo-workflow,antigrav
 summary: 麦当（@czzzzzzJ_）用一条全网 121.9 万播放的真实爆款案例，一步步公开「除了录口播，剩下全交给 AI」的 8 步一人内容工作室全流程，附写稿/剪口播/麦田发布全套开源 Skills 与可直接抄的 Agent 对话指令。
 studioNoteTitle: 这篇怎么读
 studioNoteBody: 完整保留麦当（@czzzzzzJ_）原版封面、长文原文与全部 20 张实操截图（从 Grok Bot 热点雷达、ChatCut 逐字稿粗剪与双语字幕、AI 自动联网补 8 个弹窗，到 6 平台定时发布与麦田 121.9 万播放复盘大屏），所有对话指令可一键复制，全部开源 GitHub 仓库与工具站点可直接点击。
-tags: 一人工作室,ChatCut,AI剪辑,自媒体全流程
+tags: 自媒体,视频创作
 order: 1
 ---
 

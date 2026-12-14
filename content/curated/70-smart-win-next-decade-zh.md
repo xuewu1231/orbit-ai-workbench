@@ -24,7 +24,7 @@ relatedSlugs: post-ai-decade,ai-creator-zero-to-one,dan-koe-ai-business-2027
 summary: 蛋黄堡完整精译 Hussain Ibarra 长文《未来 10 年，聪明人靠什么赢？》，完整保留第一人称张力与 3 张中文化核心数据图表（GPT-5.3 Codex 自迭代、METR 能力 7 个月翻倍曲线、Vibe Coding 月入 6 万美元实录），系统拆解后 AI 时代从攒受众到 3 大核心产品矩阵的实操路线图。
 studioNoteTitle: 这篇怎么读
 studioNoteBody: 完整保留蛋黄堡（@Hamburgerai）原版封面、第一人称全译正文、作者置顶金句与 3 张中文化重制的证据图表（本站早期还收录过精简导读版 /read/post-ai-decade，本篇为完整逐字全译版）。文末附带可直接复制的「高利润细分生态位 + 3 大产品矩阵」实操提示词。
-tags: 认知,个人品牌,VibeCoding,一人公司
+tags: 认知判断,自媒体,AI编程
 order: 1
 ---
 

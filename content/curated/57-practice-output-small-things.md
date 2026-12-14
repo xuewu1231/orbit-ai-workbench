@@ -24,7 +24,7 @@ relatedSlugs: how-to-articulate,cognition-booklist-24,learn-anything-loop
 summary: happy_Kai 分享的 7 张备忘录图文原稿，列出 25 条从小事练起表达与输出能力的日常动作，包含播客/书单推荐、30 秒复述、三点法、输入后立刻输出、费曼学习法、总分总、三明治聊天法与复盘法。
 studioNoteTitle: 这篇怎么读
 studioNoteBody: 原帖正文只有一句标题，核心内容在 7 张 iOS 备忘录截图中。按原文要求完整转写全部 25 条并保留全部 7 张原图（注：原图第 3、7、10、13、16、19、23 条夹带了原帖自带的日常好物种草内容，这里原样保留以便核对，练习表达时重点看其余 18 条方法与书单即可）。
-tags: 表达,学习
+tags: 表达写作,学习成长
 order: 1
 ---
 

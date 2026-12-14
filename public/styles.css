@@ -18763,4 +18763,32 @@ html[data-theme="dark"] .cra-badge {
   }
 }
 
+/* Native embedded HTML5 videos inside X-Articles reader */
+.doc-video-figure {
+  margin: 22px auto 28px;
+  max-width: var(--r-media-max, 640px);
+}
+
+.doc-video-wrap {
+  position: relative;
+  width: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #0a0a0a;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+}
+
+html[data-theme="dark"] .doc-video-wrap {
+  background: #000000;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.doc-video {
+  display: block;
+  width: 100%;
+  max-height: 540px;
+  background: #000000;
+  object-fit: contain;
+}
+
 

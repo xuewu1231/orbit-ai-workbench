@@ -24,7 +24,7 @@ relatedSlugs: jacky-skill-year,one-hour-lifes-work,post-ai-decade
 summary: WquGuru 把色情、赌博和 Vibe Coding 放进同一套奖励回路：不确定的下一次、HALT、身份和虚假生产力。可是就是这样啊 12 月 6 日转发了这篇，说自己上 X 就是为了看这种文章。
 studioNoteTitle: 这篇怎么读
 studioNoteBody: 正文是 WquGuru 2026 年 2 月 13 日的长文。12 月 6 日，可是就是这样啊（@shiyuanp3）转发了它。封面是原帖那张左右两半的图。下面按原文的八段走，机制和步骤留全，作者让读者转发的那句放在最后。
-tags: 判断
+tags: 认知判断
 order: 1
 ---
 

@@ -24,7 +24,7 @@ relatedSlugs: ai-creator-zero-to-one,practice-output-small-things,get-smart-with
 summary: 00 后前大厂算法工程师、AI 博士退学创业者 Eric 的全景复盘：为什么放弃高校实验室的传统刷点路径、如何把生产级 Agent 工程能力迁移到海外联盟营销与 AI 工具代充，实现白天架构冲刺、晚上副业月入 7 万+的独立现金流。
 studioNoteTitle: 这篇怎么读
 studioNoteBody: 完整保留 Eric（@LiEvancool）在 X 发布的原版封面、长文原文与 3 张真实账本/名片配图。重点看两处决策拐点：一是为什么在 AutoResearch 时代选择离开高校实验室下场实战，二是如何用 AI 批量扫佣金条款排雷、把工程能力直接翻译成海外现金流。
-tags: 创业,出海,Agent,副业
+tags: 创业出海,Agent
 order: 1
 ---
 

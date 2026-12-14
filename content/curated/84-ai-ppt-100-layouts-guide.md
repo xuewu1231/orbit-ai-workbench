@@ -24,7 +24,7 @@ relatedSlugs: ai-video-100-prompts,editorial-cover-skill,nano-banana-3-full-guid
 summary: 萝卜哥（@zhouluobo）完整整理 10 大场景共 100 个 AI 做 PPT 与信息图的视觉版式指令，并给出「主题结论 + 视觉版式 + 配色留白 + 字数限制」四段式万能公式，年底述职、复盘、汇报照着替换方括号即可出片。
 studioNoteTitle: 这篇怎么读
 studioNoteBody: 完整保留萝卜哥（@zhouluobo）原版封面、100 条版式指令逐字原文与全部 12 张分类视觉参考图，并将万能提示词公式整理成可一键复制卡片；文末附萝卜哥开源 PPT Skill 原帖与本篇 X 原文直达链接。
-tags: AI做PPT,版式指令,年终述职,信息图
+tags: 设计审美,提示词
 order: 1
 ---
 

@@ -24,7 +24,7 @@ relatedSlugs: video-remake-mcp,codefilm-studio,ai-code-animation-guide
 summary: Serena 木瓜三天实测跑通的商业 TVC 大片生产全流程：4K 静帧抠图锁品牌 Logo、Google Flow (Veo 3.1 - Fast) 仅拍 5 段 2 秒流体/切面素材并白薅原生 ASMR 音效、Remotion + FFmpeg 代码精确合成 50fps 成片；完整保留原文、15 张高清对比图、5 套可复制提示词、4 种质地速查表与三道质检闸门 Skill 封装方案。
 studioNoteTitle: 这篇怎么读（原文完整收录 + 同步纳入创作系统视频参考库）
 studioNoteBody: 完整保留 Serena 木瓜（@369Serena）的原文标题、原版封面、全文文字、全部 15 张高清配图与 5 套可直接一键复制的精细提示词（含 4 种食品质地速查表与 Skill 封装提示词）。同时已将本文拆解的「8 幕 50fps 品牌 TVC 快剪视听骨架」同步收入本站「创作系统 · 动态视频语言视觉参考库」，开工写分镜或调用 AI 时可一键挂载复用。
-tags: 创作,Agent,代码
+tags: 视频创作,Agent,AI编程
 order: 1
 ---
 

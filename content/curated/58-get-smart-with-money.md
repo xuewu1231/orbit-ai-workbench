@@ -24,7 +24,7 @@ relatedSlugs: trading-system-six-steps,post-ai-decade,dan-koe-ai-business-2027
 summary: 收录小马推荐的 93 分钟 Netflix 纪录片《聪明生活经济学》（Get Smart With Money, 2022）原帖与关键画面，梳理四位理财教练（Tiffany Aliche、Paula Pant、Ross Mac、Pete Adeney）陪伴四组真实案例完成财务重塑的核心主线。
 studioNoteTitle: 这篇怎么读
 studioNoteBody: 原帖正文极简，核心是附带的 93 分钟完整中英双字纪录片《聪明生活经济学》（Get Smart With Money，2022）。这里保留原帖全文与 4 张片中代表性关键画面，并附上片中四组教练与真实家庭的观影索引表，方便随时回跳原帖观看完整影片。
-tags: 判断,学习
+tags: 认知判断,学习成长
 order: 1
 ---
 

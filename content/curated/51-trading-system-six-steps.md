@@ -24,7 +24,7 @@ relatedSlugs: four-layer-cognition,post-ai-decade,dangerously-good-ai-agents
 summary: Frank 丨冰糖橙用四张思维导图搭出一套完整的六步交易系统：分辨趋势、找关键位、找入场信号、制定交易计划、执行计划与总结复盘。把每笔交易拆成开车和拍照一样的标准化动作。
 studioNoteTitle: 这篇怎么读
 studioNoteBody: 原帖只有一句标题「如何搭建一套自己的交易系统？」和四张完整思维导图，封面将四张原图横向拼成总览。下文严格按原图的六大模块（一、分辨趋势 → 六、总结复盘）逐层展开每一个分支节点，并把四张原图放回对应章节，方便直接拿来做盘前核对和盘后复盘。
-tags: 判断,学习
+tags: 认知判断,学习成长
 order: 1
 ---
 

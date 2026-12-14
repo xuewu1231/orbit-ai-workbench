@@ -24,7 +24,7 @@ relatedSlugs: geo-five-jobs,post-ai-decade,dangerously-good-ai-agents
 summary: 尚可整理的完整 GEO 用户意图研究方法论：区分需求、意图、Prompt 与关键词，通过六大阶段、13 种发现与取证方法、证据分级、评分模型、Query Fan-Out 查询扇出与 30 天落地 SOP，帮助企业真正找到有商业价值的消费者购买意图。
 studioNoteTitle: 这篇怎么读
 studioNoteBody: 完整保留尚可（@ShangShaoyang）原封面、原标题与全篇 36 分钟长文原文，按原文章节结构排成清晰目录与表格，方便做 GEO、SEO、内容策划或企业调研时随时按章节查阅与照着跑 30 天 SOP。
-tags: 产品,判断,自媒体
+tags: 产品思维,认知判断,自媒体
 order: 1
 ---
 

@@ -24,7 +24,7 @@ relatedSlugs: antigravity-code-video,orchestrator-core,post-ai-decade
 summary: Levi 卧云开源了 codefilm-studio。宣传片不靠视频模型抽卡，改成让编码 Agent 按风格包写画面。帖子里是 32 套、一个轻入口、四级配乐，以及他删掉的那段荧光隧道。
 studioNoteTitle: 这篇怎么读
 studioNoteBody: 封面是他自己的那张：拒绝抽卡，用代码做大厂宣传片。仓库是 github.com/WoYun520/codefilm-studio，Apache-2.0。下面按原文三章：为什么不抽视频卡、开源时踩的三个坑、32 套风格怎么点。三句示例提示词留在原帖，这里只说它们各自要 AI 做什么。
-tags: 创作,Agent
+tags: 视频创作,Agent
 order: 1
 ---
 

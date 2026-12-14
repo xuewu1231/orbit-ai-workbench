@@ -24,7 +24,7 @@ relatedSlugs: apple-product-visuals,ai-code-animation-guide,gemini-flow-tvc
 summary: 不叫韦恩用 Gemini 4 Neon 制作苹果风液态玻璃 UI 动效视频的实战指南：拆解第一版为什么像炫技、第二版如何用三句话做减法、怎样把「液态感」翻译成弹簧频率与色值数字，并给出学习参考 / 沉淀规范 / 生成视频 3 套可直接复制的提示词与开源工具库。
 studioNoteTitle: 这篇怎么读
 studioNoteBody: 完整保留不叫韦恩（@VaneAILab）的原版封面、长文原文与全套 7 张高清对比/参数图解；文中 3 步可直接复制的提示词均已转为独立提示词卡片（可一键复制，方括号占位符已高亮标出），文末的开源动效库与网站也全部做成可直达点击卡片。
-tags: 动效,设计,提示词,UI
+tags: 设计审美,提示词
 order: 1
 ---
 

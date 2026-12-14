@@ -24,7 +24,7 @@ relatedSlugs: how-to-articulate,practice-output-small-things,four-layer-cognitio
 summary: jexchan 深度阐释为什么在 AI 时代写作反而更该被重视：写作不是记录结果，而是通过「外化（把思考从暗箱打印出来）、降维（网状思考转线性表达）、距离感（让现在的你审视过去的你）」完成高强度元认知训练，并点出 3 类伪写作陷阱。
 studioNoteTitle: 这篇怎么读
 studioNoteBody: 完整保留 jexchan（@jexchan）原版封面、长文原文与全部 7 张原图（含思维对照图）。文末补充了一张可直接复制的「元认知写作自检与逻辑盲区追问」Prompt 卡片，写完草稿后可直接让 AI 充当镜子照出思考漏洞。
-tags: 写作,元认知,思考方式,Obsidian
+tags: 表达写作,认知判断,学习成长
 order: 1
 ---
 

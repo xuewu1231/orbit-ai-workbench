@@ -24,7 +24,7 @@ relatedSlugs: gemini-neon-apple-motion,nano-banana-3-full-guide,ai-frontend-desi
 summary: 品牌设计师不叫韦恩总结让 Gemini 4 Neon 摆脱蓝紫发光模板、产出真设计师级 App UI 的 6 条硬核方法论，并完整公开可直接套用的 390×844 设计师级单文件 HTML App UI 提示词模板。
 studioNoteTitle: 这篇怎么读
 studioNoteBody: 完整保留不叫韦恩（@VaneAILab）原版封面、长文原文、6 条方法论配图、4 段可交互 App 演示的关键画面与完整「设计师级 App UI 提示词模板」（可直接一键复制并替换方括号里的产品定位）。文末附 dinggao.design 在线体验链接卡片。
-tags: Gemini4,AppUI,前端审美,提示词
+tags: Agent,设计审美,提示词
 order: 1
 ---
 

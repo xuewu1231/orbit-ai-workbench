@@ -22,7 +22,7 @@ summary: Lauren Tan 15 分钟演讲逐段完整中译稿及全部 4 张现场幻
 studioNoteTitle: 读前导读 · 演讲全文逐时间戳原稿收录（含全部 4 张现场幻灯片与漫画）
 studioNoteBody: 本文原封不动收录自微信公众号发布的 Lauren Tan（@poteto）2026 年 11 月 11 日旧金山演讲完整中文译稿及 4 张幻灯片原图。她和《Claude Code 团队怎么验收》讲的是同一条硬道理，甚至更激进：每修一次 Agent 犯的错，就把它写成确定性的 Lint 或架构约束，绝不只在 Markdown 规则或代码注释里多写一句「下次别这样」。
 cover: /covers/lauren-tan-grok-garden.jpg
-tags: 代码,Agent
+tags: AI编程,Agent
 order: 17
 ---
 

@@ -24,7 +24,7 @@ relatedSlugs: dangerously-good-ai-agents,neon-agent-team,anthropic-fde-course
 summary: 前 Marswave / TikTok / DiDi 工程师方格Fango（@zhrichard196220）系统复盘 AI Agent 面试核心三问（做过什么、解决了什么、如何验证）与问题驱动的四阶段干中学路线，配 6 张架构图与 DeepSeek Harness 实测事件流截图。
 studioNoteTitle: 这篇怎么读
 studioNoteBody: 完整保留方格Fango（@zhrichard196220）在 X 发布的原版封面、长文原文与全部 6 张原理图及 DeepSeek Harness 实测截图。建议边读边对照自己做过的 Agent 项目，用文末附带的「Agent 面试三问模拟自检 Prompt」直接跑一遍模拟追问。
-tags: Agent,面试,工程路线,Context
+tags: Agent,学习成长,AI编程
 order: 1
 ---
 

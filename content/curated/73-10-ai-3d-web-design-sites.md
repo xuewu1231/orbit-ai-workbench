@@ -24,7 +24,7 @@ relatedSlugs: ai-frontend-design-rules,oil-ui-035,gemini-neon-apple-motion
 summary: Aseel Ai 整理的 10 个让 AI 网页设计跃升到 3D 电影级交互水准的宝藏站点清单（scrolltide / awwwards / godly / 60fps / 21st.dev / Aceternity / Magic UI / Three.js / Shadertoy / Lovable），全站可点击预览卡片 + 一键组合调用 Prompt。
 studioNoteTitle: 这篇怎么读
 studioNoteBody: 原帖为阿拉伯语高赞分享（19.5 万浏览 / 3.5K 收藏），我们保留了全部 10 个站点的精准中文译注并逐一做成带图标的「可点击网站预览卡」，下方附原帖完整原文以及一键喂给 Claude / Cursor / Lovable 的设计组合提示词。
-tags: 设计资源,3D网页,前端审美,Prompt
+tags: 设计审美,提示词
 order: 1
 ---
 

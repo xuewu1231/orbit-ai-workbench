@@ -24,7 +24,7 @@ relatedSlugs: video-remake-mcp,eric-phd-dropout-ai-sidehustle,practice-output-sm
 summary: 清华硕、AI 科技 MCN 创始人「这很容易」公开半年做到 37 万粉与 8 万商单报价的完整打法：涵盖商单 / 访谈费 / CPS 商业化踩坑账本、借访谈从 0 启动的方法、抖音 / 小红书 / 视频号三大平台差异、愉悦感 / 收获感 / 共鸣感选题公式、长短视频开头、封面缩略图检验与 2:3:5 剪辑节奏。
 studioNoteTitle: 这篇怎么读
 studioNoteBody: 完整保留「这很容易」（@itssoeasy666）的原文、封面、全套 22 张真实报价 / 合作 / 爆款封面配图，以及文中所有可直接点击跳转的抖音 / 小红书原视频案例链接。正在做 AI 自媒体或访谈类内容的朋友，建议对照自己想采访的 3 个人边读边拆。
-tags: 自媒体,访谈,商业化,创作
+tags: 自媒体,创业出海,认知判断
 order: 1
 ---
 

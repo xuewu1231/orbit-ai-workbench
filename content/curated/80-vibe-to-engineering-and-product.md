@@ -24,7 +24,7 @@ relatedSlugs: spec-coding-definition,thinking-prompt-precision,vibe-coding-addic
 summary: Dela Agent 作者 ChangYo 深度复盘从「许愿式 Vibe Coding」走向真正软件工程与产品落地的认知跃迁：你的 Prompt 体现你的理解、当 AI 产出代码快过人类审阅时必须靠工程架构控复杂度、不懂代码怎么靠追问 AI 建立规范，以及“运营大于产品本身”的一线体悟。
 studioNoteTitle: 这篇怎么读
 studioNoteBody: 完整保留 ChangYo（@_ChangYo_）原版封面、全文与全部 8 张流程/Prompt 对照/Dela 流水线与反思截图。文末提炼了一张「告别许愿式编程：4 维工程化需求对齐 Prompt」卡片，开工新项目前可直接填表喂给 AI。
-tags: 工程化,VibeCoding,产品思维,Prompt
+tags: AI编程,产品思维,提示词
 order: 1
 ---
 

@@ -22,7 +22,7 @@ summary: 完整还原 @Nozelcode 原帖全文与随帖 70 分钟视频中的真�
 studioNoteTitle: 读前导读 · 原帖全文直译 + 70 分钟实录关键帧原图 + 体系助读拆解
 studioNoteBody: 原帖是技术博主 roman（@Nozelcode）在 X 上发布的西语总结帖，随帖附有 Andrej Karpathy 70 分钟纯桌面共享实录视频。我们先一字不改直译原帖全文，随后结合从原视频中提取的真实 Excalidraw 手绘白板与实操截图（点击图片可放大查看白板上的每一行原字），完整还原视频里的第一手演示与三原语架构。
 cover: /covers/karpathy-nozelcode-ai-system.jpg
-tags: Agent,代码
+tags: Agent,AI编程
 order: 11
 ---
 

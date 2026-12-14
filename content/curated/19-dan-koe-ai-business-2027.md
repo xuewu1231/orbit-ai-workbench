@@ -22,7 +22,7 @@ summary: Dan Koe《The most lucrative AI business to start in 2027》完整中�
 studioNoteTitle: 读前导读 · 原文完整中译稿收录（含全部 4 张原配图表与案例截图）
 studioNoteBody: 本文完整收录自 Dan Koe 同名视频与长信的中文全译本（锦鲤同学 @loi_jinli 译），保留全部第一人称叙述、访谈九问、MCP 研究提示词与真实私信获客案例截图。文中的收入区间与 Eden 工具介绍均为作者原文内容；我们在章节间补充了两张结构图与自检交互卡，方便快速拆解「品牌策略 × 内容策略 × 成稿执行」三层分工。
 cover: /covers/dan-koe-ai-business-2027.jpg
-tags: 产品,自媒体
+tags: 产品思维,自媒体
 order: 14
 ---
 

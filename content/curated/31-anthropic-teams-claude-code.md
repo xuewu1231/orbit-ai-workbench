@@ -22,7 +22,7 @@ summary: Anthropic 官方长文《How Anthropic teams use Claude Code》逐段�
 studioNoteTitle: 读前导读 · Anthropic 官方原文逐段完整中译 + 三张流程拆解图
 studioNoteBody: 本文已将原先的第三人称转述全面替换为 Anthropic 官方文章《How Anthropic teams use Claude Code》的逐段第一人称完整直译（原文无内嵌位图，我们在对应章节保留了三张自绘流程拆解图，直观还原各团队用法与 K8s 排障现场）。想继续看他们写完代码后如何自动验收，可连读下一篇《Claude Code 团队如何思考「验证」》。
 cover: /covers/anthropic-teams-claude-code.jpg
-tags: Agent,代码
+tags: Agent,AI编程
 order: 12
 ---
 

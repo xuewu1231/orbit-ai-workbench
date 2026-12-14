@@ -22,7 +22,7 @@ summary: Dan Koe 长信完整中译本：为什么忙碌不再是荣誉勋章，
 studioNoteTitle: 读前导读 · 原译文完整收录，附每日 1 小时动作自检沙盒
 studioNoteBody: 本文原封不动收录自朱无忌无忌（@Wujizhuzhu）对 Dan Koe 深度长信的完整第一人称中译稿。文中提及的个人粉丝规模、营收案例与他自己的工具（Eden / Life's Work Finder）均为作者原文阐述杠杆概念时的举例，保持原貌未作删改；文末附有我们的交互式自检卡片，方便把「早晨第一小时」落到自己手头的项目上。
 cover: /covers/one-hour-lifes-work.jpg
-tags: 产品,自媒体,判断
+tags: 产品思维,自媒体,认知判断
 order: 3
 ---
 

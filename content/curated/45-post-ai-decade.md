@@ -24,7 +24,7 @@ relatedSlugs: orchestrator-core,ai-management-attention,dan-koe-ai-business-2027
 summary: Hussain 把未来十年收成三章：AI 已经好到能替掉一队人，能留下的人是高能动性的创始人，个人品牌要同时会吸引注意力和把注意力变成自己的产品。
 studioNoteTitle: 这篇怎么读
 studioNoteBody: 封面是帖子自己的那张线框侧脸。下面按原文的三章来写：AI 已经危险地好、未来的工作是自己创造工作、前 1% 的个人品牌。文中的三张图都在原位。原文末尾还有 Eden 和社群的促销，这里不展开，链接留在文末。
-tags: 判断,产品
+tags: 认知判断,产品思维
 order: 1
 ---
 

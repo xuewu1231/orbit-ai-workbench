@@ -24,7 +24,7 @@ relatedSlugs: ai-edit-30w-workflow,video-remake-mcp,ai-creator-zero-to-one
 summary: 大厂工程师木马人公开「不出镜也能高质量日更」全链路工作流：Antigravity 挖 GitHub 爆火新项目 → 全自动实跑 / 人肉实机录屏 / 动态原理动画三路筹备素材 → ChatCut 产出可编辑时间线 + 一句话翻英文版 + 一键发抖音和 X 看数据看板。
 studioNoteTitle: 这篇怎么读
 studioNoteBody: 完整保留木马人（@cnyzgkc）原版封面、长文原文、全部 11 张操作截屏以及 8 段演示视频的关键帧画面（想直接播放 8 段动态演示视频，可点文末卡片跳转 X 原帖）。重点抄走「三种素材制作策略」与「一句话接入 ChatCut 并出中英双语版」的组合拳。
-tags: Antigravity,ChatCut,AI视频,日更工作流
+tags: Agent,视频创作
 order: 1
 ---
 

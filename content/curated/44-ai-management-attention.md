@@ -24,7 +24,7 @@ relatedSlugs: neon-agent-team,claude-code-verification,karpathy-nozelcode-ai-sys
 summary: 卡兹克《AI管理学》完整九章脉络大白话精编：标题、章节名与封面均沿用原文，全篇重绘 8 张专属中文信息图 + 2 张原生 SVG 图谱，把从 3 个到 3000 个 Agent 的六大管理能力与我们的注意力机制讲透。
 studioNoteTitle: 编注与原封面说明
 studioNoteBody: 标题、全部章节标题与封面均沿用原文（封面为托马斯·科尔 1840 年油画《建筑师之梦》）。主体完整保留卡兹克原文脉络与真实案例，全篇配齐 8 张专属重绘中文图示，并在关键节点自然补充了我们近期对人类注意力、双并发模式与 10 秒决策卡的拆解，方便速读与后续做视频复用。
-tags: Agent,判断,产品
+tags: Agent,认知判断,产品思维
 order: 1
 ---
 

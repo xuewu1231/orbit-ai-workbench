@@ -24,7 +24,7 @@ relatedSlugs: oil-ui-035,orchestrator-core,antigravity-code-video
 summary: Jacky 用本地日志复盘 2026 年真正用过的 Skill。前十席从 web-access、ego-browser 排到自研内容工厂和 Orca 编排，后面串成研发和出片两条闭环。
 studioNoteTitle: 这篇怎么读
 studioNoteBody: 封面和分节图都是原帖里的。次数按他扫日志的口径：真正读了 SKILL.md、被注入或被显式调用，按独立会话计。文末那段可以直接贴给 Agent 的体检提示词留在原帖，这里只说它要求先体检、先别重写。
-tags: Agent,判断
+tags: Agent,认知判断
 order: 1
 ---
 

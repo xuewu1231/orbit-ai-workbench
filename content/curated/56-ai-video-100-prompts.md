@@ -24,7 +24,7 @@ relatedSlugs: video-remake-mcp,codefilm-studio,ai-code-animation-guide
 summary: zhouluobo 整理的 100 组 AI 图生视频分镜运镜字典：先讲清四段式视频提示词公式，再按基础运镜（1–20）、电商带货（21–40）、吸睛开头与转场（41–60）、人物情绪与自媒体空镜（61–80）、电影大场景与国风大片（81–100）逐组给出首帧词、运镜词、避坑提醒及 11 张原版视觉卡片。
 studioNoteTitle: 这篇怎么读
 studioNoteBody: 完整保留 zhouluobo（@zhouluobo）原文全部 100 组首帧生图 + 运镜提示词 + 避坑提示，以及原封面、10×10 全景总览图和 10 张分组图卡（每张图卡对应 10 组提示词，点击任意图卡可放大细看）。可直接按场景跳目录查找套用。
-tags: 创作,自媒体
+tags: 视频创作,自媒体
 order: 1
 ---
 
