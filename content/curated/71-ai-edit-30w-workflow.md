@@ -24,7 +24,7 @@ relatedSlugs: antigravity-chatcut-daily-video,ai-creator-zero-to-one,video-remak
 summary: 奥一AoYi 开源第一条 AI 剪辑视频跑出 30 万流量的完整制作链路：如何拆出 3 个专门 Agent 分别把关开头/文稿/剪辑、为何坚持真人录口播、怎么用「正反样片对比 + 前 30 秒试渲 + 留存曲线反哺」把 AI 当初级剪辑调教出质感。
 studioNoteTitle: 这篇怎么读
 studioNoteBody: 完整保留奥一AoYi（@Aoyi21）原版封面、长文原文、3 段核心角色 Prompt 卡片与全部 9 张后台数据/OpenBot 对话/自建审片台/改稿对照截图。特别建议看他「先出 5 行空框架再自己口述填真经历」的防 AI 腔写稿法，以及「把好坏样片一起喂给 AI 定义质感」的实操心法。
-tags: AI剪辑,自媒体,工作流,视频创作
+tags: 视频创作,自媒体,Agent
 order: 1
 ---
 

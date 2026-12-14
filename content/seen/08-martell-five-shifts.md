@@ -14,7 +14,7 @@ studioNoteTitle: 读前导读 · 原帖直译 + 9 分钟白板第一人称讲稿
 studioNoteBody: 原帖是 @aresotik 分享的 9 分钟白板实录视频，主讲人为 SaaS 创业导师、《Buy Back Your Time》作者 Dan Martell。我们将此前的第三人称摘要替换为忠实还原原视频口吻的第一人称白板讲稿，并嵌入两张原视频白板实拍图与结构示意图。
 relatedSlugs: dan-koe-ai-business-2027,learn-anything-loop
 cover: /covers/martell-five-shifts.jpg
-tags: 产品,Agent
+tags: 产品思维,Agent
 order: 9
 ---
 

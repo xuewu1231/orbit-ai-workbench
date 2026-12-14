@@ -24,7 +24,7 @@ relatedSlugs: orchestrator-core,ai-management-attention,karpathy-nozelcode-ai-sy
 summary: Greg Isenberg 从零写给所有人的 AI Agent 七步实战指南：像带新员工一样写 Brief、建纯文本记忆库 brain/、把重复活沉淀为 Skill、用 Eval 做自进化循环、把品味写成 taste.md、用 git worktree 并行跑多 Agent，最后接工具跑早晚例行任务。附全部可复制模板与一键初始化提示词。
 studioNoteTitle: 这篇怎么读
 studioNoteBody: 原文是 Greg Isenberg 发在 X 上的 26 分钟英文长文，封面是那张从脑门拉开木头档案抽屉的插画（里面插着 AGENTS.md、me.md、voice.md、taste.md、SKILL.md、evals/）。下面按原文全部章节完整中译，四张架构原图留在原位，所有目录结构、命令和可复制提示词模板都整理成一键复制代码块。
-tags: Agent,学习
+tags: Agent,学习成长
 order: 1
 ---
 

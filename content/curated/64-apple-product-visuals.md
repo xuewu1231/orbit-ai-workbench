@@ -24,7 +24,7 @@ relatedSlugs: editorial-cover-skill,gemini-flow-tvc,ai-frontend-design-rules
 summary: 不叫韦恩反复实测总结的 GPT 苹果风产品宣传图实战手册：拆解 AI 生图廉价感的本质、苹果感 5 要素与英文提示词公式，提供 6 套覆盖全场景的可直接复制提示词模板、中文加字双路线、5 个高频翻车修法与单变量迭代技巧，附全套 16 张高清实测与图解配图。
 studioNoteTitle: 这篇怎么读
 studioNoteBody: 完整保留不叫韦恩（@VaneAILab）的原文、原版 5:2 封面与全套 16 张高清对比/实测成片图；文中 8 组英文提示词（含反向约束 Avoid、6 套全场景产品模板与中文字效排版块）均已放入支持一键复制的独立提示词卡片，直接把方括号里的产品名替换成你的产品即可上手出图。
-tags: 设计,创作,提示词
+tags: 视觉生图,设计审美,提示词
 order: 1
 ---
 

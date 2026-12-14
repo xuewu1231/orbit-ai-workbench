@@ -10,7 +10,7 @@ originalAuthor: 李博杰（Bojie Li）
 originalOrg: X · @bojie_li
 sourceUrl: https://x.com/bojie_li/status/2124530971710308709
 cover: /covers/ai-agent-book-3.jpg
-tags: Agent,代码
+tags: Agent,AI编程
 order: 3
 summary: 完整收录李博杰 3.0 发布原帖、引用原帖中的十章完整大纲与书中「开发范式演进 & Agent 架构」原图：Agent = LLM + 上下文 + 工具，模型之外的一切 Harness 工程才是真正的竞争力所在。
 studioNoteTitle: 读前导读 · 原帖与引用帖完整照录 + 书中核心架构原图

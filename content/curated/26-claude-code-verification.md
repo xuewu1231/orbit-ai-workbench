@@ -22,7 +22,7 @@ summary: Addy Osmani 英文原稿《How the Claude Code team thinks about verifi
 studioNoteTitle: 读前导读 · 英文原稿逐段第一人称直译（含原版对比配图与总结长图）
 studioNoteBody: 本文按 Addy Osmani 发布的英文原稿逐段完整翻译（保留第一人称「我们」与全套工程细节），不作第三人称缩写或改写，并原位嵌入文内两张原版图示。文中添加了一张验证分层结构示意，方便与《Grok Bot 的花园架构》对照阅读。
 cover: /covers/claude-code-verification.jpg
-tags: Agent,代码
+tags: Agent,AI编程
 order: 13
 ---
 

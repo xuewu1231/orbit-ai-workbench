@@ -24,7 +24,7 @@ relatedSlugs: ai-code-animation-guide,codefilm-studio,antigravity-code-video
 summary: Tintycke 跑通的「爆款视频逆向拆解 → 二创复刻全链路」工程化手册：用 ffmpeg 30 秒吐出联系表与音轨、4 维结构化拆片、低清草稿 + 6 帧拼图验片门禁、剪辑 MCP 自动粗剪组轨，再沉淀可复用模板。完整保留原文封面、标题、正文与 2 张原图，并新增 4 张配套架构图解。
 studioNoteTitle: 这篇怎么读（原文完整保留 + 4 张配套图解）
 studioNoteBody: 标题、封面、全文与 2 张原图（五步全景流水线、四大高频烧钱坑速查）均完整沿用 @Tynric_carter 原作。在此基础上，我们在「5 层轨道」「6 帧验片门禁」「剪辑 MCP 自动组轨分工」与「诚实契约边界」四处关键节点补充了 4 张矢量架构图解，方便一边对照图解一边直接复制文中的 ffmpeg 命令与 3 段核心指令实操。
-tags: 创作,Agent,代码
+tags: 视频创作,Agent,AI编程
 order: 1
 ---
 

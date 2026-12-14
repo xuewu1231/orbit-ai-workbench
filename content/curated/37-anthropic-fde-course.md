@@ -23,7 +23,7 @@ summary: "Anthropic 官方免费 FDE 课，11 门约 9.5 小时，教的是把�
 studioNoteTitle: "原文照录"
 studioNoteBody: "帖子正文就是这两句，加上课程链接。四张图是他本人整理的官方课表图解，按他发出的页序放在原处。课程地址用的是图上写的 Skilljar 链接。薪资和岗位对照在《16 个岗位》的第 15 个，以及后面的 GEO 续篇。"
 cover: "/covers/anthropic-fde-course.jpg"
-tags: "Agent"
+tags: Agent
 order: 2
 ---
 Anthropic 官方出了一套免费的 FDE（前线部署工程师）课程，一共 11 门课约 9.5 小时，专门教怎么把客户的真实需求做成可验收的 30 天试点。

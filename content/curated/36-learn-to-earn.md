@@ -22,7 +22,7 @@ summary: 宝总（@baozong_facai）六张图文原稿一字不改完整照录及
 studioNoteTitle: 读前导读 · 六张原版长图一字不改照录 + 原版图集画廊
 studioNoteBody: 原帖以 6 张排版卡片发布（最后一张末尾在《学习之道》引句前截断，这里严格按原图照录，不擅自杜撰补句）。正文完全保留作者原文措辞与段落结构，文末附有全部 6 张原版图片画廊（点击可全屏翻看）及「行动前五问」交互卡片。
 cover: /covers/learn-to-earn.jpg
-tags: 判断
+tags: 认知判断
 order: 5
 ---
 

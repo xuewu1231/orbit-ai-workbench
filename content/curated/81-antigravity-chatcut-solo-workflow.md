@@ -24,7 +24,7 @@ relatedSlugs: solo-content-studio-sop,solo-studio-chatcut-full-workflow,antigrav
 summary: 逸尘（@gengdaJ）拆解「人脑管 20% 灵魂选题与录口播 + AI 接管 80% 扒片、剪辑、资产沉淀、海内外 7 平台发布与多模态数据复盘」的一人成军工作流，把 3–4 小时单条长视频压缩到 20 分钟。
 studioNoteTitle: 这篇怎么读
 studioNoteBody: 完整保留逸尘（@gengdaJ）原版封面、长文原文与全部 18 张实操配图（含 FocuSee 录屏、柱子哥逐帧拆解、ChatCut 资产库与内置模板、海内外连接器发布、Gemini 4 Carbon 封面数据对比复盘），文内安装指令可一键复制，全部往期教程与官网入口均可直接点击访问。
-tags: 自媒体自动化,Antigravity,ChatCut,一人成军
+tags: 自媒体,Agent,视频创作
 order: 1
 ---
 

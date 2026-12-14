@@ -24,7 +24,7 @@ relatedSlugs: nano-banana-3-full-guide,nano-banana-3-review-khazix,antigravity-c
 summary: 睿奇Re7（@Re7_AI）完整演示如何用 Nano Banana 3 的原生真透明 PNG 与自动分层拆解能力，从零设计个人 IP 立绘、自动拆出 30+ 独立透明图层，并通过开源工具 NanoLive2D Studio 一键跑通浏览器本地面捕与 OBS 透明皮套。
 studioNoteTitle: 这篇怎么读
 studioNoteBody: 完整保留睿奇Re7（@Re7_AI）原版封面、推文导语、长文原文、两张角色设定与标准立绘原图、两段拆件/面捕演示视频的关键画面，并将两段实操提示词整理成可一键复制卡片；文末附 NanoLive2D Studio 在线体验与 GitHub 开源仓库卡片。
-tags: NanoBanana3,Live2D,VTuber,个人IP
+tags: 视觉生图,自媒体,Agent
 order: 1
 ---
 

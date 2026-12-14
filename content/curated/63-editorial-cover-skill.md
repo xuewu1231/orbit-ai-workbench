@@ -24,7 +24,7 @@ relatedSlugs: gemini-flow-tvc,ai-frontend-design-rules,ai-code-animation-guide
 summary: 龙哥不懂代码开源 MIT 协议长文封面设计 Skill（ai_goge）：先扒 150 多张海外 X/Substack 顶流封面推翻三大误区，再把视觉重击、故事悬念与无情减法黑名单写死进规则，打包 22 种反多巴胺海外风格、7 大平台防裁切安全区与 134 张参考校准图，一句话即可装进 AI Agent 使用。
 studioNoteTitle: 这篇怎么读
 studioNoteBody: 完整保留龙哥不懂代码（@ai_goge）的原文、原版 5:2 极简封面与 30 格海外顶流封面参考图，并把一键安装 Skill 的触发指令放进独立可复制提示词框中。如果你平时写 X 长文、公众号或小红书总卡在配图封面，这篇拆出的「无字呼吸感 + 反均值三道硬闸门」和开源仓库可以直接拿走复用。
-tags: 创作,设计,Agent
+tags: 设计审美,视觉生图,Agent
 order: 1
 ---
 

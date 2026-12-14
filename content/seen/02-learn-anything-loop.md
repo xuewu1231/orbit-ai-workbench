@@ -14,7 +14,7 @@ studioNoteTitle: 读前导读 · 七张原图一字不改完整照录 + 四步�
 studioNoteBody: 原帖配文为「一套足以让你精通任何东西的学习方法」，正文在七张截图里。本次已将原先的改写摘要全面恢复为原帖七张截图的一字不改原文，并在文末附上全部 7 张原图画廊（点击可放大翻看）。
 relatedSlugs: express-in-weeks,four-layer-cognition
 cover: /covers/learn-anything-loop.jpg
-tags: 学习
+tags: 学习成长
 order: 2
 ---
 

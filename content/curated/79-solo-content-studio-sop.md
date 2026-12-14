@@ -24,7 +24,7 @@ relatedSlugs: antigravity-chatcut-daily-video,ai-edit-30w-workflow,ai-creator-ze
 summary: 雪踏乌云开源「一人内容工作室」全链路实操与完整 solo-content-studio SKILL.md：用 Claude Code 管思考、调度和复盘，用 ChatCut 桌面版 0 积分剪辑/人声增强/多平台预填发布，仅把积分留给生成素材，把个人判断力彻底从重复交接中解放出来。
 studioNoteTitle: 这篇怎么读
 studioNoteBody: 完整保留雪踏乌云（@Pluvio9yte）原版封面、长文原文、ChatCut 积分清单、全部 11 张后台与实测截图，以及经过真实新对话跑通迭代后的完整 solo-content-studio SKILL.md（已封装成文末一键可复制 Prompt 卡片，替换方括号即可装进 .claude/skills/）。
-tags: 一人公司,ChatCut,ClaudeCode,Skill
+tags: 自媒体,视频创作,Agent
 order: 1
 ---
 

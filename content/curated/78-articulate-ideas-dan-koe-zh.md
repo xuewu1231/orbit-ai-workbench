@@ -24,7 +24,7 @@ relatedSlugs: how-to-articulate,writing-metacognition-training,dan-koe-ai-busine
 summary: Chris 完整精译 Dan Koe 爆款长文《How to articulate yourself intelligently》，完整保留第一人称叙事与 3 张框架配图：如何用“精选金曲专辑”解决开口大脑空白，并用微型故事、金字塔原理、跨学科融合与 8 块思想乐高把想法讲出穿透力。
 studioNoteTitle: 这篇怎么读
 studioNoteBody: 完整保留 Chris（@ChrisHKAI）原版封面、第一人称完整中文精译与全部 3 张框架配图（本站早期亦收录过精简导读版 /read/how-to-articulate，本篇为逐字全译版）。读完可直接用文末附带的「思想乐高表达大纲生成器」Prompt 练手。
-tags: 表达力,写作框架,DanKoe,认知升级
+tags: 表达写作,认知判断
 order: 1
 ---
 

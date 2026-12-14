@@ -22,7 +22,7 @@ summary: 第一人称完整整理黄仁勋 2011 年斯坦福公开课演讲实�
 studioNoteTitle: 读前导读 · 原帖说明 + 演讲第一人称完整讲稿还原 + 现场画面
 studioNoteBody: 原帖由「小马 | 商业生存指南」（@VibePonyAI）分享，内容为黄仁勋 2011 年在斯坦福大学（Stanford eCorner）无幻灯片脱稿演讲的 59 分钟双语字幕视频。我们将此前用第三人称转述的笔记全面还原为忠实于原视频的**第一人称演讲整理稿**，嵌入现场演讲关键帧，并在文末保留交互式决策对照卡。
 cover: /covers/jensen-2011-perspective.jpg
-tags: 判断,产品
+tags: 认知判断,产品思维
 order: 4
 ---
 

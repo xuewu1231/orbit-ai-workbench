@@ -24,7 +24,7 @@ relatedSlugs: nano-banana-3-full-guide,apple-product-visuals,gemini-neon-apple-m
 summary: 数字生命卡兹克通宵深测 Nano Banana 3：用 4 组审美对比图直戳 Gemini 3.6 Flash 基模短板，同时用 20 组实测案例完整展示逆向图层拆分（4 层咖啡海报 / 9 层酒店 / GTA 拆层）、四色底验证原生透明 PNG、三粒度精准编辑、HEX/字体替换、8K 超分与实例分割/深度/法线 3D 感知。
 studioNoteTitle: 这篇怎么读
 studioNoteBody: 完整保留数字生命卡兹克（@Khazix0918）原版封面、长文原文与全部 24 张实测对比图/动图静帧，并把文中全部 9 段实测 Prompt 与通用模板做成了一键复制卡片。搭配韦恩的完整指南（/read/nano-banana-3-full-guide）一起阅读，审美短板与生产长板一次吃透。
-tags: NanoBanana3,实测对比,图层拆分,透明PNG
+tags: 视觉生图,产品思维
 order: 1
 ---
 

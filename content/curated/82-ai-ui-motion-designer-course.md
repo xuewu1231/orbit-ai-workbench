@@ -24,7 +24,7 @@ relatedSlugs: gemini-neon-designer-app-ui,gemini-neon-apple-motion,ai-frontend-d
 summary: 忠实翻译 Yash（@heyyashd）《How to Make AI Animate UI Like a Real Motion Designer (Full Course)》：拆解 4 个一眼假的 AI 动效破绽、工作室级微交互的 6 项底层要素与 5 条不用装任何工具也能直接抄走的动效铁律。
 studioNoteTitle: 这篇怎么读
 studioNoteBody: 原文为英文 X Article（How to Make AI Animate UI Like a Real Motion Designer），此处忠实逐段翻译为中文，保留原版 2.5:1 封面、全部 3 段动效演示视频的关键画面与专业动效术语（ease-in-out、CSS @keyframes、window.d3Motion.renderAt(t) 等）。点击底部原帖链接可观看三段 60/120fps 动态演示视频。
-tags: UI动效,前端审美,弹簧物理,Prompt
+tags: 设计审美,提示词
 order: 1
 ---
 

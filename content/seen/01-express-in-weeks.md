@@ -10,7 +10,7 @@ originalAuthor: 努力的L先生
 originalOrg: X · @L574222968147
 sourceUrl: https://x.com/L574222968147/status/2124814382572171727
 cover: /covers/express-in-weeks.jpg
-tags: 表达,学习
+tags: 表达写作,学习成长
 order: 1
 summary: 完整逐字照录原帖四张划线清单（1–5、7–25 条，原图接缝处缺失第 6 条）及全部 4 张原图画廊，并附「输入存货 × 慢速组织 × 换位结构」三核助读图解。
 studioNoteTitle: 读前导读 · 原图逐字完整照录（保留原序号与荧光笔重点）+ 原图画廊

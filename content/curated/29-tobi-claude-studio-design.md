@@ -22,7 +22,7 @@ summary: Tobi 英文长文《How to Make Claude Design Like a Real Studio》逐�
 studioNoteTitle: 读前导读 · 英文原文逐段第一人称直译 + 全部 5 张原帖实拍图
 studioNoteBody: 本文完整直译自 Tobi（@tobiadonadon_）的英文原帖长文，保留作者第一人称语气与全部 5 张原图及图注（点击可放大细看）。文内同时保留了我们绘制的「四大 AI 套路脸速查图」与「MCP 三步注入流程图」，方便和本站实战百宝箱里的反塑料设计护栏对照使用。
 cover: /covers/tobi-claude-studio-design.jpg
-tags: 设计,代码
+tags: 设计审美,AI编程
 order: 5
 ---
 

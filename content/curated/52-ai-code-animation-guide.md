@@ -24,7 +24,7 @@ relatedSlugs: video-remake-mcp,codefilm-studio,antigravity-code-video
 summary: 木子不写代码 49 分钟「AI 写代码做动画」零基础全流程保姆级图文手册：完整收录原视频 13 张核心教学与实操关键帧，并逐字还原全链路 16 组可一键复制的实操提示词与安装命令，覆盖装环境、查资料、拆疑问链、做本地改稿网页、装风格包、5 秒试做、ElevenLabs 配音与强制对齐、HyperFrames 生成动画、两轮大改、沉淀 Skill 到导出真 4K 成片。
 studioNoteTitle: 这份指南怎么用（完全零基础也能跟着抄）
 studioNoteBody: 原内容为木子不写代码发布在 X 上的 49 分 54 秒系统教程（油管同源长课 50 分钟）。为了让没写过代码的小白不看 50 分钟视频也能照着跑通整条片子，我们把原片屏幕上出现过的每一张白底「提示词」卡片、安装命令和验收动作都逐字还原成了独立可复制代码块——你只需要先建一个空文件夹，把提示词里的示例题目《人为什么会拖延？》换成你自己的选题，按编号从「实操 01」顺着复制发给你的 AI 智能体（如 Antigravity / Claude Code / Codex），就能一路跑出真 4K 完整动画。
-tags: 创作,Agent,代码
+tags: 视频创作,Agent,AI编程
 order: 1
 ---
 

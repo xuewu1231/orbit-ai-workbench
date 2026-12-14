@@ -22,7 +22,7 @@ summary: 奔跑的大毛腿《AI 产品经理技术能力指南：从 GPU 到 Ag
 studioNoteTitle: 读前导读 · 原文一字不改收录 + 5 张原版配图 + 实战助读深挖
 studioNoteBody: 本篇完整保留「奔跑的大毛腿」（@runmaotui）原稿正文、全部 5 张原版技术架构图与 3 张学习实践表格，不删改作者原意。同时为了让每一层技术更容易读透，我们在对应章节下方以虚线「✦ 助读导览」框与自绘架构图补充了显存账本、RAG vs 微调分界、TTFT/TPS 交互指标与最小评测集做法。
 cover: /covers/pm-tech-stack.jpg
-tags: 产品,Agent
+tags: 产品思维,Agent
 order: 16
 ---
 

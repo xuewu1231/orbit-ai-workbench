@@ -24,7 +24,7 @@ relatedSlugs: lauren-tan-grok-garden,claude-code-verification,gemini-neon-apple-
 summary: 程序员鱼皮结合一线 AI 编程实践，完整拆解「土豆姐」（@poteto / Lauren Tan）全网破 1200 万浏览的 4 层 AI 协作心法与开源技能 pstack：涵盖目标复述与反向采访、/bro 极简同步、/reframe 词穷破局、/sharpen 深化任务、be empirical 实证验收，以及 5.3 万收藏的规则瘦身盲测提示词。
 studioNoteTitle: 这篇怎么读
 studioNoteBody: 完整保留程序员鱼皮（@yupi996）的原版封面、全文与 28 张高清图解，并将原文与提示词图卡里的全部英文原版提示词（流程对齐与反向采访、/bro、痴人说梦 4 句、/reframe、/sharpen、be empirical 与 pstack 实证验收、规则瘦身 4 步盲测、代码库重构与清理）全部整理为可一键复制的独立提示词卡片，直接点右上角复制即可交给 Claude Code / Cursor / Codex 使用。
-tags: 提示词,AI编程,Agent,工作流
+tags: 提示词,AI编程,Agent
 order: 1
 ---
 

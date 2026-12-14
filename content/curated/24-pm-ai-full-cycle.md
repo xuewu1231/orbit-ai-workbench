@@ -22,7 +22,7 @@ summary: 奔跑的大毛腿完整复盘如何让 AI 走完一个需求从定义�
 studioNoteTitle: 读前导读 · 原文完整收录（含全部 11 张实战配图与初始化规则）
 studioNoteBody: 本文原封不动收录自「奔跑的大毛腿」（@runmaotui）发布的深度长文原稿及全部 11 张真实工作流配图（点击任意配图均可高清放大查看细节）。它与我们工作台里的「交接单」理念完全同源：上下文要持续补、AI 做的加法要有人删、每次评审和研发改动必须写回项目事实源。
 cover: /covers/pm-ai-full-cycle.jpg
-tags: 产品,Agent
+tags: 产品思维,Agent
 order: 15
 ---
 

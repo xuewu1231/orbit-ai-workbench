@@ -24,7 +24,7 @@ relatedSlugs: post-ai-decade,ai-management-attention,ai-jobs-sixteen
 summary: 木子不写代码耗时 21 天制作的 65 分钟 AI 产业全景长课图文版：收录 9 张核心图解与数据证据关键帧，完整串联应用入口、预训练/后训练、GPU/HBM/NVLink、液冷供电与变压器/核电、资本闭环以及 AI 商业化定价六大层级。
 studioNoteTitle: 这篇怎么读
 studioNoteBody: 原内容为木子不写代码发布在 X 上的 65 分钟全景长视频（近 2 万字口播，每组数据标注原始出处）。封面沿用官方设计封图，正文按原视频六层产业地图与时间戳整理成图文精编版，嵌入 9 张关键 3D 图谱与原始新闻/财报证据帧，适合十分钟先建立全局坐标，再按需回看原片对应章节。
-tags: 判断,产品
+tags: 认知判断,产品思维
 order: 1
 ---
 

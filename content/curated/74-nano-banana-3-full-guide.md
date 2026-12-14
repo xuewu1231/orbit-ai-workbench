@@ -24,7 +24,7 @@ relatedSlugs: nano-banana-3-review-khazix,apple-product-visuals,gemini-neon-appl
 summary: 品牌设计师不叫韦恩（@VaneAILab）系统整理的 Nano Banana 3 全流程使用手册：详列 8 大生产级新能力、小白/设计师/开发者三条上手路线、17 条避坑清单以及全部 10 套 Google 官方提示词公式（均可一键复制）。
 studioNoteTitle: 这篇怎么读
 studioNoteBody: 完整保留不叫韦恩（@VaneAILab）原版封面、全文表格、全部 10 张实操截图与开源项目链接卡片，并将文中所有提示词与官方 10 大公式全部整理为可一键复制的 Prompt 卡片。建议搭配数字生命卡兹克的实测对比篇（/read/nano-banana-3-review-khazix）一起看。
-tags: NanoBanana3,AI生图,提示词,设计工作流
+tags: 视觉生图,提示词,设计审美
 order: 1
 ---
 

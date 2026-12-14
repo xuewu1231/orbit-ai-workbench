@@ -23,7 +23,7 @@ summary: Alexander 英文深度长文《How to Articulate Your Thoughts Better T
 studioNoteTitle: 读前导读 · 英文原文逐段第一人称完整直译 + 全部 9 张原配图
 studioNoteBody: 本文已恢复为 Alexander（@thegreeeeat）英文原稿的逐段第一人称完整直译，并将原文内嵌的 9 张艺术插画、拉斐尔名画、作者本人的 Obsidian 笔记截图与乐谱配图全部原位加入（点击任意图片可放大欣赏）。文内同时保留了辅助理解的优先级图解与「黑话翻译器」互动卡。
 cover: /covers/how-to-articulate.jpg
-tags: 表达,思考
+tags: 表达写作,认知判断
 order: 1
 ---
 

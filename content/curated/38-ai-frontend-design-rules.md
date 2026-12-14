@@ -23,7 +23,7 @@ summary: "做精细化界面之前，先让 AI 的第一版不那么难看。五
 studioNoteTitle: "原文照录"
 studioNoteBody: "句子按他的原文排，没有改写成另一套说法。五张图是他文里的原图，分别放在五个模块下面。DESIGN.md 用的是他帖子里那份可复制全文。他的博客原文在文首。"
 cover: "/covers/ai-frontend-design-rules.jpg"
-tags: "设计"
+tags: 设计审美
 order: 2
 ---
 也可以在我的Blog查看原文：

@@ -24,7 +24,7 @@ relatedSlugs: orchestrator-core,post-ai-decade,neon-agent-team
 summary: 梭哈.AI 用 Antigravity 和 Gemini 4 Neon 做财经短片。没有开剪映。五条代码路线里，日常出片走 Python 加 FFmpeg，代表作才加 Remotion 的局部 3D。第一次干净机器大约半小时，里面包含查数、找片和配音。
 studioNoteTitle: 这篇怎么读
 studioNoteBody: 封面是教程自己的那张：保姆级，Antigravity 加 Gemini 4 Neon。他称为全程没开剪映。活本身还是查资料、找素材、写代码剪出来。下面按原文三章：五路实测、四步流程、成片验片图。万能提示词的全文在原帖，这里不整段搬。
-tags: Agent,创作
+tags: Agent,视频创作
 order: 1
 ---
 

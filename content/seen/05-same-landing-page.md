@@ -10,7 +10,7 @@ originalAuthor: Tobi
 originalOrg: X · @tobiadonadon_
 sourceUrl: https://x.com/tobiadonadon_/status/2124269680122638822
 cover: /covers/same-landing-page.jpg
-tags: 设计,代码
+tags: 设计审美,AI编程
 order: 6
 summary: 所谓 AI 罐头味往往不是丑，而是每个选择都停在了最安全的默认值上。完整收录 Tobi 原文译稿、5 张作品与终端实拍截图及三条去模板铁律。
 studioNoteTitle: 读前导读 · 英文原文逐段第一人称直译 + 全部 5 张原帖实拍图
