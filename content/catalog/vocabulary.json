@@ -5,7 +5,8 @@
     { "id": "hierarchy", "zh": "太挤 / 没重点", "en": "No Focus", "jumpTo": "visual-hierarchy" },
     { "id": "motion", "zh": "动效僵硬", "en": "Stiff", "jumpTo": "directional-motion" },
     { "id": "data", "zh": "数据与状态抖动", "en": "Layout Shift", "jumpTo": "tabular-numbers" },
-    { "id": "ai-ui", "zh": "AI 对话与交互", "en": "AI UI", "jumpTo": "slash-command" }
+    { "id": "ai-ui", "zh": "AI 对话与交互", "en": "AI UI", "jumpTo": "slash-command" },
+    { "id": "layout", "zh": "表单与布局", "en": "Forms & Layout", "jumpTo": "proportional-inputs" }
   ],
   "terms": [
     {
@@ -17,7 +18,7 @@
       "badLabel": "蓝紫发光塑料",
       "goodLabel": "1px 克制微边框",
       "formula": "1px hairline border · single accent · zero neon blur",
-      "summary": "AI 生成的默认页面最爱滥用蓝紫渐变发光边框、彩虹徽章和重阴影。拿掉廉价光晕，用 1px 微边框 + 干净层次 + 单一强调色，界面立刻显贵。",
+      "summary": "AI 生成的默认页面最爱滥用蓝紫渐变发光边框、彩虹徽章和重阴影。拿掉廉价光晕，用 `1px` 微边框 + 干净层次 + 单一强调色，界面立刻显贵。",
       "sayToAi": "删掉所有蓝紫发光渐变、霓虹外发光阴影和彩色 Emoji 徽章。卡片统一改用 1px 半透明微边框和纯色分层表面，整块区域只保留一个强调色用在主操作按钮上。",
       "relatedLane": "landing"
     },
@@ -29,7 +30,7 @@
       "en": "True Dark Hierarchy",
       "badLabel": "发灰发棕糊成一片",
       "goodLabel": "纯黑阶梯 + 顶边微光",
-      "formula": "#000 canvas → #0b0b0d shell → #141417 card + inset top 1px",
+      "formula": "#000 canvas → #0b0b0d shell → #131316 card + inset top 1px",
       "summary": "暗黑模式最怕所有层级都用同一种灰褐色，导致页面脏糊没层次。把底层压到纯黑，卡片每抬高一层只提亮 4%–6%，再补一条极细顶边高光。",
       "sayToAi": "暗黑模式不要用发灰的 #1e293b 铺满全屏。画布底色压到 #000000，外壳 #0a0a0c，卡片 #131316，用 1px rgba(255,255,255,0.08) 边框和极淡顶边内高光区分层次。",
       "relatedLane": "style"
@@ -61,6 +62,32 @@
       "relatedLane": "bento-data"
     },
     {
+      "id": "glass-restraint",
+      "symptom": "plastic",
+      "symptomLabel": "AI 塑料感",
+      "zh": "毛玻璃克制通透",
+      "en": "Glass Restraint",
+      "badLabel": "脏雾半透糊字",
+      "goodLabel": "轻透背模糊 + 锐利高光边",
+      "formula": "backdrop-filter: blur(12px) saturate(140%) · 1px specular rim",
+      "summary": "半透明浮层最容易翻车成「白雾糊一团」，背景图案抢走前景文字对比度。拉高前景底色不透明度到 78%–86%，配合 `blur(12px)` 与 `1px` 顶边微高光，既通透又好读。",
+      "sayToAi": "毛玻璃浮层不要做成低对比白雾糊字：把背景设为高不透明度半透明层（浅色 rgba(255,255,255,0.82)、深色 rgba(16,16,18,0.82)），叠加 backdrop-filter: blur(12px) saturate(140%) 和 1px 细边框，确保文字对比度 ≥ 7:1。",
+      "relatedLane": "webgl-3d"
+    },
+    {
+      "id": "shadow-elevation",
+      "symptom": "plastic",
+      "symptomLabel": "AI 塑料感",
+      "zh": "双层物理投影",
+      "en": "Layered Elevation Shadow",
+      "badLabel": "单层脏黑大阴影",
+      "goodLabel": "近距接触影 + 远距环境影",
+      "formula": "0 1px 2px rgba(0,0,0,.06), 0 12px 28px -8px rgba(0,0,0,.12)",
+      "summary": "AI 常给卡片写 `0 16px 32px rgba(0,0,0,0.4)` 这种一团黑的脏阴影。真实物体既有紧贴桌面的 `1px` 接触影，又有柔和扩散的环境影，两层叠加才轻盈高级。",
+      "sayToAi": "把厚重单层黑阴影改为双层物理投影：一层紧贴边缘的 0 1px 2px 接触影，叠加一层带负扩散（spread -8px）的低不透明度远距环境影，并配合 1px 细边框锁边。",
+      "relatedLane": "landing"
+    },
+    {
       "id": "visual-hierarchy",
       "symptom": "hierarchy",
       "symptomLabel": "太挤 / 没重点",
@@ -68,7 +95,7 @@
       "en": "Focal Hierarchy",
       "badLabel": "字号接近全抢戏",
       "goodLabel": "主次三级清晰拉大",
-      "formula": "primary 28px/700 · secondary 13px muted · 1 primary CTA",
+      "formula": "primary 32px/760 · secondary 13px muted · 1 primary CTA",
       "summary": "当标题、指标、说明、标签和两个按钮权重几乎一样时，眼睛根本不知道先看哪。每张卡片只留一个核心数字或主结论放大，辅助信息果断降灰退后。",
       "sayToAi": "拉开卡片的信息层级：把最核心的结论数字放大加粗作为唯一视觉焦点，次级说明降到 13px 次级灰，弱化次要按钮为文字链，只保留一个实心主操作按钮。",
       "relatedLane": "bento-data"
@@ -81,8 +108,8 @@
       "en": "Optical Alignment",
       "badLabel": "机械几何居中",
       "goodLabel": "重心视觉居中",
-      "formula": "play triangle translateX(+2px) · weight center ≠ bounding box",
-      "summary": "三角形播放图标重心偏左，哪怕 CSS 已经 `justify-content: center`，肉眼看依然像歪了一截。把视觉重心向右补偿 1.5–2px，按钮瞬间端正舒服。",
+      "formula": "play triangle translateX(+2.5px) · weight center ≠ bounding box",
+      "summary": "三角形播放图标重心偏左，哪怕 CSS 已经 `justify-content: center`，肉眼看依然像歪了一截。把视觉重心向右补偿 2px，按钮瞬间端正舒服。",
       "sayToAi": "对不对称图标做视觉居中补偿：圆形播放按钮里的向右三角形图标水平向右微调 translateX(2px)，让视觉重心而非外接矩形几何居中。",
       "relatedLane": "icons"
     },
@@ -96,7 +123,7 @@
       "goodLabel": "安全位默认 + 红字克制",
       "formula": "safe action solid/clear · destructive outline or hover-reveal",
       "summary": "普通页面或确认条里直接放高饱和红底「删除」，视觉噪音极大且容易误触。让安全操作保持清晰，危险操作默认克制，仅在悬停或二次确认时亮出警示红。",
-      "sayToAi": "不要在常规工具栏里放刺眼的实心大红删除按钮。默认态把删除动作降权为克制的低饱和红字或细描边按钮，悬停时再显红底，并把安全操作「取消/保留」放在更顺手的位置。",
+      "sayToAi": "不要在常规工具栏里放刺眼的实心大红删除按钮。默认态把删除动作降权为克制的低饱和红字或细描边按钮，悬停时再显红底，并把安全操作「保留/取消」放在更顺手的位置。",
       "relatedLane": "ui-lib"
     },
     {
@@ -107,10 +134,36 @@
       "en": "CJK Typography Rhythm",
       "badLabel": "行紧字糊中英粘连",
       "goodLabel": "宽松行高 + 清晰字阶",
-      "formula": "body line-height 1.65 · heading -0.02em · CJK/Latin breathing",
+      "formula": "body line-height 1.72 · heading -0.02em · CJK/Latin breathing",
       "summary": "套英文模板直接写中文最容易翻车：汉字是满框方块，沿用英文 `line-height: 1.25` 会密得喘不过气。中文正文行高放到 1.65–1.75，标题略收字距，段落留足呼吸。",
       "sayToAi": "优化中文排印节奏：正文行高调到 1.68、段间距 12px 以上，标题收紧 letter-spacing(-0.02em) 并加重字重对比，中文与英文/数字之间加半角空格避免视觉粘连。",
       "relatedLane": "style"
+    },
+    {
+      "id": "card-density",
+      "symptom": "hierarchy",
+      "symptomLabel": "太挤 / 没重点",
+      "zh": "外松内紧亲密法则",
+      "en": "Proximity & Breathing Room",
+      "badLabel": "四边贴死间距平均",
+      "goodLabel": "外边距 > 组间距 > 组内距",
+      "formula": "padding 22px > section gap 16px > item gap 4px",
+      "summary": "所有元素都用一样的 `gap: 8px` 加上紧贴边框的内边距，界面会显得局促又没归属感。让「有关联的元素贴近、无关区块拉开、卡片外圈留白最大」，一眼扫清结构。",
+      "sayToAi": "严格遵守外松内紧的亲密间距原则：卡片内边距 ≥ 20px，标题与副标题紧贴（gap 4px），不同信息组之间拉开（16–20px），避免所有行间距平均分配。",
+      "relatedLane": "landing"
+    },
+    {
+      "id": "text-truncation",
+      "symptom": "hierarchy",
+      "symptomLabel": "太挤 / 没重点",
+      "zh": "长标题优雅截断",
+      "en": "Graceful Truncation",
+      "badLabel": "长文折行撑烂对齐",
+      "goodLabel": "单行省略 + 徽章锁宽",
+      "formula": "flex: 1; min-width: 0; text-overflow: ellipsis; badge flex-shrink: 0",
+      "summary": "列表里突然出现一条超长标题，直接把右边的状态徽章挤变形、整行撑高三倍。在 Flex 子项加上 `min-width: 0` 与省略号截断，徽章锁死 `flex-shrink: 0`，多长都不乱版。",
+      "sayToAi": "给列表标题容器加上 min-width: 0、overflow: hidden、text-overflow: ellipsis 和 white-space: nowrap，并给右侧状态徽章/时间标签加 flex-shrink: 0，防止长标题撑爆布局。",
+      "relatedLane": "ui-lib"
     },
     {
       "id": "directional-motion",
@@ -133,8 +186,8 @@
       "en": "Spring Physics",
       "badLabel": "Linear 机器人匀速",
       "goodLabel": "阻尼弹簧轻回弹",
-      "formula": "cubic-bezier(0.22, 1.25, 0.36, 1) · fast launch, soft settle",
-      "summary": "`linear` 或 `ease` 匀速移动看起来像僵硬的幻灯片。真实世界的物体启动快、落位带一丝克制弹性，用弹簧缓动曲线就能让抽屉和卡片立刻有「物理手感」。",
+      "formula": "cubic-bezier(0.22, 1.32, 0.36, 1) · fast launch, soft settle",
+      "summary": "`linear` 匀速移动看起来像僵硬的幻灯片。真实世界的物体启动快、落位带一丝克制弹性，用弹簧缓动曲线就能让抽屉和卡片立刻有「物理手感」。",
       "sayToAi": "禁止对卡片展开、弹窗和抽屉使用 linear 匀速动画。统一改用快启动、带轻微回弹阻尼的弹簧曲线 cubic-bezier(0.22, 1.22, 0.36, 1)，时长控制在 320–420ms。",
       "relatedLane": "motion"
     },
@@ -145,9 +198,9 @@
       "zh": "按压触感反馈",
       "en": "Tactile Press State",
       "badLabel": "点击毫无物理反馈",
-      "goodLabel": "0.97 微缩放 + 1px 下沉",
-      "formula": ":active { transform: translateY(1px) scale(0.97); }",
-      "summary": "按钮点下去画面一动不动，会让人怀疑自己没点中。给 `:active` 加上 `scale(0.97)` 与 `1px` 下沉（80ms 响应），网页按钮立刻拥有实体键盘般的确认感。",
+      "goodLabel": "0.96 微缩放 + 1.5px 下沉",
+      "formula": ":active { transform: translateY(1.5px) scale(0.96); }",
+      "summary": "按钮点下去画面一动不动，会让人怀疑自己没点中。给 `:active` 加上 `scale(0.96)` 与 `1.5px` 下沉（90ms 响应），网页按钮立刻拥有实体键盘般的确认感。",
       "sayToAi": "为所有可点击按钮与卡片补上实体按压反馈：在 :active 态施加 transform: translateY(1px) scale(0.97)，过渡时间 90ms，松手时迅速回弹。",
       "relatedLane": "motion"
     },
@@ -158,11 +211,37 @@
       "zh": "列表错峰入场",
       "en": "Staggered Reveal",
       "badLabel": "整块瞬间硬弹出来",
-      "goodLabel": "45ms 逐行轻盈展开",
-      "formula": "delay = index * 45ms · translateY(10px → 0) · cap <= 280ms",
-      "summary": "列表或卡片组一整块同时闪现会很突兀。按顺序给每项加 40–50ms 递增延迟并配合轻微上浮，但总时长封顶 280ms 内，既有节奏感又绝不拖沓。",
+      "goodLabel": "55ms 逐行轻盈展开",
+      "formula": "delay = index * 55ms · translateY(12px → 0) · cap <= 280ms",
+      "summary": "列表或卡片组一整块同时闪现会很突兀。按顺序给每项加 40–55ms 递增延迟并配合轻微上浮，但总时长封顶 280ms 内，既有节奏感又绝不拖沓。",
       "sayToAi": "列表项加载时不要整块闪现，改成按顺序错峰入场：每项间隔 45ms（总延迟封顶 260ms），从 translateY(10px) + opacity:0 柔和上浮到位。",
       "relatedLane": "motion"
+    },
+    {
+      "id": "origin-aware-motion",
+      "symptom": "motion",
+      "symptomLabel": "动效僵硬",
+      "zh": "源点展开浮层",
+      "en": "Origin-Aware Popover",
+      "badLabel": "从中心凭空冒出",
+      "goodLabel": "从触发按钮处生长",
+      "formula": "transform-origin: top right · scale(0.9 → 1) + translateY(-4px → 0)",
+      "summary": "点右上角按钮弹出菜单时，如果菜单从正中央突兀放大，眼睛会觉得它跟按钮毫无关系。把 `transform-origin` 锁到触发按钮那一角，让浮层顺着指尖生长出来。",
+      "sayToAi": "给下拉菜单和浮层设置与触发按钮对齐的 transform-origin（如右上角按钮对应 top right），展开动画从 scale(0.92) + opacity:0 在 180ms 内平滑生长到位。",
+      "relatedLane": "motion"
+    },
+    {
+      "id": "hover-reveal",
+      "symptom": "motion",
+      "symptomLabel": "动效僵硬",
+      "zh": "悬停轻显次要操作",
+      "en": "Hover Reveal Actions",
+      "badLabel": "每行摆满三个按钮",
+      "goodLabel": "默认干净，悬停浮现",
+      "formula": "actions opacity:0 → :hover / :focus-within opacity:1",
+      "summary": "10 行列表如果每一行都常驻「编辑 / 复制 / 删除」三个按钮，满屏都是按钮噪音。默认只显示核心内容，鼠标悬停或键盘聚焦到某一行时再柔和浮现次要操作。",
+      "sayToAi": "列表里的次要操作按钮（编辑、复制、删除）不要每行常驻显示。默认设为 opacity: 0 与轻微右移，在父行 :hover 或 :focus-within 时在 150ms 内柔和显形（触屏设备保持可见）。",
+      "relatedLane": "ui-lib"
     },
     {
       "id": "tabular-numbers",
@@ -185,10 +264,49 @@
       "en": "Locked-Width Loading",
       "badLabel": "提交时按钮变窄乱跳",
       "goodLabel": "锁定原宽原地旋转",
-      "formula": "preserve button width · opacity:0 label · centered spinner",
+      "formula": "preserve button width · visibility:hidden label · centered spinner",
       "summary": "点提交后把按钮文字直接替换成一个小转圈图标，按钮宽度瞬间塌缩，把旁边的「取消」按钮猛拽过来。保持原文字占位隐身，在正中叠加微旋转环，零位移。",
       "sayToAi": "提交按钮进入 loading 态时不要移除文字导致宽度塌缩位移：保留文字占宽但设为 visibility:hidden，在按钮正中央叠加绝对定位的 14px 旋转加载环。",
       "relatedLane": "loader"
+    },
+    {
+      "id": "skeleton-shimmer",
+      "symptom": "data",
+      "symptomLabel": "数据与状态抖动",
+      "zh": "同尺寸骨架屏占位",
+      "en": "Layout-Matched Skeleton",
+      "badLabel": "空白转圈然后整屏跳",
+      "goodLabel": "等高骨架无缝切换",
+      "formula": "exact final height · soft 1.6s shimmer · zero CLS layout jump",
+      "summary": "加载数据时先放一个小转圈，数据回来瞬间撑开 200px 高度，下面所有内容狠狠往下跳一下。提前铺好和最终卡片等高的柔和骨架条，加载完成零抖动丝滑接管。",
+      "sayToAi": "数据卡片加载态不要用居中转圈导致内容回流跳动。改为与真实卡片等高的骨架屏（圆头像占位 + 两行圆角灰条 + 1.6s 低对比扫光），加载完毕原地淡入真数据。",
+      "relatedLane": "loader"
+    },
+    {
+      "id": "sticky-column",
+      "symptom": "data",
+      "symptomLabel": "数据与状态抖动",
+      "zh": "表格首列冻结",
+      "en": "Sticky First Column",
+      "badLabel": "横滑后丢失行名",
+      "goodLabel": "冻结首列 + 边缘微影",
+      "formula": "position: sticky; left: 0; background: var(--bg-card); edge shadow",
+      "summary": "宽对比表横向滚动到右边看价格或评分时，如果第一列模型/产品名跟着滑出屏幕，用户根本对不上哪行是谁。冻结首列并加一条极淡右侧分割影，横滑始终清晰。",
+      "sayToAi": "宽数据表格支持横向滚动时，把第一列标识列设为 position: sticky; left: 0; z-index: 2 并补上不透明背景色与极淡右侧边缘阴影，确保横滑对比指标时始终能看到行标题。",
+      "relatedLane": "bento-data"
+    },
+    {
+      "id": "empty-state",
+      "symptom": "data",
+      "symptomLabel": "数据与状态抖动",
+      "zh": "有引导的空状态",
+      "en": "Actionable Empty State",
+      "badLabel": "冰冷「暂无数据」四字",
+      "goodLabel": "说明原因 + 一步直达",
+      "formula": "quiet icon + plain explanation + 1 primary creation CTA",
+      "summary": "新用户刚打开列表，迎面撞上灰扑扑的「暂无数据」四个字，瞬间不知道下一步干嘛。好的空状态用轻图标 + 一句人话解释 + 一个主按钮，顺手把人领进第一步。",
+      "sayToAi": "把所有干瘪的「暂无数据」空状态改成可行动引导卡片：居中放一个低对比线性图标、一句解释为什么为空的简短文案，外加一个立刻能开始第一步的主操作按钮。",
+      "relatedLane": "ui-lib"
     },
     {
       "id": "slash-command",
@@ -215,6 +333,97 @@
       "summary": "Agent 调工具或长思考需要 5–15 秒，只放一个干瘪转圈会让用户以为卡死了。用低对比流光文字实时展示当前步骤（「查百宝箱 → 对齐四色 → 写组件」），体感等待直接减半。",
       "sayToAi": "把 AI 等待状态从普通转圈图标改成「柔和流光文字 + 透明步骤提示」：显示当前正在执行的具体步骤并带 1.8s 缓速扫光呼吸感，完成后折叠为可点击展开的思考摘要。",
       "relatedLane": "loader"
+    },
+    {
+      "id": "streaming-cursor",
+      "symptom": "ai-ui",
+      "symptomLabel": "AI 对话与交互",
+      "zh": "流式输出与呼吸光标",
+      "en": "Streaming Presence",
+      "badLabel": "死等数秒整段砸出",
+      "goodLabel": "逐词流式 + 柔和光标",
+      "formula": "progressive token stream + soft pulsing caret + stop button",
+      "summary": "等大模型全部生成完再一口气把 300 字砸到屏幕上，前 4 秒像死机一样焦虑。首字到达即刻逐词流式输出，末尾跟随柔和呼吸光标，并给出随时「停止生成」的掌控感。",
+      "sayToAi": "AI 回复必须做渐进流式渲染而非等全文返回后整段弹出：实时追加输出文本，末尾挂一个柔和脉冲光标（2px 宽圆角竖条），底部附紧凑的「停止生成」按钮。",
+      "relatedLane": "agent-ui"
+    },
+    {
+      "id": "citation-pills",
+      "symptom": "ai-ui",
+      "symptomLabel": "AI 对话与交互",
+      "zh": "内联可溯源引用徽章",
+      "en": "Inline Citation Pills",
+      "badLabel": "长串裸链接打断阅读",
+      "goodLabel": "紧凑胶囊 + 悬停溯源",
+      "formula": "compact domain pill [1 · topinspo] · hover source popover",
+      "summary": "AI 回答里如果直接贴出 `https://www.example.com/docs/v2/design-tokens?...` 这种超长裸 URL，中文阅读流瞬间被砍断。收成紧凑小胶囊，鼠标悬停再展开出处摘要。",
+      "sayToAi": "把 AI 回答里的长 URL 链接收拢为紧凑的内联引用胶囊（如 `1 · Orbit Vault`），保持正文排版整洁，悬停在胶囊上时浮出原站点标题与关键摘录。",
+      "relatedLane": "agent-ui"
+    },
+    {
+      "id": "diff-approval",
+      "symptom": "ai-ui",
+      "symptomLabel": "AI 对话与交互",
+      "zh": "改动行级 Diff 审批",
+      "en": "Inline Diff Approval",
+      "badLabel": "只说「已帮你改好」",
+      "goodLabel": "红绿行级对比 + 一键拍板",
+      "formula": "inline red/green diff lines · clear scope · Approve / Reject",
+      "summary": "Agent 改代码或配置时，如果只回一句「我优化了圆角和间距」，用户根本不敢直接放行。在卡片里用紧凑红绿 Diff 亮出具体删改行，配清晰的「批准改动 / 拒绝」，信任感拉满。",
+      "sayToAi": "涉及不可逆改动或代码修改时，不要只用自然语言口头汇报。在对话流内嵌紧凑的红绿行级 Diff 审批卡（标出文件名、删改行与影响范围），并提供明确的「批准应用」与「拒绝」按钮。",
+      "relatedLane": "agent-ui"
+    },
+    {
+      "id": "proportional-inputs",
+      "symptom": "layout",
+      "symptomLabel": "表单与布局",
+      "zh": "输入框按内容定宽",
+      "en": "Proportional Inputs",
+      "badLabel": "全员拉满 100% 宽度",
+      "goodLabel": "宽度暗示预期字数",
+      "formula": "URL full width · 6-digit code 128px · port 92px",
+      "summary": "把 6 位验证码、端口号和完整网址全都拉成 `width: 100%` 一样长，表单看起来笨重又没有填写提示。输入框宽度直接暗示大概要填多长，一眼就知道填什么。",
+      "sayToAi": "表单输入框不要无脑全部设成 width: 100%。按预期内容长度分级设宽：网址/标题占满宽，6 位验证码或邮编收窄到 120–140px，端口号/数量收窄到 84–100px，并用同一行并排减少表单高度。",
+      "relatedLane": "ui-lib"
+    },
+    {
+      "id": "inline-validation",
+      "symptom": "layout",
+      "symptomLabel": "表单与布局",
+      "zh": "即时人话校验反馈",
+      "en": "Actionable Inline Validation",
+      "badLabel": "提交后红条报「格式非法」",
+      "goodLabel": "原位提示具体怎么改",
+      "formula": "validate on blur · clear on fix · explain exact requirement",
+      "summary": "填完点提交，顶部弹一条冷冰冰的「参数校验失败」，用户还得自己猜错在哪一格。改为失焦时在字段下方原位用人话说明缺什么，改对的瞬间马上变绿消警报。",
+      "sayToAi": "不要等提交失败才在顶部弹笼统错误提示。在输入框失焦时做原位字段校验，错误文案必须说出具体改法（如「请以 https:// 开头」），用户输入修正后实时解除报错并显示通过态。",
+      "relatedLane": "ui-lib"
+    },
+    {
+      "id": "floating-bar",
+      "symptom": "layout",
+      "symptomLabel": "表单与布局",
+      "zh": "勾选浮现底部操作条",
+      "en": "Floating Selection Bar",
+      "badLabel": "顶部常驻一堆灰掉按钮",
+      "goodLabel": "勾选后底部轻盈浮起",
+      "formula": "hidden by default · spring-up floating pill tray on selection",
+      "summary": "还没勾选任何条目，顶部就常驻「批量导出 / 合并复制 / 批量删除」三个灰掉的禁用按钮，平白占满视线。默认隐藏，一旦勾选 1 条以上，从底部平滑弹起紧凑悬浮操作条。",
+      "sayToAi": "列表批量操作不要在顶部常驻禁用按钮组。默认隐藏，当用户勾选 ≥ 1 项时从底部居中弹簧浮起一条紧凑胶囊操作栏，实时展示已选数量、主动作按钮与「清空选择」。",
+      "relatedLane": "motion"
+    },
+    {
+      "id": "scroll-fade-mask",
+      "symptom": "layout",
+      "symptomLabel": "表单与布局",
+      "zh": "横向滚动边缘渐隐",
+      "en": "Scroll Edge Fade Mask",
+      "badLabel": "右侧硬切像文字坏掉",
+      "goodLabel": "透明渐隐暗示可滑动",
+      "formula": "mask-image: linear-gradient(to right, #000 80%, transparent)",
+      "summary": "横向标签栏超过容器宽度时，最右边一个标签被硬生生切掉一半，看起来像布局溢出 Bug。给滚动容器加一层边缘透明渐隐遮罩，既优雅收边又自然暗示「还能往右滑」。",
+      "sayToAi": "给可横向滚动的标签条和导航栏加上边缘渐隐遮罩（mask-image: linear-gradient(to right, #000 82%, transparent)）并隐藏粗糙滚动条，柔和收口同时暗示可左右滑动。",
+      "relatedLane": "ui-lib"
     }
   ]
 }

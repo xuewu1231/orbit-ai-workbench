@@ -10100,3 +10100,118 @@ document.querySelectorAll('[data-jargon-translator]').forEach((card) => {
     selectTerm(initialTerm, { syncUrl: false });
   }
 })();
+
+/* Extra interactive hooks for Vocabulary Specimens #17-#32 */
+(() => {
+  const root = document.getElementById('vocab-page-root');
+  if (!root) return;
+
+  function triggerSkeleton(panel) {
+    const box = panel?.querySelector('[data-sk-box]');
+    if (!box) return;
+    box.dataset.skLoading = 'true';
+    clearTimeout(box.__t);
+    box.__t = setTimeout(() => {
+      box.dataset.skLoading = 'false';
+    }, 1100);
+  }
+
+  function replayOriginMenu(panel) {
+    const menu = panel?.querySelector('[data-og-menu]');
+    if (!menu) return;
+    menu.classList.remove('is-open');
+    void menu.offsetWidth;
+    requestAnimationFrame(() => menu.classList.add('is-open'));
+  }
+
+  root.addEventListener('click', (e) => {
+    const ogBtn = e.target.closest('[data-og-toggle]');
+    if (ogBtn) {
+      const menu = ogBtn.closest('.vsp-og-anchor')?.querySelector('[data-og-menu]');
+      if (menu) menu.classList.toggle('is-open');
+      return;
+    }
+
+    if (e.target.closest('[data-sk-replay]')) {
+      triggerSkeleton(e.target.closest('[data-vocab-panel]'));
+      return;
+    }
+
+    const dfBtn = e.target.closest('[data-df-act]');
+    if (dfBtn) {
+      const status = dfBtn.closest('.vsp-df-good')?.querySelector('[data-df-status]');
+      if (status) status.textContent = dfBtn.dataset.dfAct;
+      return;
+    }
+
+    if (e.target.closest('[data-fl-clear]')) {
+      const box = e.target.closest('.vsp-fl-box');
+      if (box) {
+        for (const cb of box.querySelectorAll('[data-fl-cb]')) cb.checked = false;
+        syncFloatBar(box);
+      }
+      return;
+    }
+
+    // Re-trigger animations when toggling Bad/Good on new motion/loading specimens
+    const modeBtn = e.target.closest('[data-vocab-mode]');
+    if (modeBtn) {
+      const panel = modeBtn.closest('[data-vocab-panel]');
+      if (panel?.dataset.vocabPanel === 'origin-aware-motion') replayOriginMenu(panel);
+      if (panel?.dataset.vocabPanel === 'skeleton-shimmer') triggerSkeleton(panel);
+    }
+  });
+
+  function syncFloatBar(box) {
+    const cbs = [...box.querySelectorAll('[data-fl-cb]')];
+    const n = cbs.filter((c) => c.checked).length;
+    const tray = box.querySelector('[data-fl-tray]');
+    const cnt = box.querySelector('[data-fl-cnt]');
+    if (cnt) cnt.textContent = `已选 ${n} 项`;
+    if (tray) tray.classList.toggle('is-show', n > 0);
+  }
+
+  root.addEventListener('change', (e) => {
+    const cb = e.target.closest('[data-fl-cb]');
+    if (cb) {
+      const box = cb.closest('.vsp-fl-box');
+      if (box) syncFloatBar(box);
+    }
+  });
+
+  // Live inline validation input
+  const vlInput = root.querySelector('[data-vl-input]');
+  const vlMsg = root.querySelector('[data-vl-msg]');
+  if (vlInput && vlMsg) {
+    const checkUrl = () => {
+      const v = vlInput.value.trim();
+      const ok = /^https?:\/\/[^\s.]+\.[^\s]+$/i.test(v);
+      vlInput.classList.toggle('is-ok', ok);
+      vlMsg.classList.toggle('is-ok', ok);
+      vlMsg.textContent = ok
+        ? '✓ 网址格式有效，可直接收录进百宝箱'
+        : '请补充协议头，例如以 https:// 开头';
+    };
+    vlInput.addEventListener('input', checkUrl);
+    checkUrl();
+  }
+
+  // Live streaming text demo (smooth token stream in Good mode vs dead freeze -> wall dump in Bad mode)
+  const srText = root.querySelector('[data-sr-text]');
+  const srPanel = srText?.closest('[data-vocab-panel]');
+  if (srText && srPanel) {
+    const full = '建议先删掉外层蓝紫发光阴影，保留 1px 微边框与单一主色，同时给动态数字加上 tabular-nums 防止抖动。';
+    let pos = 0;
+    let waitTicks = 0;
+    setInterval(() => {
+      if (srPanel.hidden) return;
+      if (srPanel.dataset.state === 'bad') {
+        waitTicks = (waitTicks + 1) % 28;
+        srText.textContent = waitTicks < 18 ? '（等待模型全部生成中…）' : full;
+      } else {
+        pos = (pos + 2) % (full.length + 14);
+        srText.textContent = full.slice(0, Math.min(pos, full.length));
+      }
+    }, 110);
+  }
+})();
