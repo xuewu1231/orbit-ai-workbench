@@ -10,6 +10,7 @@ import {
   renderCreatorPage,
   renderProductsPage,
   renderEcosystemPage,
+  renderVocabularyPage,
   renderKitPage,
   renderLearningPage,
   renderReaderPage,
@@ -43,6 +44,7 @@ writeRoute('/curated', renderCatalogPage(data, 'curated'));
 writeRoute('/podcasts', renderPodcastsPage(data));
 writeRoute('/products', renderProductsPage(data));
 writeRoute('/ecosystem', renderEcosystemPage(data));
+writeRoute('/vocabulary', renderVocabularyPage(data));
 writeRoute('/kit', renderKitPage(data));
 writeRoute('/learning', renderLearningPage(data));
 for (const article of data.allArticles) writeRoute(`/read/${article.slug}`, renderReaderPage(data, article));

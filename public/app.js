@@ -9867,3 +9867,236 @@ document.querySelectorAll('[data-jargon-translator]').forEach((card) => {
 })();
 
 
+
+/* ============================================================================
+   COLLECTION SYSTEM · INTERACTIVE VOCABULARY SPECIMENS (/vocabulary)
+   ============================================================================ */
+(() => {
+  const root = document.getElementById('vocab-page-root');
+  if (!root) return;
+
+  const listEl = document.getElementById('vocab-term-list');
+  const countEl = document.getElementById('vocab-count-label');
+  const emptyEl = document.getElementById('vocab-empty');
+  const searchEl = document.getElementById('vocab-search');
+  const symptomBtns = [...root.querySelectorAll('[data-vocab-symptom]')];
+  const termBtns = [...root.querySelectorAll('[data-vocab-select]')];
+  const panels = [...root.querySelectorAll('[data-vocab-panel]')];
+
+  let activeSymptom = 'all';
+  let activeTermId = termBtns[0]?.dataset.vocabSelect || '';
+
+  async function vocabCopy(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    const toastEl = document.getElementById('orbit-toast');
+    if (toastEl) {
+      toastEl.textContent = '✦ 已复制修复词，直接贴给 AI 即可';
+      toastEl.classList.add('is-on');
+      clearTimeout(toastEl.__t);
+      toastEl.__t = setTimeout(() => toastEl.classList.remove('is-on'), 2200);
+    }
+  }
+
+  function replaySpring(panel) {
+    const card = panel?.querySelector('[data-sp-card]');
+    if (!card) return;
+    card.classList.add('is-reset');
+    void card.offsetWidth;
+    requestAnimationFrame(() => card.classList.remove('is-reset'));
+  }
+
+  function replayStagger(panel) {
+    const list = panel?.querySelector('[data-st-list]');
+    if (!list) return;
+    list.classList.remove('is-in');
+    void list.offsetWidth;
+    requestAnimationFrame(() => list.classList.add('is-in'));
+  }
+
+  function selectTerm(id, { syncUrl = true } = {}) {
+    if (!id) return;
+    const panel = panels.find((p) => p.dataset.vocabPanel === id);
+    if (!panel) return;
+    activeTermId = id;
+    for (const btn of termBtns) {
+      const on = btn.dataset.vocabSelect === id;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-current', on ? 'true' : 'false');
+    }
+    for (const p of panels) {
+      const on = p.dataset.vocabPanel === id;
+      p.hidden = !on;
+      p.classList.toggle('is-active', on);
+    }
+    if (id === 'spring-physics') replaySpring(panel);
+    if (id === 'stagger-list') replayStagger(panel);
+    if (syncUrl && window.history?.replaceState) {
+      const u = new URL(window.location.href);
+      u.searchParams.set('term', id);
+      window.history.replaceState(null, '', u.toString());
+    }
+  }
+
+  function applyFilter({ jumpTerm = '' } = {}) {
+    const q = (searchEl?.value || '').trim().toLowerCase();
+    let visible = [];
+    for (const btn of termBtns) {
+      const matchSymptom = activeSymptom === 'all' || btn.dataset.symptom === activeSymptom;
+      const matchQuery = !q || (btn.dataset.search || '').includes(q);
+      const show = matchSymptom && matchQuery;
+      btn.hidden = !show;
+      if (show) visible.push(btn);
+    }
+    if (countEl) countEl.textContent = `${visible.length} 个活体标本`;
+    if (emptyEl) emptyEl.hidden = visible.length > 0;
+    if (listEl) listEl.scrollTop = 0;
+
+    if (jumpTerm && visible.some((b) => b.dataset.vocabSelect === jumpTerm)) {
+      selectTerm(jumpTerm);
+    } else if (visible.length && !visible.some((b) => b.dataset.vocabSelect === activeTermId)) {
+      selectTerm(visible[0].dataset.vocabSelect);
+    }
+  }
+
+  // Symptom Jump-To pills
+  for (const pill of symptomBtns) {
+    pill.addEventListener('click', () => {
+      activeSymptom = pill.dataset.vocabSymptom || 'all';
+      for (const p of symptomBtns) p.classList.toggle('is-on', p === pill);
+      applyFilter({ jumpTerm: pill.dataset.jumpTerm || '' });
+    });
+  }
+
+  // Term selection
+  for (const btn of termBtns) {
+    btn.addEventListener('click', () => selectTerm(btn.dataset.vocabSelect));
+  }
+
+  // Live search + "/" shortcut + arrow keys
+  if (searchEl) {
+    searchEl.addEventListener('input', () => applyFilter());
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === '/' && document.activeElement !== searchEl && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) {
+      e.preventDefault();
+      searchEl?.focus();
+      return;
+    }
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) {
+      const visible = termBtns.filter((b) => !b.hidden);
+      if (!visible.length) return;
+      const idx = visible.findIndex((b) => b.dataset.vocabSelect === activeTermId);
+      const next = e.key === 'ArrowDown' ? (idx + 1) % visible.length : (idx - 1 + visible.length) % visible.length;
+      e.preventDefault();
+      selectTerm(visible[next].dataset.vocabSelect);
+      visible[next].scrollIntoView({ block: 'nearest' });
+    }
+  });
+
+  // Bad vs Good compare toggle inside each specimen
+  root.addEventListener('click', (e) => {
+    const modeBtn = e.target.closest('[data-vocab-mode]');
+    if (modeBtn) {
+      const panel = modeBtn.closest('[data-vocab-panel]');
+      const mode = modeBtn.dataset.vocabMode;
+      if (!panel) return;
+      panel.dataset.state = mode;
+      for (const b of panel.querySelectorAll('[data-vocab-mode]')) {
+        const on = b === modeBtn;
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+      if (panel.dataset.vocabPanel === 'spring-physics') replaySpring(panel);
+      if (panel.dataset.vocabPanel === 'stagger-list') replayStagger(panel);
+      return;
+    }
+
+    // Directional Motion mini-app navigation
+    const dmBtn = e.target.closest('[data-dm-go]');
+    if (dmBtn) {
+      const phone = dmBtn.closest('.vsp-dm-phone');
+      if (phone) phone.dataset.dmView = dmBtn.dataset.dmGo;
+      return;
+    }
+
+    // Spring & Stagger replay buttons
+    if (e.target.closest('[data-sp-replay]')) {
+      replaySpring(e.target.closest('[data-vocab-panel]'));
+      return;
+    }
+    if (e.target.closest('[data-st-replay]')) {
+      replayStagger(e.target.closest('[data-vocab-panel]'));
+      return;
+    }
+
+    // Loading button interactive trigger
+    const lbBtn = e.target.closest('[data-lb-trigger]');
+    if (lbBtn && !lbBtn.classList.contains('is-loading')) {
+      lbBtn.classList.add('is-loading');
+      setTimeout(() => lbBtn.classList.remove('is-loading'), 1500);
+      return;
+    }
+
+    // Copy for AI buttons
+    const copyBtn = e.target.closest('[data-copy-text]');
+    if (copyBtn) {
+      const txt = copyBtn.dataset.copyText || '';
+      if (!txt) return;
+      vocabCopy(txt);
+      const lbl = copyBtn.querySelector('.btn-label');
+      if (lbl) {
+        const orig = lbl.textContent;
+        lbl.textContent = '✓ 已复制给 AI';
+        setTimeout(() => { lbl.textContent = orig; }, 1600);
+      }
+    }
+  });
+
+  // Live ticker for Tabular Numbers specimen (makes proportional jitter immediately obvious!)
+  const tbNums = [...root.querySelectorAll('[data-tb-num]')];
+  if (tbNums.length === 4) {
+    const frames = [
+      ['$11.11', '$21.18', '$1.11', '$33.40'],
+      ['$18.88', '$28.80', '$4.89', '$52.57'],
+      ['$12.14', '$24.11', '$1.17', '$37.42'],
+      ['$19.86', '$29.98', '$8.84', '$58.68'],
+    ];
+    let fi = 0;
+    setInterval(() => {
+      fi = (fi + 1) % frames.length;
+      for (let i = 0; i < 4; i++) tbNums[i].textContent = frames[fi][i];
+    }, 680);
+  }
+
+  // Live step cycler for AI Thinking Presence specimen
+  const thStepEl = root.querySelector('[data-th-step]');
+  if (thStepEl) {
+    const steps = [
+      '正在检索 Orbit 百宝箱 · SPEC-01 配色…',
+      '正在核对同心圆角与 1px 微边框规范…',
+      '正在输出零 AI 塑料感前端组件…',
+    ];
+    let si = 0;
+    setInterval(() => {
+      si = (si + 1) % steps.length;
+      thStepEl.textContent = steps[si];
+    }, 2200);
+  }
+
+  // Restore ?term= deep link on load
+  const initialTerm = new URLSearchParams(window.location.search).get('term');
+  if (initialTerm && panels.some((p) => p.dataset.vocabPanel === initialTerm)) {
+    selectTerm(initialTerm, { syncUrl: false });
+  }
+})();

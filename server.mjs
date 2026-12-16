@@ -11,6 +11,7 @@ import {
   renderCreatorPage,
   renderProductsPage,
   renderEcosystemPage,
+  renderVocabularyPage,
   renderKitPage,
   renderLearningPage,
   renderReaderPage,
@@ -289,6 +290,7 @@ const server = http.createServer(async (req, res) => {
     if (pathname === '/podcasts') return sendHtml(res, renderPodcastsPage(data));
     if (pathname === '/products') return sendHtml(res, renderProductsPage(data));
     if (pathname === '/ecosystem' || pathname === '/vault') return sendHtml(res, renderEcosystemPage(data));
+    if (pathname === '/vocabulary') return sendHtml(res, renderVocabularyPage(data));
     if (pathname === '/kit') return sendHtml(res, renderKitPage(data));
     if (pathname === '/learning') return sendHtml(res, renderLearningPage(data));
 
