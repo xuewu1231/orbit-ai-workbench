@@ -1048,7 +1048,7 @@
   }
   const seenEditors = () => [...document.querySelectorAll('.post-card.seen-hit[data-slug], [data-piece][data-slug]')];
   function knownTags() {
-    const pref = ['表达', '学习', 'Agent', '设计', '判断', '自媒体', '产品', '代码'];
+    const pref = ['Agent', 'AI编程', '提示词', '设计审美', '视频创作', '视觉生图', '自媒体', '产品思维', '认知判断', '表达写作', '学习成长', '创业出海'];
     const set = new Set();
     const keep = (tag) => {
       if (tag && tag !== '全部' && !seenDropped.has(tag)) set.add(tag);
@@ -1182,6 +1182,224 @@
     renderSeenRail();
     refreshTagList();
   }
+  const RS_KEY = 'orbit-read-status-v1';
+  const RS_VALID = new Set(['unread', 'must', 'read', 'reread']);
+  const RS_META = {
+    unread: { label: '未读', rowText: '未读', toast: '○ 已恢复为「未读」' },
+    must: { label: '必精读', rowText: '★ 必精读', toast: '★ 已标为「必精读」· 优先好好看' },
+    read: { label: '已读', rowText: '✓ 已读', toast: '✓ 已标为「已读」' },
+    reread: { label: '待二刷', rowText: '↻ 待二刷', toast: '↻ 已标为「待二刷」· 留着深入复盘' },
+  };
+  let seenStatus = seenParams.get('status') || 'all';
+  if (!['all', 'unread', 'must', 'read', 'reread'].includes(seenStatus)) seenStatus = 'all';
+
+  function loadReadMap() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(RS_KEY) || '{}');
+      return raw && typeof raw === 'object' ? raw : {};
+    } catch (err) {
+      return {};
+    }
+  }
+  function saveReadMap(map) {
+    try {
+      const clean = {};
+      Object.entries(map || {}).forEach(([slug, entry]) => {
+        if (!slug || !entry) return;
+        const st = typeof entry === 'string' ? entry : entry.status;
+        if (st && st !== 'unread' && RS_VALID.has(st)) {
+          clean[slug] = typeof entry === 'string'
+            ? { status: st, updatedAt: Date.now(), reads: st === 'read' || st === 'reread' ? 1 : 0 }
+            : { status: st, updatedAt: Number(entry.updatedAt) || Date.now(), reads: Number(entry.reads) || 0, auto: Boolean(entry.auto) };
+        }
+      });
+      if (!Object.keys(clean).length) localStorage.removeItem(RS_KEY);
+      else localStorage.setItem(RS_KEY, JSON.stringify(clean));
+    } catch (err) {}
+  }
+  function getReadEntry(slug) {
+    const map = loadReadMap();
+    const raw = map[slug];
+    if (!raw) return { status: 'unread', updatedAt: 0, reads: 0 };
+    if (typeof raw === 'string') return { status: RS_VALID.has(raw) ? raw : 'unread', updatedAt: 0, reads: 0 };
+    return {
+      status: RS_VALID.has(raw.status) ? raw.status : 'unread',
+      updatedAt: Number(raw.updatedAt) || 0,
+      reads: Number(raw.reads) || 0,
+      auto: Boolean(raw.auto),
+    };
+  }
+  function getReadStatus(slug) {
+    return getReadEntry(slug).status;
+  }
+  function fmtShortDate(ts) {
+    if (!ts) return '';
+    const d = new Date(ts);
+    if (Number.isNaN(d.getTime())) return '';
+    return `${d.getMonth() + 1}/${d.getDate()}`;
+  }
+  function setReadStatus(slug, nextStatus, opts = {}) {
+    if (!slug || !RS_VALID.has(nextStatus)) return 'unread';
+    const map = loadReadMap();
+    const prev = getReadEntry(slug);
+    if (nextStatus === 'unread') {
+      delete map[slug];
+    } else {
+      const bump = (nextStatus === 'read' || nextStatus === 'reread') && prev.status !== nextStatus ? 1 : 0;
+      map[slug] = {
+        status: nextStatus,
+        updatedAt: Date.now(),
+        reads: Math.max(prev.reads + bump, nextStatus === 'read' || nextStatus === 'reread' ? 1 : 0),
+        auto: Boolean(opts.auto),
+      };
+    }
+    saveReadMap(map);
+    syncAllReadStatusUI();
+    if (seenList) applySeen();
+    if (!opts.silent) {
+      click(nextStatus === 'unread' ? 680 : 1040);
+      toast(opts.toastMsg || RS_META[nextStatus].toast);
+    }
+    return nextStatus;
+  }
+
+  function paintReadStatusCard(card) {
+    const slug = card.getAttribute('data-slug');
+    if (!slug) return;
+    const entry = getReadEntry(slug);
+    const st = entry.status;
+    card.setAttribute('data-read-status', st);
+    const badge = card.querySelector('[data-rs-badge]');
+    if (badge) {
+      badge.className = `rs-badge is-${st}`;
+      const dt = st !== 'unread' && entry.updatedAt ? ` · ${fmtShortDate(entry.updatedAt)}` : '';
+      const ico = st === 'must' ? '★ ' : st === 'read' ? '✓ ' : st === 'reread' ? '↻ ' : '';
+      badge.innerHTML = st === 'unread'
+        ? '<i class="rs-dot" aria-hidden="true"></i><span class="rs-label">未读</span>'
+        : `<span class="rs-label">${ico}${RS_META[st].label}${dt}</span>`;
+    }
+    card.querySelectorAll('.rs-quick-btn[data-rs-set]').forEach((btn) => {
+      const active = btn.getAttribute('data-rs-set') === st;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+  }
+
+  function paintReadStatusRow(row) {
+    const slug = row.getAttribute('data-slug');
+    if (!slug) return;
+    const st = getReadStatus(slug);
+    row.setAttribute('data-read-status', st);
+    const badge = row.querySelector('[data-rs-row-badge]');
+    if (!badge) return;
+    if (st === 'unread') {
+      badge.hidden = true;
+      badge.className = 'rs-row-badge';
+      badge.textContent = '';
+    } else {
+      badge.hidden = false;
+      badge.className = `rs-row-badge is-${st}`;
+      badge.textContent = RS_META[st].rowText;
+    }
+  }
+
+  function paintReadStatusReader(slug) {
+    if (!slug) return;
+    const entry = getReadEntry(slug);
+    const st = entry.status;
+    const dt = entry.updatedAt ? fmtShortDate(entry.updatedAt) : '';
+    document.querySelectorAll(`[data-rs-reader-bar="${CSS.escape(slug)}"]`).forEach((bar) => {
+      bar.setAttribute('data-read-status', st);
+      bar.querySelectorAll('.rss-btn[data-rs-set]').forEach((btn) => {
+        const active = btn.getAttribute('data-rs-set') === st;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      const meta = bar.querySelector('[data-rs-meta]');
+      if (meta) {
+        if (st === 'unread') meta.textContent = '';
+        else meta.textContent = `${entry.auto ? '自动标记' : '已标记'}${dt ? ` · ${dt}` : ''}`;
+      }
+    });
+    document.querySelectorAll(`[data-rs-checkin="${CSS.escape(slug)}"]`).forEach((box) => {
+      box.setAttribute('data-read-status', st);
+      box.querySelectorAll('.rrc-btn[data-rs-set]').forEach((btn) => {
+        const t = btn.getAttribute('data-rs-set');
+        if (t === 'unread') {
+          btn.hidden = st === 'unread';
+        } else {
+          const active = t === st;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        }
+      });
+      const titleEl = box.querySelector('[data-rs-checkin-title]');
+      const subEl = box.querySelector('[data-rs-checkin-sub]');
+      if (titleEl && subEl) {
+        if (st === 'must') {
+          titleEl.textContent = '★ 已加入「必精读」清单';
+          subEl.textContent = '在阅读系统顶部点「必精读」即可随时筛出来专注精读。';
+        } else if (st === 'read') {
+          titleEl.textContent = `✓ 已标为「已读」${dt ? `（${dt}）` : ''}`;
+          subEl.textContent = '如果这篇值得二次深入拆解或复盘实操，可以顺手改标为「待二刷」。';
+        } else if (st === 'reread') {
+          titleEl.textContent = `↻ 已加入「待二刷」深度清单${dt ? `（${dt}）` : ''}`;
+          subEl.textContent = '下次复盘时在阅读系统一键筛选「待二刷」，直接回来看这一篇。';
+        } else {
+          titleEl.textContent = '读完这篇了？顺手做个标记';
+          subEl.textContent = '自动保存在本地浏览器，回到阅读系统一眼分清未读、必精读、已读与待二刷。';
+        }
+      }
+    });
+  }
+
+  function updateSeenStatusRailCounts() {
+    if (!seenList) return;
+    const tally = { all: seenHits.length, unread: 0, must: 0, read: 0, reread: 0 };
+    seenHits.forEach((el) => {
+      const st = getReadStatus(el.getAttribute('data-slug'));
+      tally[st] = (tally[st] || 0) + 1;
+    });
+    Object.entries(tally).forEach(([k, v]) => {
+      document.querySelectorAll(`[data-rs-count="${k}"]`).forEach((node) => {
+        node.textContent = String(v);
+      });
+    });
+    document.querySelectorAll('[data-seen-status]').forEach((btn) => {
+      const on = btn.getAttribute('data-seen-status') === seenStatus;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    const progressEl = $('rs-progress-note');
+    if (progressEl) {
+      const marked = tally.must + tally.read + tally.reread;
+      progressEl.textContent = `已标记 ${marked} / ${tally.all}`;
+    }
+  }
+
+  function syncAllReadStatusUI() {
+    if (seenList) {
+      seenHits.forEach((card) => paintReadStatusCard(card));
+      updateSeenStatusRailCounts();
+    }
+    document.querySelectorAll('.post-row[data-slug]').forEach((row) => paintReadStatusRow(row));
+    const readerEl = $('reader-sheet');
+    if (readerEl) {
+      const rSlug = readerEl.getAttribute('data-reader-slug');
+      if (rSlug) paintReadStatusReader(rSlug);
+    }
+  }
+
+  function selectSeenStatus(next) {
+    seenStatus = ['all', 'unread', 'must', 'read', 'reread'].includes(next) ? next : 'all';
+    const url = new URL(window.location.href);
+    if (seenStatus === 'all') url.searchParams.delete('status');
+    else url.searchParams.set('status', seenStatus);
+    history.replaceState(null, '', url);
+    updateSeenStatusRailCounts();
+    applySeen();
+  }
+
   function selectSeenTag(next) {
     seenTag = next || 'all';
     const url = new URL(window.location.href);
@@ -1192,11 +1410,13 @@
   }
   function applySeen() {
     seenHits.forEach((el) => {
+      const slug = el.getAttribute('data-slug') || '';
       const tags = tagsOf(el);
       const blob = `${el.getAttribute('data-search') || ''} ${tags.join(' ')}`.toLowerCase();
       const okTag = seenTag === 'all' || tags.includes(seenTag);
+      const okStatus = seenStatus === 'all' || getReadStatus(slug) === seenStatus;
       const okQ = !curQuery || blob.includes(curQuery);
-      el.hidden = !(okTag && okQ);
+      el.hidden = !(okTag && okStatus && okQ);
     });
     if (seenEmpty) seenEmpty.hidden = seenHits.some((el) => !el.hidden);
     document.querySelectorAll('[data-seen-tag]').forEach((tab) => {
@@ -1204,6 +1424,7 @@
       tab.classList.toggle('is-active', on);
       tab.setAttribute('aria-selected', on ? 'true' : 'false');
     });
+    updateSeenStatusRailCounts();
     packSeen();
   }
   const SEEN_SORT_KEY = 'orbit-seen-sort';
@@ -1435,6 +1656,125 @@
     }
     if (seenList) applySeen();
   }
+  // Initialize reading status across /curated/, homepage rows, related rows, and /read/<slug>/
+  (function initReadingStatus() {
+    let readerManualTouched = false;
+    let readerAutoMarked = false;
+    const pageEnteredAt = Date.now();
+
+    syncAllReadStatusUI();
+
+    document.addEventListener('click', (e) => {
+      const filterBtn = e.target.closest('[data-seen-status]');
+      if (filterBtn && seenList) {
+        click(960);
+        selectSeenStatus(filterBtn.getAttribute('data-seen-status') || 'all');
+        return;
+      }
+
+      const setBtn = e.target.closest('[data-rs-set][data-rs-slug]');
+      if (setBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        const slug = setBtn.getAttribute('data-rs-slug');
+        const target = setBtn.getAttribute('data-rs-set');
+        const cur = getReadStatus(slug);
+        const isToggleable = setBtn.classList.contains('rs-quick-btn') || (setBtn.classList.contains('rrc-btn') && target !== 'unread');
+        const next = isToggleable && cur === target ? 'unread' : target;
+        readerManualTouched = true;
+        setReadStatus(slug, next);
+      }
+    });
+
+    // Export / Import JSON backup on /curated/
+    const exportBtn = $('rs-export-btn');
+    const importBtn = $('rs-import-btn');
+    const importFile = $('rs-import-file');
+    if (exportBtn) {
+      exportBtn.addEventListener('click', () => {
+        const data = loadReadMap();
+        const count = Object.keys(data).length;
+        const payload = { version: 1, exportedAt: new Date().toISOString(), items: data };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `orbit-reading-marks-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+        toast(count ? `✓ 已导出 ${count} 条阅读标记备份` : '当前暂无已标记记录，已导出空备份');
+      });
+    }
+    if (importBtn && importFile) {
+      importBtn.addEventListener('click', () => importFile.click());
+      importFile.addEventListener('change', () => {
+        const file = importFile.files && importFile.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || '{}'));
+            const incoming = parsed && parsed.items && typeof parsed.items === 'object' ? parsed.items : parsed;
+            if (!incoming || typeof incoming !== 'object') throw new Error('invalid');
+            const merged = loadReadMap();
+            let imported = 0;
+            Object.entries(incoming).forEach(([slug, val]) => {
+              const st = typeof val === 'string' ? val : val && val.status;
+              if (slug && RS_VALID.has(st) && st !== 'unread') {
+                merged[slug] = typeof val === 'string'
+                  ? { status: st, updatedAt: Date.now(), reads: 1 }
+                  : { status: st, updatedAt: Number(val.updatedAt) || Date.now(), reads: Number(val.reads) || 1 };
+                imported += 1;
+              }
+            });
+            saveReadMap(merged);
+            syncAllReadStatusUI();
+            if (seenList) applySeen();
+            toast(`✓ 已恢复 ${imported} 条阅读状态标记`);
+          } catch (err) {
+            toast('导入失败：请选择有效的阅读标记 JSON 文件');
+          } finally {
+            importFile.value = '';
+          }
+        };
+        reader.readAsText(file);
+      });
+    }
+
+    // Gentle auto-mark as "read" when scrolling >= 75% on an unread article after >= 5s
+    const readerEl = $('reader-sheet');
+    const readerSlug = readerEl ? readerEl.getAttribute('data-reader-slug') : '';
+    if (readerEl && readerSlug) {
+      let checkTimer = 0;
+      const checkAutoRead = () => {
+        if (readerManualTouched || readerAutoMarked) return;
+        if (getReadStatus(readerSlug) !== 'unread') return;
+        if (Date.now() - pageEnteredAt < 5000) return;
+        const rect = readerEl.getBoundingClientRect();
+        const total = Math.max(readerEl.scrollHeight - window.innerHeight, 1);
+        const passed = Math.max(0, -rect.top);
+        const pct = passed / total;
+        if (pct >= 0.75) {
+          readerAutoMarked = true;
+          setReadStatus(readerSlug, 'read', {
+            auto: true,
+            toastMsg: '✓ 已自动标为「已读」· 值得深挖可点「待二刷」',
+          });
+        }
+      };
+      window.addEventListener('scroll', () => {
+        clearTimeout(checkTimer);
+        checkTimer = setTimeout(checkAutoRead, 350);
+      }, { passive: true });
+    }
+
+    // Live sync across open browser tabs
+    window.addEventListener('storage', (e) => {
+      if (e.key === RS_KEY) {
+        syncAllReadStatusUI();
+        if (seenList) applySeen();
+      }
+    });
+  })();
   if (catalogSearch) {
     catalogSearch.addEventListener('input', (e) => {
       curQuery = e.target.value.trim().toLowerCase();
