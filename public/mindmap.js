@@ -764,15 +764,41 @@ async function exportPngFromSvg({ svg, width, height }, filename) {
   }
 }
 
+const NODE_FILL_PRESETS = {
+  light: {
+    blue: { background: '#dbeafe', color: '#1e3a8a' },
+    mint: { background: '#d1fae5', color: '#065f46' },
+    amber: { background: '#fef3c7', color: '#92400e' },
+    rose: { background: '#ffe4e6', color: '#9f1239' },
+  },
+  dark: {
+    blue: { background: '#172554', color: '#bfdbfe' },
+    mint: { background: '#064e3b', color: '#a7f3d0' },
+    amber: { background: '#451a03', color: '#fde68a' },
+    rose: { background: '#4c0519', color: '#fecdd3' },
+  },
+};
+
+function normalizeTagList(rawTags) {
+  if (!Array.isArray(rawTags)) return [];
+  return rawTags
+    .map((t) => (typeof t === 'string' ? t : t?.text || ''))
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
 function initMindmapWorkbench() {
   const rootWrap = document.getElementById('mindmap-workbench');
   const canvasEl = document.getElementById('mm-canvas');
   if (!rootWrap || !canvasEl) return;
 
   const els = {
-    workspace: document.getElementById('mm-workspace'),
     stageShell: document.getElementById('mm-stage-shell'),
     stage: document.getElementById('mm-canvas-stage'),
+    rail: document.getElementById('mm-rail'),
+    railToggleBtn: document.getElementById('mm-toggle-rail'),
+    railCount: document.getElementById('mm-rail-count'),
+    mapSearch: document.getElementById('mm-map-search'),
     mapList: document.getElementById('mm-map-list'),
     mapCount: document.getElementById('mm-map-count'),
     saveStatus: document.getElementById('mm-save-status'),
@@ -783,6 +809,17 @@ function initMindmapWorkbench() {
     undoBtn: document.getElementById('mm-undo'),
     redoBtn: document.getElementById('mm-redo'),
     linkBtn: document.getElementById('mm-add-link'),
+    dock: document.getElementById('mm-dock'),
+    tagBtn: document.getElementById('mm-tag-btn'),
+    tagPopover: document.getElementById('mm-tag-popover'),
+    tagPresets: document.getElementById('mm-tag-presets'),
+    tagForm: document.getElementById('mm-tag-form'),
+    tagCustom: document.getElementById('mm-tag-custom'),
+    styleBtn: document.getElementById('mm-style-btn'),
+    stylePopover: document.getElementById('mm-style-popover'),
+    styleBoldBtn: document.getElementById('mm-style-bold'),
+    moreBtn: document.getElementById('mm-more-btn'),
+    moreMenu: document.getElementById('mm-more-menu'),
     outlineDrawer: document.getElementById('mm-outline-drawer'),
     outlineInput: document.getElementById('mm-outline-input'),
     outlineToggleBtn: document.getElementById('mm-toggle-outline'),
@@ -795,6 +832,8 @@ function initMindmapWorkbench() {
   let saveTimer = null;
   let serverSyncTimer = null;
   let isApplyingRemote = false;
+  let mapSearchQuery = '';
+  let lastSelectedNode = null;
 
   function loadInitialStore() {
     try {
@@ -815,6 +854,12 @@ function initMindmapWorkbench() {
     return store.maps.find((m) => m.id === store.activeId) || store.maps[0];
   }
 
+  function getTargetNode() {
+    if (mind?.currentNode && mind.nodes?.contains(mind.currentNode)) return mind.currentNode;
+    if (lastSelectedNode && mind?.nodes?.contains(lastSelectedNode)) return lastSelectedNode;
+    return mind?.nodeData?.id ? mind.findEle(mind.nodeData.id) : null;
+  }
+
   function setSaveStatus(label) {
     if (els.saveStatus) els.saveStatus.textContent = label;
   }
@@ -822,7 +867,7 @@ function initMindmapWorkbench() {
   function persistLocal() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
-      setSaveStatus('已自动保存');
+      setSaveStatus('已保存');
     } catch {
       setSaveStatus('本地存储已满');
     }
@@ -867,7 +912,7 @@ function initMindmapWorkbench() {
       syncServerDebounced();
       updateMetaIndicators();
       renderMapList();
-      if (!els.outlineDrawer.hidden) {
+      if (els.outlineDrawer && !els.outlineDrawer.hidden) {
         els.outlineInput.value = mindElixirToPlaintext(getActiveMap().data);
       }
     }, 260);
@@ -911,9 +956,18 @@ function initMindmapWorkbench() {
   }
 
   function renderMapList() {
+    if (els.mapCount) els.mapCount.textContent = String(store.maps.length);
+    if (els.railCount) els.railCount.textContent = `${store.maps.length} 张`;
     if (!els.mapList) return;
-    if (els.mapCount) els.mapCount.textContent = `${store.maps.length} 张`;
-    els.mapList.innerHTML = store.maps
+    const q = mapSearchQuery.trim().toLowerCase();
+    const visibleMaps = q
+      ? store.maps.filter((m) => (m.title || '').toLowerCase().includes(q))
+      : store.maps;
+    if (!visibleMaps.length) {
+      els.mapList.innerHTML = `<div class="mm-empty-list">没有匹配的导图</div>`;
+      return;
+    }
+    els.mapList.innerHTML = visibleMaps
       .map((m) => {
         const isActive = m.id === store.activeId;
         const nodes = countNodes(m.data?.nodeData);
@@ -944,6 +998,63 @@ function initMindmapWorkbench() {
       .join('');
   }
 
+  function closePopovers(except = null) {
+    if (except !== 'tag' && els.tagPopover) {
+      els.tagPopover.hidden = true;
+      els.tagBtn?.classList.remove('is-active');
+    }
+    if (except !== 'style' && els.stylePopover) {
+      els.stylePopover.hidden = true;
+      els.styleBtn?.classList.remove('is-active');
+    }
+    if (except !== 'more' && els.moreMenu) {
+      els.moreMenu.hidden = true;
+      els.moreBtn?.classList.remove('is-active');
+      els.moreBtn?.setAttribute('aria-expanded', 'false');
+    }
+  }
+
+  function setRailOpen(open) {
+    if (!els.rail) return;
+    els.rail.hidden = !open;
+    els.railToggleBtn?.classList.toggle('is-active', open);
+    els.railToggleBtn?.setAttribute('aria-expanded', String(open));
+    if (open) {
+      renderMapList();
+      closePopovers();
+    }
+  }
+
+  function setOutlineOpen(open) {
+    if (!els.outlineDrawer) return;
+    els.outlineDrawer.hidden = !open;
+    els.outlineToggleBtn?.classList.toggle('is-active', open);
+    els.outlineToggleBtn?.setAttribute('aria-expanded', String(open));
+    if (open) {
+      captureActiveMapFromCanvas();
+      els.outlineInput.value = mindElixirToPlaintext(getActiveMap().data);
+      closePopovers();
+    }
+  }
+
+  function syncTagPopoverState() {
+    const node = getTargetNode();
+    const tags = new Set(normalizeTagList(node?.nodeObj?.tags));
+    els.tagPresets?.querySelectorAll('[data-mm-tag]').forEach((btn) => {
+      btn.classList.toggle('is-on', tags.has(btn.getAttribute('data-mm-tag')));
+    });
+  }
+
+  function syncStylePopoverState() {
+    const node = getTargetNode();
+    const obj = node?.nodeObj;
+    const isBold = obj?.style?.fontWeight === '700' || obj?.style?.fontWeight === 'bold';
+    els.styleBoldBtn?.classList.toggle('is-on', Boolean(isBold));
+    els.stylePopover?.querySelectorAll('[data-branch-color]').forEach((btn) => {
+      btn.classList.toggle('is-on', btn.getAttribute('data-branch-color') === obj?.branchColor);
+    });
+  }
+
   function cancelLinkMode() {
     if (linkCleanup) {
       linkCleanup();
@@ -954,7 +1065,8 @@ function initMindmapWorkbench() {
 
   function startLinkMode() {
     cancelLinkMode();
-    const fromNode = mind?.currentNode;
+    closePopovers();
+    const fromNode = getTargetNode();
     if (!fromNode) {
       showToast('请先点击选中一个起点节点，再点击「连线」');
       return;
@@ -963,7 +1075,7 @@ function initMindmapWorkbench() {
     const tip = document.createElement('div');
     tip.className = 'mm-link-tip';
     tip.textContent = '请点击另一个目标节点建立关联箭头（按 Esc 取消）';
-    els.stage.appendChild(tip);
+    els.stageShell.appendChild(tip);
 
     const onClick = (ev) => {
       const tpc = ev.target?.closest?.('.me-tpc');
@@ -1015,12 +1127,11 @@ function initMindmapWorkbench() {
             const contentW = Math.max(1, maxX - minX);
             const contentH = Math.max(1, maxY - minY);
             const availW = stageRect.width * 0.9;
-            const availH = stageRect.height * 0.82;
+            const availH = Math.max(240, stageRect.height - 96) * 0.88;
             const ratio = Math.min(availW / contentW, availH / contentH);
-            const targetScale = Math.round(Math.max(0.58, Math.min(1, ratio)) * 100) / 100;
+            const targetScale = Math.round(Math.max(0.55, Math.min(1.05, ratio)) * 100) / 100;
             mind.scale(targetScale);
             mind.toCenter();
-            // Fine-tune horizontal & vertical centering around true content bounds
             let nMinX = Infinity;
             let nMinY = Infinity;
             let nMaxX = -Infinity;
@@ -1035,7 +1146,7 @@ function initMindmapWorkbench() {
             });
             if (Number.isFinite(nMinX)) {
               const dx = stageRect.left + stageRect.width / 2 - (nMinX + nMaxX) / 2;
-              const dy = stageRect.top + stageRect.height / 2 - 12 - (nMinY + nMaxY) / 2;
+              const dy = stageRect.top + (stageRect.height - 54) / 2 - (nMinY + nMaxY) / 2;
               if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
                 mind.move(dx, dy, false);
               }
@@ -1050,6 +1161,8 @@ function initMindmapWorkbench() {
   function loadMapIntoCanvas(mapEntry) {
     if (!mind || !mapEntry) return;
     cancelLinkMode();
+    closePopovers();
+    lastSelectedNode = null;
     isApplyingRemote = true;
     try {
       const payload = deepClone(mapEntry.data);
@@ -1069,14 +1182,17 @@ function initMindmapWorkbench() {
     updateMetaIndicators();
     renderMapList();
     updateHistoryButtons();
-    if (!els.outlineDrawer.hidden) {
+    if (els.outlineDrawer && !els.outlineDrawer.hidden) {
       els.outlineInput.value = mindElixirToPlaintext(mapEntry.data);
     }
     fitAndCenterSoon();
   }
 
   function switchMap(id) {
-    if (id === store.activeId) return;
+    if (id === store.activeId) {
+      setRailOpen(false);
+      return;
+    }
     const target = store.maps.find((m) => m.id === id);
     if (!target) return;
     captureActiveMapFromCanvas();
@@ -1084,6 +1200,7 @@ function initMindmapWorkbench() {
     persistLocal();
     syncServerDebounced();
     loadMapIntoCanvas(target);
+    setRailOpen(false);
   }
 
   function createNewMap() {
@@ -1139,11 +1256,96 @@ function initMindmapWorkbench() {
     persistLocal();
     syncServerDebounced();
     loadMapIntoCanvas(newEntry);
+    setRailOpen(false);
     if (els.activeTitle) {
       els.activeTitle.focus();
       els.activeTitle.select();
     }
     showToast('已新建思维导图');
+  }
+
+  function createMapFromTodos() {
+    closePopovers();
+    let todos = [];
+    try {
+      const raw = JSON.parse(localStorage.getItem('orbit-memos') || '[]');
+      if (Array.isArray(raw)) todos = raw.filter((it) => it && typeof it.text === 'string' && it.text.trim());
+    } catch {}
+    if (!todos.length) {
+      showToast('每日待办暂时还是空的，先去「每日待办」记几条再一键成图');
+      return;
+    }
+
+    const pad2 = (n) => String(n).padStart(2, '0');
+    const now = new Date();
+    const todayStr = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
+    const tomorrow = new Date(now.getTime() + 86_400_000);
+    const tomorrowStr = `${tomorrow.getFullYear()}-${pad2(tomorrow.getMonth() + 1)}-${pad2(tomorrow.getDate())}`;
+
+    const groups = [
+      { key: 'today', title: '今天待推进', dir: RIGHT, items: [] },
+      { key: 'upcoming', title: '明天与后续排期', dir: RIGHT, items: [] },
+      { key: 'inbox', title: '未排期 / 灵感池', dir: LEFT, items: [] },
+      { key: 'done', title: '已完成归档', dir: LEFT, items: [] },
+    ];
+
+    for (const item of todos) {
+      const node = {
+        id: generateUUID(),
+        topic: item.text.trim(),
+        tags: [
+          ...(item.priority === 3 ? ['高优'] : []),
+          ...(Array.isArray(item.tags) ? item.tags.slice(0, 2) : []),
+        ].filter(Boolean),
+        children: Array.isArray(item.subtasks)
+          ? item.subtasks
+              .filter((s) => s?.text?.trim())
+              .map((s) => ({
+                id: generateUUID(),
+                topic: `${s.done ? '✓ ' : ''}${s.text.trim()}`,
+              }))
+          : [],
+      };
+      if (item.done) groups[3].items.push(node);
+      else if (item.day === todayStr) groups[0].items.push(node);
+      else if (item.day === tomorrowStr || item.day) groups[1].items.push(node);
+      else groups[2].items.push(node);
+    }
+
+    const branches = groups
+      .filter((g) => g.items.length > 0)
+      .map((g) => ({
+        id: generateUUID(),
+        topic: `${g.title}（${g.items.length}）`,
+        direction: g.dir,
+        children: g.items,
+      }));
+
+    const title = `每日待办全景图（${now.getMonth() + 1}/${now.getDate()}）`;
+    const newEntry = {
+      id: 'map-' + generateUUID(),
+      title,
+      direction: SIDE,
+      compact: false,
+      updatedAt: Date.now(),
+      data: {
+        nodeData: {
+          id: 'root-' + generateUUID(),
+          topic: title,
+          children: branches,
+        },
+        summaries: [],
+        arrows: [],
+      },
+    };
+    captureActiveMapFromCanvas();
+    store.maps.unshift(newEntry);
+    store.activeId = newEntry.id;
+    persistLocal();
+    syncServerDebounced();
+    loadMapIntoCanvas(newEntry);
+    setRailOpen(false);
+    showToast(`已把 ${todos.length} 条待办一键生成思维导图`);
   }
 
   function duplicateMap(id) {
@@ -1183,6 +1385,7 @@ function initMindmapWorkbench() {
   }
 
   function restorePresets() {
+    closePopovers();
     captureActiveMapFromCanvas();
     const presets = createPresetMaps();
     const existingIds = new Set(store.maps.map((m) => m.id));
@@ -1194,7 +1397,6 @@ function initMindmapWorkbench() {
       }
     }
     if (added === 0) {
-      // Replace the default report preset fresh if user already has all preset IDs
       const freshReport = presets[0];
       freshReport.id = 'map-' + generateUUID();
       freshReport.title = '阶段工作汇报模板（新）';
@@ -1209,6 +1411,7 @@ function initMindmapWorkbench() {
     }
     persistLocal();
     syncServerDebounced();
+    setRailOpen(false);
   }
 
   function applyLayout(dir) {
@@ -1223,12 +1426,6 @@ function initMindmapWorkbench() {
     scheduleSave();
     fitAndCenterSoon();
   }
-
-  // Restore saved UI rail collapse state
-  try {
-    const uiPref = JSON.parse(localStorage.getItem(UI_PREF_KEY) || '{}');
-    if (uiPref.railCollapsed) els.workspace?.classList.add('is-rail-collapsed');
-  } catch {}
 
   // Initialize Mind Elixir instance
   const initialMap = getActiveMap();
@@ -1264,6 +1461,20 @@ function initMindmapWorkbench() {
     fitAndCenterSoon();
   });
 
+  // Track last selected node so dock buttons always act cleanly
+  canvasEl.addEventListener('pointerup', () => {
+    if (mind?.currentNode) {
+      lastSelectedNode = mind.currentNode;
+      if (els.tagPopover && !els.tagPopover.hidden) syncTagPopoverState();
+      if (els.stylePopover && !els.stylePopover.hidden) syncStylePopoverState();
+    }
+  });
+
+  // Prevent bottom dock buttons from clearing MindElixir node focus on mousedown
+  els.dock?.addEventListener('mousedown', (ev) => {
+    if (ev.target.closest('button')) ev.preventDefault();
+  });
+
   // Listen to MindElixir operations & zoom
   mind.bus.addListener('operation', () => {
     updateHistoryButtons();
@@ -1284,10 +1495,16 @@ function initMindmapWorkbench() {
   const themeObserver = new MutationObserver(() => {
     if (!mind) return;
     mind.changeTheme(getOrbitTheme(), true);
+    fitAndCenterSoon();
   });
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
-  // Bind sidebar map list clicks
+  // Bind sidebar map list clicks & search
+  els.mapSearch?.addEventListener('input', () => {
+    mapSearchQuery = els.mapSearch.value || '';
+    renderMapList();
+  });
+
   els.mapList?.addEventListener('click', (ev) => {
     const dupBtn = ev.target.closest('[data-dup-map]');
     if (dupBtn) {
@@ -1314,16 +1531,31 @@ function initMindmapWorkbench() {
     }
   });
 
-  // Bind buttons
+  // Bind topbar & drawer controls
+  els.railToggleBtn?.addEventListener('click', () => setRailOpen(els.rail.hidden));
+  document.getElementById('mm-close-rail')?.addEventListener('click', () => setRailOpen(false));
   document.getElementById('mm-new-map')?.addEventListener('click', createNewMap);
+  document.getElementById('mm-rail-new')?.addEventListener('click', createNewMap);
   document.getElementById('mm-restore-presets')?.addEventListener('click', restorePresets);
+  document.getElementById('mm-rail-restore')?.addEventListener('click', restorePresets);
+  document.getElementById('mm-import-todos')?.addEventListener('click', createMapFromTodos);
+  document.getElementById('mm-rail-from-todos')?.addEventListener('click', createMapFromTodos);
 
-  document.getElementById('mm-toggle-rail')?.addEventListener('click', () => {
-    const collapsed = els.workspace?.classList.toggle('is-rail-collapsed');
-    try {
-      localStorage.setItem(UI_PREF_KEY, JSON.stringify({ railCollapsed: Boolean(collapsed) }));
-    } catch {}
-    setTimeout(() => fitAndCenterSoon(), 240);
+  // More menu popover
+  els.moreBtn?.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    const opening = els.moreMenu.hidden;
+    closePopovers(opening ? 'more' : null);
+    els.moreMenu.hidden = !opening;
+    els.moreBtn.classList.toggle('is-active', opening);
+    els.moreBtn.setAttribute('aria-expanded', String(opening));
+  });
+
+  // Global outside-click closes popovers cleanly
+  document.addEventListener('click', (ev) => {
+    if (!ev.target.closest('.mm-menu-wrap') && !ev.target.closest('.mm-dock-anchor')) {
+      closePopovers();
+    }
   });
 
   els.activeTitle?.addEventListener('input', () => {
@@ -1342,9 +1574,11 @@ function initMindmapWorkbench() {
     });
   });
 
+  // Floating Dock Node Actions
   document.getElementById('mm-add-child')?.addEventListener('click', () => {
     if (!mind) return;
-    const target = mind.currentNode || mind.findEle(mind.nodeData.id);
+    closePopovers();
+    const target = getTargetNode();
     if (target) {
       mind.selectNode(target);
       mind.addChild(target);
@@ -1353,20 +1587,28 @@ function initMindmapWorkbench() {
 
   document.getElementById('mm-add-sibling')?.addEventListener('click', () => {
     if (!mind) return;
-    const cur = mind.currentNode;
+    closePopovers();
+    const cur = getTargetNode();
     if (!cur || cur.nodeObj?.id === mind.nodeData.id) {
       showToast('根节点无法添加同级，请先点击任意分支节点');
       return;
     }
+    mind.selectNode(cur);
     mind.insertSibling('after', cur);
   });
 
   document.getElementById('mm-add-summary')?.addEventListener('click', () => {
     if (!mind) return;
+    closePopovers();
     const selected = (mind.currentNodes || []).filter((n) => n?.nodeObj?.id !== mind.nodeData.id);
     if (!selected.length) {
-      showToast('请先选中 1 个或多个非根节点，再点击「摘要」');
-      return;
+      const cur = getTargetNode();
+      if (cur && cur.nodeObj?.id !== mind.nodeData.id) {
+        mind.selectNode(cur);
+      } else {
+        showToast('请先选中 1 个或多个非根节点，再点击「摘要」');
+        return;
+      }
     }
     mind.createSummary();
     mind.unselectNodes(mind.currentNodes);
@@ -1376,6 +1618,123 @@ function initMindmapWorkbench() {
   els.linkBtn?.addEventListener('click', () => {
     if (linkCleanup) cancelLinkMode();
     else startLinkMode();
+  });
+
+  // Tag Popover
+  els.tagBtn?.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    const opening = els.tagPopover.hidden;
+    closePopovers(opening ? 'tag' : null);
+    els.tagPopover.hidden = !opening;
+    els.tagBtn.classList.toggle('is-active', opening);
+    if (opening) syncTagPopoverState();
+  });
+
+  const applyTagsToTarget = (nextTags) => {
+    const node = getTargetNode();
+    if (!node) {
+      showToast('请先点击画布中的一个节点');
+      return;
+    }
+    mind.reshapeNode(node, { tags: nextTags });
+    syncTagPopoverState();
+  };
+
+  els.tagPresets?.addEventListener('click', (ev) => {
+    const chip = ev.target.closest('[data-mm-tag]');
+    if (!chip) return;
+    const tagText = chip.getAttribute('data-mm-tag');
+    const node = getTargetNode();
+    if (!node) {
+      showToast('请先点击画布中的一个节点');
+      return;
+    }
+    const existing = normalizeTagList(node.nodeObj?.tags);
+    const next = existing.includes(tagText)
+      ? existing.filter((t) => t !== tagText)
+      : [...existing, tagText].slice(0, 5);
+    applyTagsToTarget(next);
+  });
+
+  els.tagForm?.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const val = (els.tagCustom?.value || '').trim();
+    if (!val) return;
+    const node = getTargetNode();
+    if (!node) {
+      showToast('请先点击画布中的一个节点');
+      return;
+    }
+    const existing = normalizeTagList(node.nodeObj?.tags);
+    if (!existing.includes(val)) {
+      applyTagsToTarget([...existing, val].slice(0, 5));
+    }
+    els.tagCustom.value = '';
+  });
+
+  document.getElementById('mm-clear-tags')?.addEventListener('click', () => {
+    applyTagsToTarget([]);
+  });
+
+  // Style / Color Popover
+  els.styleBtn?.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    const opening = els.stylePopover.hidden;
+    closePopovers(opening ? 'style' : null);
+    els.stylePopover.hidden = !opening;
+    els.styleBtn.classList.toggle('is-active', opening);
+    if (opening) syncStylePopoverState();
+  });
+
+  els.stylePopover?.addEventListener('click', (ev) => {
+    const swatch = ev.target.closest('[data-branch-color]');
+    if (swatch) {
+      const node = getTargetNode();
+      if (!node) {
+        showToast('请先点击画布中的一个节点');
+        return;
+      }
+      const color = swatch.getAttribute('data-branch-color');
+      mind.reshapeNode(node, { branchColor: color });
+      syncStylePopoverState();
+      return;
+    }
+    const fillBtn = ev.target.closest('[data-node-fill]');
+    if (fillBtn) {
+      const node = getTargetNode();
+      if (!node) {
+        showToast('请先点击画布中的一个节点');
+        return;
+      }
+      const tone = fillBtn.getAttribute('data-node-fill');
+      const preset = (isDarkTheme() ? NODE_FILL_PRESETS.dark : NODE_FILL_PRESETS.light)[tone];
+      if (preset) {
+        mind.reshapeNode(node, { style: { background: preset.background, color: preset.color } });
+      }
+      return;
+    }
+  });
+
+  els.styleBoldBtn?.addEventListener('click', () => {
+    const node = getTargetNode();
+    if (!node) {
+      showToast('请先点击画布中的一个节点');
+      return;
+    }
+    const curBold = node.nodeObj?.style?.fontWeight === '700' || node.nodeObj?.style?.fontWeight === 'bold';
+    mind.reshapeNode(node, { style: { fontWeight: curBold ? '500' : '700' } });
+    syncStylePopoverState();
+  });
+
+  document.getElementById('mm-style-reset')?.addEventListener('click', () => {
+    const node = getTargetNode();
+    if (!node) {
+      showToast('请先点击画布中的一个节点');
+      return;
+    }
+    mind.reshapeNode(node, { branchColor: undefined, style: undefined });
+    syncStylePopoverState();
+    showToast('已还原节点默认样式');
   });
 
   els.undoBtn?.addEventListener('click', () => {
@@ -1408,14 +1767,17 @@ function initMindmapWorkbench() {
   });
 
   document.getElementById('mm-fullscreen')?.addEventListener('click', () => {
-    const isFs = els.stageShell?.classList.toggle('is-fullscreen');
+    const isFs = rootWrap.classList.toggle('is-fullscreen');
     document.body.classList.toggle('is-mm-fullscreen', Boolean(isFs));
     setTimeout(() => fitAndCenterSoon(), 120);
   });
 
   document.addEventListener('keydown', (ev) => {
-    if (ev.key === 'Escape' && els.stageShell?.classList.contains('is-fullscreen')) {
-      els.stageShell.classList.remove('is-fullscreen');
+    if (ev.key !== 'Escape') return;
+    closePopovers();
+    if (els.rail && !els.rail.hidden) setRailOpen(false);
+    if (rootWrap.classList.contains('is-fullscreen')) {
+      rootWrap.classList.remove('is-fullscreen');
       document.body.classList.remove('is-mm-fullscreen');
       setTimeout(() => fitAndCenterSoon(), 120);
     }
@@ -1446,16 +1808,6 @@ function initMindmapWorkbench() {
   });
 
   // Outline / Markdown Drawer
-  const setOutlineOpen = (open) => {
-    els.outlineDrawer.hidden = !open;
-    els.outlineToggleBtn?.classList.toggle('is-active', open);
-    if (open) {
-      captureActiveMapFromCanvas();
-      els.outlineInput.value = mindElixirToPlaintext(getActiveMap().data);
-    }
-    setTimeout(() => fitAndCenterSoon(), 160);
-  };
-
   els.outlineToggleBtn?.addEventListener('click', () => {
     setOutlineOpen(els.outlineDrawer.hidden);
   });
@@ -1492,6 +1844,7 @@ function initMindmapWorkbench() {
 
   // Copy for AI
   document.getElementById('mm-copy-ai')?.addEventListener('click', async () => {
+    closePopovers();
     captureActiveMapFromCanvas();
     const active = getActiveMap();
     const md = buildAiMarkdown(active.title, active.data);
@@ -1511,6 +1864,7 @@ function initMindmapWorkbench() {
 
   // Export SVG & PNG
   document.getElementById('mm-export-svg')?.addEventListener('click', () => {
+    closePopovers();
     try {
       const active = getActiveMap();
       const { svg } = buildCleanSvgFromCanvas(mind);
@@ -1523,6 +1877,7 @@ function initMindmapWorkbench() {
   });
 
   document.getElementById('mm-export-png')?.addEventListener('click', async () => {
+    closePopovers();
     try {
       const active = getActiveMap();
       const result = buildCleanSvgFromCanvas(mind);
@@ -1535,6 +1890,7 @@ function initMindmapWorkbench() {
 
   // Export / Import JSON backup
   document.getElementById('mm-export-json')?.addEventListener('click', () => {
+    closePopovers();
     captureActiveMapFromCanvas();
     const blob = new Blob([JSON.stringify(store, null, 2)], { type: 'application/json;charset=utf-8' });
     const stamp = new Date().toISOString().slice(0, 10);
@@ -1543,6 +1899,7 @@ function initMindmapWorkbench() {
   });
 
   document.getElementById('mm-import-json')?.addEventListener('click', () => {
+    closePopovers();
     els.importFile?.click();
   });
 
