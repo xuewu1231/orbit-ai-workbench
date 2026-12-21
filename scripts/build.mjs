@@ -9,6 +9,7 @@ import {
   renderCodeVideoPage,
   renderCreatorPage,
   renderProductsPage,
+  renderMindmapPage,
   renderEcosystemPage,
   renderVocabularyPage,
   renderKitPage,
@@ -43,6 +44,7 @@ writeRoute('/creator', renderCreatorPage(data));
 writeRoute('/curated', renderCatalogPage(data, 'curated'));
 writeRoute('/podcasts', renderPodcastsPage(data));
 writeRoute('/products', renderProductsPage(data));
+writeRoute('/mindmap', renderMindmapPage(data));
 writeRoute('/ecosystem', renderEcosystemPage(data));
 writeRoute('/vocabulary', renderVocabularyPage(data));
 writeRoute('/kit', renderKitPage(data));

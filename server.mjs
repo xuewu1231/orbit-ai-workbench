@@ -10,6 +10,7 @@ import {
   renderCodeVideoPage,
   renderCreatorPage,
   renderProductsPage,
+  renderMindmapPage,
   renderEcosystemPage,
   renderVocabularyPage,
   renderKitPage,
@@ -69,12 +70,12 @@ function appendJsonLog(filename, record) {
   fs.writeFileSync(filePath, JSON.stringify(list, null, 2), 'utf8');
 }
 
-function readRequestBody(req) {
+function readRequestBody(req, maxBytes = 65_536) {
   return new Promise((resolve) => {
     let body = '';
     req.on('data', (chunk) => {
       body += chunk;
-      if (body.length > 65_536) req.destroy();
+      if (body.length > maxBytes) req.destroy();
     });
     req.on('end', () => {
       try { resolve(JSON.parse(body || '{}')); } catch { resolve({}); }
@@ -163,7 +164,24 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, { ok: true, data: store });
     }
 
-    if (req.method === 'POST' && (pathname === '/api/vault-add' || pathname === '/api/subscribe' || pathname === '/api/feedback' || pathname === '/api/annotations' || pathname === '/api/todos') && !writesEnabled()) {
+    if (req.method === 'GET' && pathname === '/api/mindmaps') {
+      const filePath = path.join(DATA_DIR, 'mindmaps.json');
+      let store = { activeId: '', maps: [] };
+      if (fs.existsSync(filePath)) {
+        try {
+          const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+          if (parsed && typeof parsed === 'object') {
+            store = {
+              activeId: typeof parsed.activeId === 'string' ? parsed.activeId : '',
+              maps: Array.isArray(parsed.maps) ? parsed.maps : [],
+            };
+          }
+        } catch {}
+      }
+      return sendJson(res, { ok: true, data: store });
+    }
+
+    if (req.method === 'POST' && (pathname === '/api/vault-add' || pathname === '/api/subscribe' || pathname === '/api/feedback' || pathname === '/api/annotations' || pathname === '/api/todos' || pathname === '/api/mindmaps') && !writesEnabled()) {
       res.writeHead(403, { 'Content-Type': 'application/json; charset=utf-8' });
       res.end(JSON.stringify({ ok: false, error: 'writes-disabled' }));
       return;
@@ -190,13 +208,28 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'POST' && pathname === '/api/todos') {
-      const payload = await readRequestBody(req);
+      const payload = await readRequestBody(req, 512_000);
       if (payload && typeof payload === 'object') {
         fs.mkdirSync(DATA_DIR, { recursive: true });
         const filePath = path.join(DATA_DIR, 'todos.json');
         const nextStore = {
           items: Array.isArray(payload.items) ? payload.items.slice(0, 1000) : [],
           dayNotes: payload.dayNotes && typeof payload.dayNotes === 'object' ? payload.dayNotes : {},
+          updatedAt: new Date().toISOString(),
+        };
+        fs.writeFileSync(filePath, JSON.stringify(nextStore, null, 2), 'utf8');
+      }
+      return sendJson(res, { ok: true });
+    }
+
+    if (req.method === 'POST' && pathname === '/api/mindmaps') {
+      const payload = await readRequestBody(req, 2_097_152);
+      if (payload && typeof payload === 'object' && Array.isArray(payload.maps)) {
+        fs.mkdirSync(DATA_DIR, { recursive: true });
+        const filePath = path.join(DATA_DIR, 'mindmaps.json');
+        const nextStore = {
+          activeId: typeof payload.activeId === 'string' ? payload.activeId : '',
+          maps: payload.maps.slice(0, 80),
           updatedAt: new Date().toISOString(),
         };
         fs.writeFileSync(filePath, JSON.stringify(nextStore, null, 2), 'utf8');
@@ -289,6 +322,7 @@ const server = http.createServer(async (req, res) => {
     if (pathname === '/curated') return sendHtml(res, renderCatalogPage(data, 'curated'));
     if (pathname === '/podcasts') return sendHtml(res, renderPodcastsPage(data));
     if (pathname === '/products') return sendHtml(res, renderProductsPage(data));
+    if (pathname === '/mindmap') return sendHtml(res, renderMindmapPage(data));
     if (pathname === '/ecosystem' || pathname === '/vault') return sendHtml(res, renderEcosystemPage(data));
     if (pathname === '/vocabulary') return sendHtml(res, renderVocabularyPage(data));
     if (pathname === '/kit') return sendHtml(res, renderKitPage(data));
