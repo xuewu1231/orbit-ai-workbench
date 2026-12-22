@@ -1127,7 +1127,7 @@ function initMindmapWorkbench() {
             const contentW = Math.max(1, maxX - minX);
             const contentH = Math.max(1, maxY - minY);
             const availW = stageRect.width * 0.9;
-            const availH = Math.max(240, stageRect.height - 96) * 0.88;
+            const availH = Math.max(240, stageRect.height - 136) * 0.9;
             const ratio = Math.min(availW / contentW, availH / contentH);
             const targetScale = Math.round(Math.max(0.55, Math.min(1.05, ratio)) * 100) / 100;
             mind.scale(targetScale);
@@ -1146,7 +1146,7 @@ function initMindmapWorkbench() {
             });
             if (Number.isFinite(nMinX)) {
               const dx = stageRect.left + stageRect.width / 2 - (nMinX + nMaxX) / 2;
-              const dy = stageRect.top + (stageRect.height - 54) / 2 - (nMinY + nMaxY) / 2;
+              const dy = stageRect.top + stageRect.height / 2 - (nMinY + nMaxY) / 2;
               if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
                 mind.move(dx, dy, false);
               }
@@ -1767,7 +1767,7 @@ function initMindmapWorkbench() {
   });
 
   document.getElementById('mm-fullscreen')?.addEventListener('click', () => {
-    const isFs = rootWrap.classList.toggle('is-fullscreen');
+    const isFs = els.stageShell?.classList.toggle('is-fullscreen');
     document.body.classList.toggle('is-mm-fullscreen', Boolean(isFs));
     setTimeout(() => fitAndCenterSoon(), 120);
   });
@@ -1776,8 +1776,8 @@ function initMindmapWorkbench() {
     if (ev.key !== 'Escape') return;
     closePopovers();
     if (els.rail && !els.rail.hidden) setRailOpen(false);
-    if (rootWrap.classList.contains('is-fullscreen')) {
-      rootWrap.classList.remove('is-fullscreen');
+    if (els.stageShell?.classList.contains('is-fullscreen')) {
+      els.stageShell.classList.remove('is-fullscreen');
       document.body.classList.remove('is-mm-fullscreen');
       setTimeout(() => fitAndCenterSoon(), 120);
     }
