@@ -29,6 +29,12 @@
 - 收藏目录为 `content/catalog/ecosystem.json`。维护 `vaultItems` 时同步 `vault-added.json`。历史产品构想保留在 `products` 字段。品牌配置位于 `content/site.json`。
 - `/llms.txt` 是索引入口。`/vault.json` 提供原创、外部材料、词典和技能等结构化字段。按任务读取 `/context/` 下的文本或 `/skills/<slug>.md`。带 `demo` 标记的内容仅为示例。
 
+## 首页和常用工具
+
+- 顶栏直接进入每日待办 `/products/` 和思维导图 `/mindmap/`。本机草稿与音效开关在右侧的更多选项里。两个工具沿用原来的浏览器存储，预览站和正式站不共享数据。
+- 首页和问题库按需加载 `public/planetarium.js`，用 WebGL 2 绘制球面和星环。关闭动画时保留静态光影，图形上下文不可用时沿用 `lib/sky.mjs` 的 SVG。所有交互入口都是普通按钮或链接。
+- 首页右侧的具体阅读与实验入口在 `lib/atlas.mjs` 的 `startingPoints` 中维护。每个系统保留自己的分类和完整入口。
+
 ## 交互实验
 
 - 问题库保留 `#cut`、`#product` 和 `#taste` 直达链接。每题的五条线索按沉淀、阅读、收藏、创作、实验排列。没有公开证据的创作反馈保留空心标记。
