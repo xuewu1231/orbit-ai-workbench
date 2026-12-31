@@ -3,16 +3,31 @@
   const filter = byId('filter');
   if (filter) {
     const entries = [...document.querySelectorAll('.ws-article')];
-    filter.addEventListener('input', () => {
+    const topics = [...document.querySelectorAll('[data-topic]')];
+    function update() {
+      const desired = new URLSearchParams(location.search).get('topic');
+      const current = topics.find(a => a.dataset.topic === desired) || topics[0];
+      for (const link of topics) link.setAttribute('aria-current', link === current ? 'page' : 'false');
+      const topic = current.dataset.topic;
+      document.getElementById('topic-name').textContent = topic ? current.firstChild.textContent : '全部原创';
       const query = filter.value.toLowerCase().trim();
       let count = 0;
       for (const entry of entries) {
-        entry.hidden = !(entry.textContent + ' ' + entry.dataset.tags).toLowerCase().includes(query);
+        entry.hidden = (topic && !entry.dataset.topics.split(' ').includes(topic)) || !(entry.textContent + ' ' + entry.dataset.tags).toLowerCase().includes(query);
         if (!entry.hidden) count++;
       }
       byId('count').textContent = count + ' 篇';
       byId('empty').hidden = count > 0;
+    }
+    for (const link of topics) link.addEventListener('click', e => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      history.pushState(null, '', link.href);
+      update();
     });
+    window.addEventListener('popstate', update);
+    filter.addEventListener('input', update);
+    update();
     return;
   }
 
@@ -177,23 +192,6 @@
     }
   });
 
-  const reviews = [...document.querySelectorAll('.ws-recall')];
-  let index = Math.floor((today.getTime() - today.getTimezoneOffset() * 60000) / 86400000) % reviews.length;
-  function review() {
-    reviews.forEach((link,i) => { link.hidden = i !== index; });
-    byId('next').hidden = reviews.length < 2;
-    byId('respond').hidden = !reviews.length;
-  }
-  review();
-  byId('next').addEventListener('click', () => { index = (index + 1) % reviews.length; review(); });
-  byId('respond').addEventListener('click', () => {
-    if (!startNew()) return;
-    active.type = '复盘';
-    note.value = `回看《${reviews[index].querySelector('strong').textContent}》\n${reviews[index].href}\n\n现在我的判断是，`;
-    save();
-    note.focus();
-    note.setSelectionRange(note.value.length, note.value.length);
-  });
   if (location.hash === '#capture') note.focus();
   window.addEventListener('hashchange', () => {
     if (location.hash === '#capture') startNew();

@@ -55,3 +55,26 @@ const reader = renderReaderPage(fixture, draft);
 assert(reader.includes('Before') && reader.includes('After') && reader.includes('原创沉淀'));
 console.log(`Checked ${pages.size} pages, ${search.length} search links and ${vault.originals.length} originals.`);
 
+// Atlas, legacy drafts and public graph links remain valid under a Pages prefix.
+const home = pages.get('/');
+assert(!home.includes('id="ws-note"'));
+assert(pages.get('/drafts/').includes('id="ws-note"'));
+assert.equal([...home.matchAll(/data-planet="/g)].length,6);
+for (const [, id] of home.matchAll(/data-planet="([^"]+)"/g)) {
+  assert(home.includes(`id="panel-${id}"`));
+  assert(pages.has(`/${id}/`));
+}
+const topics = new Set([...pages.get('/originals/').matchAll(/data-topic="([^"]*)"/g)].map(match=>match[1]));
+for (const {href} of search) {
+  const topic = new URL(href,origin).searchParams.get('topic');
+  if (topic) assert(topics.has(topic),href);
+}
+for (const q of vault.questions) {
+  checkLink(q.href);
+  for (const slug of q.relatedSlugs) {
+    const page = pages.get(`/read/${slug}/`);
+    assert(page?.includes(`href="${q.href}"`), `Missing question backlink on ${slug}`);
+  }
+}
+assert(pages.get('/lab/').includes('id="hierarchy"'));
+console.log(`Checked 6 systems, ${topics.size-1} topics and ${vault.questions.length} questions.`);

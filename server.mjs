@@ -4,6 +4,9 @@ import path from 'node:path';
 import { ROOT_DIR, loadAllSiteData } from './lib/content-loader.mjs';
 import {
   renderHomePage,
+  renderQuestionsPage,
+  renderLabPage,
+  renderDraftsPage,
   renderCatalogPage,
   renderPodcastsPage,
   renderAiCodingPage,
@@ -313,6 +316,9 @@ const server = http.createServer(async (req, res) => {
     if (pathname === '/originals' || pathname === '/depot') return sendHtml(res, renderCatalogPage(data, 'originals'));
     if (pathname === '/originals/ai-coding') return sendHtml(res, renderAiCodingPage(data));
     if (pathname === '/originals/code-video' || pathname === '/originals/motion-harness') return sendHtml(res, renderCodeVideoPage(data));
+    if (pathname === '/questions') return sendHtml(res, renderQuestionsPage(data));
+    if (pathname === '/lab') return sendHtml(res, renderLabPage(data));
+    if (pathname === '/drafts') return sendHtml(res, renderDraftsPage(data));
     if (pathname === '/creator') return sendHtml(res, renderCreatorPage(data));
     if (pathname === '/curated') return sendHtml(res, renderCatalogPage(data, 'curated'));
     if (pathname === '/podcasts') return sendHtml(res, renderPodcastsPage(data));
@@ -341,7 +347,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
-    res.end('<h1>404 · 页面不存在</h1><p><a href="/">返回工作台</a></p>');
+    res.end('<h1>404 · 页面不存在</h1><p><a href="/">返回知识星图</a></p>');
   } catch (err) {
     console.error(err);
     res.writeHead(500, { 'Content-Type': 'text/html; charset=utf-8' });

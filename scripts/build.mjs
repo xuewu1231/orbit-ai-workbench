@@ -3,6 +3,9 @@ import path from 'node:path';
 import { ROOT_DIR, loadAllSiteData } from '../lib/content-loader.mjs';
 import {
   renderHomePage,
+  renderQuestionsPage,
+  renderLabPage,
+  renderDraftsPage,
   renderCatalogPage,
   renderPodcastsPage,
   renderAiCodingPage,
@@ -39,6 +42,9 @@ fs.cpSync(PUBLIC_DIR, DIST_DIR, { recursive: true });
 
 const data = loadAllSiteData();
 writeRoute('/', renderHomePage(data));
+writeRoute('/questions', renderQuestionsPage(data));
+writeRoute('/lab', renderLabPage(data));
+writeRoute('/drafts', renderDraftsPage(data));
 writeRoute('/originals', renderCatalogPage(data, 'originals'));
 writeRoute('/originals/ai-coding', renderAiCodingPage(data));
 writeRoute('/originals/code-video', renderCodeVideoPage(data));
@@ -88,7 +94,7 @@ const base = (process.env.BASE_PATH || '').replace(/\/+$/, '');
 const home = base ? `${base}/` : '/';
 fs.writeFileSync(
   path.join(DIST_DIR, '404.html'),
-  `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>页面不存在</title><meta http-equiv="refresh" content="0;url=${home}"></head><body><p><a href="${home}">返回工作台</a></p></body></html>`,
+  `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>页面不存在</title><meta http-equiv="refresh" content="0;url=${home}"></head><body><p><a href="${home}">返回知识星图</a></p></body></html>`,
   'utf8',
 );
 
