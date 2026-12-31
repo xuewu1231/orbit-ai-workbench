@@ -6,13 +6,13 @@
 
 | 入口 | 用途 | 数据来源 |
 | --- | --- | --- |
-| 首页 `/` | 选择星球、预览系统、打开问题 | `lib/atlas.mjs` 组织内容，`lib/sky.mjs` 绘制轨道与星球 |
+| 首页 `/` | 选择星球、打开问题与互动实验 | `lib/atlas.mjs` 组织内容，`lib/sky.mjs` 绘制轨道与星球 |
 | 沉淀系统 `/originals/` | 全部原创、主题筛选与专题阅读 | `content/originals/**/*.md` |
 | 阅读系统 `/curated/`、`/podcasts/`、`/learning/` | 精选文章、帖子、播客、学习站点 | `content/curated/`、`content/seen/`、`content/podcasts/` 与收藏目录 |
 | 创作系统 `/creator/` | 视听参考、选题、分镜、口播与文案 | `content/depot/`，预设选题与滑块评分仅供练习 |
 | 收藏系统 `/ecosystem/`、`/vocabulary/`、`/kit/` | 设计、交互词典、Skill、工具和模板 | `content/catalog/`、`content/skills/` |
-| 问题库 `/questions/` | 开放问题与关联文章 | `lib/atlas.mjs` 中的公开问题，按 slug 双向链接 |
-| 个人实验室 `/lab/` | 转场、复核用时、视觉层次的交互演示 | 页面内即时计算 |
+| 问题库 `/questions/` | 沿问题星轨串联文章、收藏和实验 | `lib/atlas.mjs` 中的公开问题与 `lib/question-orbits.mjs` 中的线索 |
+| 个人实验室 `/lab/` | 双屏放映室、会变的文章、转场、复核用时与视觉层次 | `lib/studies.mjs` 生成互动实验，浏览器本地演示 |
 | 顶栏工具 `/products/`、`/mindmap/`、`/drafts/` | 每日待办、思维导图、本机草稿 | 当前浏览器。旧链接 `/#capture` 跳转至草稿页 |
 
 ## 保存与公开范围
@@ -28,6 +28,12 @@
 - 外部文章和帖子用 `content/catalog/added.json` 记录收录时间。播客待听列表在 `content/podcasts/queue.json`。
 - 收藏目录为 `content/catalog/ecosystem.json`。维护 `vaultItems` 时同步 `vault-added.json`。历史产品构想保留在 `products` 字段。品牌配置位于 `content/site.json`。
 - `/llms.txt` 是索引入口。`/vault.json` 提供原创、外部材料、词典和技能等结构化字段。按任务读取 `/context/` 下的文本或 `/skills/<slug>.md`。带 `demo` 标记的内容仅为示例。
+
+## 交互实验
+
+- 问题库保留 `#cut`、`#product` 和 `#taste` 直达链接。每题的五条线索按沉淀、阅读、收藏、创作、实验排列。没有公开证据的创作反馈保留空心标记。
+- 双屏放映室 `/lab/#cinema` 使用课堂假设。时间以百分之一秒计，两屏共用同一段时间轴。会变的文章 `/lab/#first-shot` 演示试片范围和手写笔迹的关系。
+- 文章内通过 `articleStudy` 复用同一套实验。弹窗关闭时停止播放并把焦点还给文章。只有问题库、实验室和配套文章加载 `studies.js` 与 `studies.css`。实验不读写个人记录。
 
 ## 构建与验证
 

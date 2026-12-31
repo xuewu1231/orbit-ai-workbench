@@ -78,3 +78,35 @@ for (const q of vault.questions) {
 }
 assert(pages.get('/lab/').includes('id="hierarchy"'));
 console.log(`Checked 6 systems, ${topics.size-1} topics and ${vault.questions.length} questions.`);
+// Keep the study entry points, article dialogs and individual evidence links in sync.
+const trailPage = pages.get('/questions/');
+const lab = pages.get('/lab/');
+assert.equal([...trailPage.matchAll(/data-trail\b/g)].length,vault.questions.length);
+assert.equal([...trailPage.matchAll(/class="trail-point"/g)].length,vault.questions.length * 5);
+for (const [,panel] of trailPage.matchAll(/aria-controls="(trail-[^"]+)"/g)) {
+  assert(trailPage.includes(`id="${panel}"`),`Missing story ${panel}`);
+}
+for (const [,term] of trailPage.matchAll(/vocabulary\/\?term=([\w-]+)/g)) {
+  assert(vault.vocabulary.some(item=>item.id===term),`Invalid term ${term}`);
+}
+for (const [id,slugs] of [
+  ['cinema',['code-video-one-reply']],
+  ['first-shot',['code-video-which-shot-first','cv-springs-and-pipeline']]
+]) {
+  const href = `${base}/lab/#${id}`;
+  assert(search.some(item=>item.href===href),`Not indexed: ${href}`);
+  assert(home.includes(`href="${href}"`) && lab.includes(`data-study="${id}"`));
+  for (const slug of slugs) {
+    const article = pages.get(`/read/${slug}/`);
+    assert(article?.includes(`data-study="${id}"`)&&article.includes('id="study-pop"'),slug);
+  }
+}
+for(const [route,html] of pages) {
+  const expected = /data-study-tabs|id="study-pop"/.test(html);
+  for (const name of ['studies.js','studies.css']) {
+    assert.equal(html.includes(`${base}/${name}?v=`),expected,`${route} ${name}`);
+    if (expected) assert(fs.existsSync(path.join(root,name)),name);
+  }
+}
+console.log('Checked question trails, lab studies, dialog links and selective asset loading.');
+
