@@ -5884,8 +5884,6 @@ function reportStorageFailure(area, error) {
     t._tdTimer = setTimeout(() => { t.hidden = true; }, 2200);
   }
 
-  const MIGRATED_KEY = 'orbit-memos-migrated-v19';
-
   function normalizeDayString(val) {
     if (typeof val !== 'string') return '';
     const m = val.trim().match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
@@ -5945,10 +5943,9 @@ function reportStorageFailure(area, error) {
     return item;
   }
 
-  /* State Initialization & One-Time Legacy Sync */
+  /* Read only on load. Undated items stay in 未排期 until explicitly scheduled. */
   let items = [];
   let dayNotes = {};
-  let legacySyncedCount = 0;
   try {
     const saved = JSON.parse(localStorage.getItem(ITEMS_KEY) || '[]');
     if (Array.isArray(saved)) {
@@ -5958,27 +5955,6 @@ function reportStorageFailure(area, error) {
   try {
     const savedNotes = JSON.parse(localStorage.getItem(DAYNOTES_KEY) || '{}');
     if (savedNotes && typeof savedNotes === 'object') dayNotes = savedNotes;
-  } catch (e) {}
-
-  try {
-    if (localStorage.getItem(MIGRATED_KEY) !== '1') {
-      const t0 = todayStamp(0);
-      items.forEach((it) => {
-        if (!it.day) {
-          if (!it.done) {
-            it.day = t0;
-          } else {
-            const legacyMs = decodeLegacyTimestamp(it.id);
-            it.day = legacyMs ? stampFromDate(new Date(legacyMs)) : t0;
-          }
-          legacySyncedCount += 1;
-        }
-      });
-      if (legacySyncedCount > 0) {
-        localStorage.setItem(ITEMS_KEY, JSON.stringify(items));
-      }
-      localStorage.setItem(MIGRATED_KEY, '1');
-    }
   } catch (e) {}
 
   let view = 'today'; // 'today' | 'tomorrow' | 'week' | 'all' | 'inbox' | 'day'
@@ -7772,9 +7748,6 @@ function reportStorageFailure(area, error) {
 
   syncComposerDayToView(true);
   render();
-  if (legacySyncedCount > 0) {
-    showToast(`已自动同步此前 ${legacySyncedCount} 条旧版待办到日期视图`);
-  }
 })();
 
 document.querySelectorAll('[data-jargon-translator]').forEach((card) => {

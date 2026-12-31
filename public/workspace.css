@@ -5,7 +5,7 @@
 .ws-root button:disabled { cursor: default; opacity: .5; }
 .ws-root button:not(:disabled):hover, .ws-root a:hover, .ws-root a:hover strong { color: var(--blue); }
 .ws-root :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
-.ws-grid, .ws-shelves, .ws-index { display: grid; grid-template-columns: minmax(0,1.85fr) minmax(0,1fr); gap: clamp(24px,4.5vw,72px); }
+.ws-grid, .ws-index { display: grid; grid-template-columns: minmax(0,1.85fr) minmax(0,1fr); gap: clamp(24px,4.5vw,72px); }
 .ws-grid { align-items: start; }
 .ws-root h1, .ws-root h2, .ws-root p { margin: 0; }
 .ws-root h1 { font-size: clamp(32px,3.45vw,49px); letter-spacing: -.045em; line-height: 1.25; margin: 20px 0 28px; font-weight: 720; }
@@ -33,18 +33,6 @@
 .ws-root .ws-primary { background: var(--blue); color: white; font-size: 14px; padding: 9px 18px; font-weight: 600; border-radius: 12px; }
 .ws-root .ws-primary:not(:disabled):hover { background: #174fce; color: white; }
 html[data-theme=dark] .ws-primary { background: #205ed6; }
-.ws-review { padding: 23px 26px 24px; border-radius: 24px; background: linear-gradient(146deg,var(--blue-soft),var(--bg-shell)); margin-top: 2px; min-height: 100%; display: flex; flex-direction: column; }
-.ws-planet { color: var(--blue); width: 100%; height: clamp(128px,12vw,168px); margin: 8px auto; }
-.ws-recall { display: block; margin-bottom: 20px; }
-.ws-recall span, .ws-byline { color: var(--ink-secondary); font-size: 12px; font-weight: 480; }
-.ws-recall strong { display: block; font-size: clamp(18px,1.5vw,22px); line-height: 1.52; margin-top: 8px; letter-spacing: -.02em; }
-.ws-root .ws-respond { align-self: flex-start; text-align: left; margin-top: auto; font-weight: 550; color: var(--blue); font-size: 14px; }
-.ws-respond:hover { text-decoration: underline; }
-.ws-links { margin: 38px 0 46px; padding: 19px 0; border-block: 1px solid var(--border-subtle); display: flex; justify-content: space-between; }
-.ws-links a { display: flex; flex: 1; justify-content: center; gap: 9px; align-items: center; font-size: 15px; font-weight: 550; }
-.ws-links a + a { border-left: 1px solid var(--border-subtle); }
-.ws-links .nav-ico { color: var(--blue); }
-.ws-shelves { grid-template-columns: repeat(2,minmax(0,1fr)); }
 .ws-entry { display: block; padding: 20px 0; }
 .ws-entry + .ws-entry, .ws-article + .ws-article { border-top: 1px solid var(--border-subtle); }
 .ws-entry strong { font-size: 16px; display: block; margin-top: 6px; line-height: 1.65; font-weight: 580; overflow-wrap: anywhere; }
@@ -64,11 +52,10 @@ html[data-theme=dark] .ws-primary { background: #205ed6; }
 @media (max-width: 910px) {
   .ws-grid { grid-template-columns: minmax(0,1.6fr) minmax(0,1fr); gap: 22px; }
   .ws-root { padding-inline: 24px; }
-  .ws-links a { font-size: 14px; gap: 4px; }
   .ws-index { grid-template-columns: 180px minmax(0,1fr); gap: 6%; }
 }
 @media (max-width: 760px) {
-  .ws-grid, .ws-shelves, .ws-index { grid-template-columns: minmax(0,1fr); gap: 25px; }
+  .ws-grid, .ws-index { grid-template-columns: minmax(0,1fr); gap: 25px; }
   .ws-root { padding: 26px 18px 0; }
   .ws-root h1 { font-size: clamp(25px,7.2vw,34px); margin: 14px 0 20px; }
   .ws-drafts select { max-width: 105px; }
@@ -77,15 +64,7 @@ html[data-theme=dark] .ws-primary { background: #205ed6; }
   .ws-tabs button { padding: 6px 10px; font-size: 13px; }
   .ws-foot { gap: 10px; }
   .ws-actions { width: 100%; justify-content: space-between; }
-  .ws-review { position: relative; padding: 16px 19px 19px; border-radius: 18px; min-height: 0; }
-  .ws-review .ws-top { justify-content: flex-start; gap: 18px; }
-  .ws-planet { position: absolute; right: 8px; top: 0; width: 36%; height: 54px; }
-  .ws-recall { margin: 12px 0; }
-  .ws-recall strong { font-size: 17px; }
   .ws-root .ws-primary { font-size: 13px; padding: 10px 14px; }
-  .ws-links { display: grid; gap: 18px 0; grid-template-columns: repeat(3,minmax(0,1fr)); margin: 26px 0 30px; }
-  .ws-links a { font-size: 13px; }
-  .ws-links a:nth-child(4) { border: 0; }
   .ws-index { padding-top: 16px; }
   .ws-index aside h2 { margin-top: 14px; }
   .ws-index aside a { padding: 6px 0; }

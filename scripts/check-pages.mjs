@@ -55,3 +55,70 @@ const reader = renderReaderPage(fixture, draft);
 assert(reader.includes('Before') && reader.includes('After') && reader.includes('原创沉淀'));
 console.log(`Checked ${pages.size} pages, ${search.length} search links and ${vault.originals.length} originals.`);
 
+// Atlas, legacy drafts and public graph links remain valid under a Pages prefix.
+const home = pages.get('/');
+assert(!home.includes('id="ws-note"'));
+assert(pages.get('/drafts/').includes('id="ws-note"'));
+assert.equal([...home.matchAll(/data-planet="/g)].length,6);
+for (const [, id] of home.matchAll(/data-planet="([^"]+)"/g)) {
+  assert(home.includes(`id="panel-${id}"`));
+  assert(pages.has(`/${id}/`));
+}
+const topics = new Set([...pages.get('/originals/').matchAll(/data-topic="([^"]*)"/g)].map(match=>match[1]));
+for (const {href} of search) {
+  const topic = new URL(href,origin).searchParams.get('topic');
+  if (topic) assert(topics.has(topic),href);
+}
+for (const q of vault.questions) {
+  checkLink(q.href);
+  for (const slug of q.relatedSlugs) {
+    const page = pages.get(`/read/${slug}/`);
+    assert(page?.includes(`href="${q.href}"`), `Missing question backlink on ${slug}`);
+  }
+}
+assert(pages.get('/lab/').includes('id="hierarchy"'));
+console.log(`Checked 6 systems, ${topics.size-1} topics and ${vault.questions.length} questions.`);
+// Keep the study entry points, article dialogs and individual evidence links in sync.
+const trailPage = pages.get('/questions/');
+const lab = pages.get('/lab/');
+assert.equal([...trailPage.matchAll(/data-trail\b/g)].length,vault.questions.length);
+assert.equal([...trailPage.matchAll(/class="trail-point"/g)].length,vault.questions.length * 5);
+for (const [,panel] of trailPage.matchAll(/aria-controls="(trail-[^"]+)"/g)) {
+  assert(trailPage.includes(`id="${panel}"`),`Missing story ${panel}`);
+}
+for (const [,term] of trailPage.matchAll(/vocabulary\/\?term=([\w-]+)/g)) {
+  assert(vault.vocabulary.some(item=>item.id===term),`Invalid term ${term}`);
+}
+for (const [id,slugs] of [
+  ['cinema',['code-video-one-reply']],
+  ['first-shot',['code-video-which-shot-first','cv-springs-and-pipeline']]
+]) {
+  const href = `${base}/lab/#${id}`;
+  assert(search.some(item=>item.href===href),`Not indexed: ${href}`);
+  assert(home.includes(`href="${href}"`) && lab.includes(`data-study="${id}"`));
+  for (const slug of slugs) {
+    const article = pages.get(`/read/${slug}/`);
+    assert(article?.includes(`data-study="${id}"`)&&article.includes('id="study-pop"'),slug);
+  }
+}
+for(const [route,html] of pages) {
+  const expected = /data-study-tabs|id="study-pop"/.test(html);
+  for (const name of ['studies.js','studies.css']) {
+    assert.equal(html.includes(`${base}/${name}?v=`),expected,`${route} ${name}`);
+    if (expected) assert(fs.existsSync(path.join(root,name)),name);
+  }
+}
+console.log('Checked question trails, lab studies, dialog links and selective asset loading.');
+
+// The six content destinations and the two private browser tools serve different purposes.
+assert.equal([...home.matchAll(/class="guide-feature"/g)].length, 6);
+for (const [route,html] of pages) {
+  const quick = html.match(/<nav class="quick-tools"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
+  assert(quick && ['products','mindmap'].every(id=>quick.includes(`href="${base}/${id}/"`)),`Missing tool links on ${route}`);
+  assert.equal(html.includes(`${base}/planetarium.js?v=`),route==='/'||route==='/questions/',`3D assets on ${route}`);
+  const worlds = [...html.matchAll(/data-world="(\d+)"/g)];
+  if(worlds.length)assert.equal(worlds.length,route==='/'?6:3,route);
+}
+assert(fs.existsSync(path.join(root,'planetarium.js')));
+console.log('Checked direct links to both private tools and the two 3D maps.');
+
