@@ -3190,569 +3190,196 @@ function reportStorageFailure(area, error) {
   }
 
   /* -------------------------------------------------------------------------
-     4. Creator System Studio (/creator) — Triangulator + Excalidraw + Prompter + XHS
+     4. Creator System (/creator) — Multi-Platform Hub + Visual Assets + Reference Galleries
      ----------------------------------------------------------------------- */
-  const triInput = $('tri-topic-input');
-  if (!triInput) return; // Only run Creator Studio wiring when on /creator
+  const creatorRoot = $('creator-studio-root') || document.querySelector('.creator-studio-root');
+  if (!creatorRoot) return;
+  const scriptInput = null;
+  const renderTeleprompterScript = () => {};
 
-  const candidates = depotData.creator?.topicCandidates || [];
-  const bannedWords = depotData.creator?.voiceDna?.bannedWords || [];
-  const sliderHot = $('slider-hot');
-  const sliderInt = $('slider-interest');
-  const sliderAi = $('slider-ai');
-
-  // Step 00: Venn Triangulator
-  function evaluateTopic() {
-    const hot = Number(sliderHot?.value || 0);
-    const interest = Number(sliderInt?.value || 0);
-    const ai = Number(sliderAi?.value || 0);
-    if ($('val-hot')) $('val-hot').textContent = String(hot);
-    if ($('val-interest')) $('val-interest').textContent = String(interest);
-    if ($('val-ai')) $('val-ai').textContent = String(ai);
-
-    const score = Math.round(hot * 0.28 + interest * 0.42 + ai * 0.30);
-    if ($('venn-score-num')) $('venn-score-num').textContent = String(score);
-    if ($('tri-score-text')) $('tri-score-text').textContent = `综合值得拍指数：${score} / 100`;
-
-    // Move Venn circles closer as scores increase
-    const pull = (v) => ((v - 50) / 50) * 14;
-    $('venn-c-hot')?.setAttribute('cx', String(114 + pull(hot)));
-    $('venn-c-int')?.setAttribute('cx', String(166 - pull(interest)));
-    $('venn-c-ai')?.setAttribute('cy', String(148 - pull(ai)));
-    $('venn-core-glow')?.setAttribute('r', String(Math.max(10, Math.round(score * 0.28))));
-
-    const box = $('tri-verdict-box');
-    const badge = $('tri-verdict-badge');
-    const desc = $('tri-verdict-desc');
-    if (!box || !badge || !desc) return;
-
-    if (interest < 48 && hot >= 75) {
-      box.setAttribute('data-state', 'trap');
-      badge.textContent = '⚠️ 流量陷阱预警 · 建议换切角';
-      desc.textContent = '热度虽高，但你的真实表达欲偏低。硬蹭通稿录出来容易像毫无感情的念稿机，建议改成「拿自己真实任务实测一处成败」。';
-    } else if (hot < 48 && interest >= 75) {
-      box.setAttribute('data-state', 'warn');
-      badge.textContent = '自嗨小众预警 · 需借大众痛点做钩子';
-      desc.textContent = '你自己很有研究热情，但路人第一眼可能觉得跟自己无关。开场前 3 秒必须先挂一个高频痛点（省时间/防翻车）把人留住。';
-    } else if (score >= 78) {
-      box.setAttribute('data-state', 'gold');
-      badge.textContent = '✦ 黄金交集区 · 立刻进 Step 1 画白板';
-      desc.textContent = '既有大众共鸣痛点，又有你的亲手实战体感与 AI 硬核增量。顺着下方三格白板锁死骨架即可开录！';
-    } else {
-      box.setAttribute('data-state', 'warn');
-      badge.textContent = '潜力尚可 · 建议再收窄切口';
-      desc.textContent = '题目略宽泛，建议点左侧「切角按钮」，只挑一个最扎心的反差细节打透，90 秒干脆收尾。';
-    }
-  }
-
-  [sliderHot, sliderInt, sliderAi].forEach((s) => s?.addEventListener('input', evaluateTopic));
-
-  // Step 01: Excalidraw Live Preview + .excalidraw JSON File Builder
-  const exFields = ['center', 'pain', 'mech', 'action', 'takeaway'];
-  let xhsTheme = 'paper';
-  const xhsCanvas = $('xhs-inline-canvas');
-
-  function refreshXhsInlineCanvas() {
-    const pickedTags = [...document.querySelectorAll('.xhs-tag-pill.is-picked')].map((b) => b.getAttribute('data-xhs-tag'));
-    drawShareCanvas(xhsCanvas, {
-      ratio: '3:4',
-      theme: xhsTheme,
-      kicker: 'EXCALIDRAW × AI 实战笔记',
-      title: $('xhs-active-title')?.value || $('ex-center')?.value || '',
-      body: `${$('ex-pain')?.value || ''}\n\n→ ${$('ex-mech')?.value || ''}\n\n✓ ${$('ex-takeaway')?.value || ''}`,
-      tags: pickedTags.slice(0, 4).join(' '),
-    });
-  }
-
-  function syncExcalidrawPreview() {
-    exFields.forEach((k) => {
-      const val = $(`ex-${k}`)?.value || '';
-      const target = $(`prev-ex-${k}`);
-      if (target) target.textContent = val;
-    });
-    refreshXhsInlineCanvas();
-  }
-  exFields.forEach((k) => $(`ex-${k}`)?.addEventListener('input', syncExcalidrawPreview));
-
-  function wrapExText(str, maxChars) {
-    const clean = String(str || '').trim();
-    const out = [];
-    for (let i = 0; i < clean.length; i += maxChars) {
-      out.push(clean.slice(i, i + maxChars));
-    }
-    return out.join('\n') || ' ';
-  }
-
-  function buildExcalidrawJson() {
-    const now = Date.now();
-    let seed = 10420;
-    const baseEl = (extra) => ({
-      angle: 0,
-      strokeWidth: 2,
-      strokeStyle: 'solid',
-      roughness: 1,
-      opacity: 100,
-      groupIds: [],
-      frameId: null,
-      seed: (seed += 17),
-      version: 1,
-      versionNonce: (seed += 31),
-      isDeleted: false,
-      boundElements: null,
-      updated: now,
-      link: null,
-      locked: false,
-      ...extra,
-    });
-
-    const boxWithText = (idPrefix, x, y, w, h, bg, stroke, titleTag, content, dashed = false) => {
-      const wrapped = `${titleTag}\n${wrapExText(content, Math.floor((w - 36) / 20))}`;
-      const linesCount = wrapped.split('\n').length;
-      return [
-        baseEl({
-          id: `${idPrefix}-rect`,
-          type: 'rectangle',
-          x,
-          y,
-          width: w,
-          height: h,
-          strokeColor: stroke,
-          backgroundColor: bg,
-          fillStyle: 'solid',
-          strokeStyle: dashed ? 'dashed' : 'solid',
-          roundness: { type: 3 },
-        }),
-        baseEl({
-          id: `${idPrefix}-txt`,
-          type: 'text',
-          x: x + 20,
-          y: y + Math.max(18, (h - linesCount * 28) / 2),
-          width: w - 40,
-          height: linesCount * 28,
-          strokeColor: '#1e1e1e',
-          backgroundColor: 'transparent',
-          fillStyle: 'solid',
-          roundness: null,
-          text: wrapped,
-          fontSize: 20,
-          fontFamily: 1,
-          textAlign: 'left',
-          verticalAlign: 'top',
-          baseline: 20,
-          containerId: null,
-          originalText: wrapped,
-          lineHeight: 1.35,
-        }),
-      ];
-    };
-
-    const arrowEl = (id, x, y, dx, dy) =>
-      baseEl({
-        id,
-        type: 'arrow',
-        x,
-        y,
-        width: Math.abs(dx),
-        height: Math.abs(dy),
-        strokeColor: '#1e293b',
-        backgroundColor: 'transparent',
-        fillStyle: 'solid',
-        roundness: { type: 2 },
-        points: [[0, 0], [dx, dy]],
-        lastCommittedPoint: null,
-        startBinding: null,
-        endBinding: null,
-        startArrowhead: null,
-        endArrowhead: 'arrow',
-      });
-
-    const elements = [
-      ...boxWithText('banner', 120, 60, 960, 96, '#fff3bf', '#e67700', '【核心命题】', $('ex-center')?.value || ''),
-      ...boxWithText('pain', 120, 210, 280, 190, '#ffe3e3', '#c92a2a', '01 · 痛点 / 旧做法', $('ex-pain')?.value || ''),
-      arrowEl('arr-1', 412, 305, 48, 0),
-      ...boxWithText('mech', 472, 210, 280, 190, '#e7f5ff', '#1864ab', '02 · 核心机制 / 转折', $('ex-mech')?.value || ''),
-      arrowEl('arr-2', 764, 305, 48, 0),
-      ...boxWithText('action', 824, 210, 256, 190, '#d3f9d8', '#2b8a3e', '03 · 落地实操方案', $('ex-action')?.value || ''),
-      ...boxWithText('takeaway', 120, 452, 960, 92, '#f8f9fa', '#334155', '✦ 一句话带走结论：', $('ex-takeaway')?.value || '', true),
-    ];
-
-    return {
-      type: 'excalidraw',
-      version: 2,
-      source: 'https://xuewu1231.github.io/orbit-ai-workbench/creator',
-      elements,
-      appState: {
-        gridSize: 20,
-        viewBackgroundColor: '#ffffff',
-      },
-      files: {},
-    };
-  }
-
-  $('download-excalidraw-btn')?.addEventListener('click', () => {
-    const jsonStr = JSON.stringify(buildExcalidrawJson(), null, 2);
-    const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+  function downloadSvgFile(svgText, filename) {
+    if (!svgText) return;
+    const blob = new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'orbit-storyboard.excalidraw';
+    a.download = filename || 'asset.svg';
+    document.body.appendChild(a);
     a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    toast('⬇ 已下载 orbit-storyboard.excalidraw！可直接拖进 Excalidraw 打开录屏');
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1200);
+  }
+
+  const worksPanel = $('chub-panel-works');
+  const matrixPanel = $('chub-panel-matrix');
+  const worksControls = $('chub-works-controls');
+  const worksTbody = $('chub-works-tbody');
+  const worksCountEl = $('chub-works-count');
+  const toggleAllBtn = $('chub-toggle-all');
+  let hubPlat = 'all';
+  let hubSort = 'views';
+  let hubExpanded = false;
+
+  function switchHubTab(tabName) {
+    const isMatrix = tabName === 'matrix';
+    document.querySelectorAll('[data-hub-tab]').forEach((b) => {
+      const on = b.getAttribute('data-hub-tab') === tabName;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', String(on));
+    });
+    if (worksPanel) worksPanel.hidden = isMatrix;
+    if (matrixPanel) matrixPanel.hidden = !isMatrix;
+    if (worksControls) worksControls.hidden = isMatrix;
+  }
+
+  document.querySelectorAll('[data-hub-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => switchHubTab(btn.getAttribute('data-hub-tab') || 'works'));
   });
 
-  $('excalidraw-prompt-copy')?.addEventListener('click', async () => {
-    const sk = depotData.skills?.['excalidraw-storyboard']?.plainPrompt || '';
-    const topic = triInput.value.trim();
-    await copyPlain(`当前选题：${topic}\n\n${sk}`);
-    toast('✦ 已复制 Excalidraw 白板分镜生成指令给 AI');
-  });
-
-  // Step 02: Spoken Script Renderer, Stats, Plastic Guard & Scrolling Teleprompter
-  const scriptInput = $('spoken-script-input');
-  const tpRendered = $('tp-rendered-script');
-  const tpViewport = $('tp-viewport');
-  const tpBox = $('teleprompter-box');
-  const statPill = $('script-stat-pill');
-  const plasticGuard = $('script-plastic-guard');
-
-  function renderTeleprompterScript() {
-    const raw = scriptInput?.value || '';
-    const pureChars = raw.replace(/\[[^\]]*\]/g, '').replace(/\s+/g, '').length;
-    const totalSec = Math.max(5, Math.round((pureChars / 225) * 60));
-    const min = Math.floor(totalSec / 60);
-    const sec = totalSec % 60;
-    if (statPill) {
-      statPill.textContent = `${pureChars} 字 · 预计口播 ${min ? `${min} 分 ` : ''}${sec} 秒`;
-    }
-
-    const hitBanned = bannedWords.filter((w) => raw.includes(w));
-    if (plasticGuard) {
-      if (hitBanned.length) {
-        plasticGuard.className = 'plastic-guard-badge is-warn';
-        plasticGuard.textContent = `⚠️ 发现塑料词：${hitBanned.join('、')}`;
-      } else {
-        plasticGuard.className = 'plastic-guard-badge is-clean';
-        plasticGuard.textContent = '✓ 零塑料套话';
+  function refreshWorksTable() {
+    if (!worksTbody) return;
+    const rows = [...worksTbody.querySelectorAll('.hub-work-row')];
+    rows.sort((a, b) => {
+      if (hubSort === 'date') {
+        return (b.getAttribute('data-date') || '').localeCompare(a.getAttribute('data-date') || '');
       }
-    }
-
-    if (tpRendered) {
-      const paras = raw.split(/\n{2,}|\r?\n/).filter((p) => p.trim());
-      tpRendered.innerHTML = '';
-      paras.forEach((p) => {
-        const pEl = document.createElement('p');
-        const parts = p.split(/(\[[^\]]+\])/g);
-        parts.forEach((part) => {
-          if (/^\[[^\]]+\]$/.test(part)) {
-            const cue = document.createElement('span');
-            cue.className = 'tp-cue';
-            cue.textContent = part;
-            pEl.appendChild(cue);
-          } else if (part) {
-            pEl.appendChild(document.createTextNode(part));
-          }
-        });
-        tpRendered.appendChild(pEl);
-      });
-    }
-  }
-  scriptInput?.addEventListener('input', renderTeleprompterScript);
-
-  function insertAtCursor(ta, snippet) {
-    if (!ta) return;
-    const start = ta.selectionStart ?? ta.value.length;
-    const end = ta.selectionEnd ?? ta.value.length;
-    ta.value = ta.value.slice(0, start) + snippet + ta.value.slice(end);
-    ta.focus();
-    ta.selectionStart = ta.selectionEnd = start + snippet.length;
-    renderTeleprompterScript();
-  }
-  $('insert-cue-board')?.addEventListener('click', () => insertAtCursor(scriptInput, ' [切白板特写] '));
-  $('insert-cue-pause')?.addEventListener('click', () => insertAtCursor(scriptInput, ' [停顿半秒] '));
-  $('copy-raw-script')?.addEventListener('click', async () => {
-    await copyPlain(scriptInput?.value || '');
-    toast('✓ 已复制口播逐字稿');
-  });
-  $('copy-spoken-prompt')?.addEventListener('click', async () => {
-    const sk = depotData.skills?.['xiaohongshu-spoken-pack']?.plainPrompt || '';
-    const dna = depotData.creator?.voiceDna?.systemPrompt || '';
-    const refBlock = activeVideoRef ? `\n\n【已挂载的动态视频视觉参考】\n${activeVideoRef.aiPrompt}` : '';
-    const boardSummary = [
-      `中心命题：${$('ex-center')?.value || ''}`,
-      `痛点框：${$('ex-pain')?.value || ''}`,
-      `机制框：${$('ex-mech')?.value || ''}`,
-      `实操框：${$('ex-action')?.value || ''}`,
-      `收尾金句：${$('ex-takeaway')?.value || ''}`,
-    ].join('\n');
-    await copyPlain(`请根据以下白板节点生成自然口播稿与小红书文案：\n${boardSummary}${refBlock}\n\n${sk}\n\n${dna}`);
-    toast(activeVideoRef ? `✦ 已复制「白板转口播 + 视觉参考 + 文风 DNA」指令` : '✦ 已复制「白板转口播稿 + 文风 DNA」完整指令给 AI');
-  });
-
-  // Teleprompter Smooth Auto-Scroll
-  let tpPlaying = false;
-  let tpScrollFloat = 0;
-  const tpPlayBtn = $('tp-play-toggle');
-  const tpSpeedInput = $('tp-speed');
-  const tpSpeedVal = $('tp-speed-val');
-
-  function setTpPlaying(next) {
-    tpPlaying = next;
-    if (tpPlayBtn) tpPlayBtn.textContent = tpPlaying ? '❚❚ 暂停滚动' : '▶ 开启滚动提词';
-    if (tpPlaying && tpViewport) tpScrollFloat = tpViewport.scrollTop;
-  }
-
-  tpPlayBtn?.addEventListener('click', () => setTpPlaying(!tpPlaying));
-  $('tp-reset-btn')?.addEventListener('click', () => {
-    setTpPlaying(false);
-    tpScrollFloat = 0;
-    if (tpViewport) tpViewport.scrollTop = 0;
-  });
-  tpSpeedInput?.addEventListener('input', () => {
-    const mult = (Number(tpSpeedInput.value) / 2.5).toFixed(1);
-    if (tpSpeedVal) tpSpeedVal.textContent = `${mult}×`;
-  });
-
-  const FONT_SIZES = ['md', 'lg', 'xl'];
-  $('tp-font-toggle')?.addEventListener('click', () => {
-    if (!tpBox) return;
-    const cur = tpBox.getAttribute('data-size') || 'md';
-    const next = FONT_SIZES[(FONT_SIZES.indexOf(cur) + 1) % FONT_SIZES.length];
-    tpBox.setAttribute('data-size', next);
-  });
-  $('tp-mirror-toggle')?.addEventListener('click', () => {
-    if (!tpBox) return;
-    const cur = tpBox.getAttribute('data-mirror') === '1' ? '0' : '1';
-    tpBox.setAttribute('data-mirror', cur);
-    toast(cur === '1' ? '⇄ 已开启水平镜像模式' : '⇄ 已恢复正常显示');
-  });
-  $('tp-fullscreen-toggle')?.addEventListener('click', () => {
-    if (!tpBox) return;
-    if (!document.fullscreenElement && tpBox.requestFullscreen) {
-      tpBox.requestFullscreen().catch(() => {});
-    } else if (document.exitFullscreen) {
-      document.exitFullscreen().catch(() => {});
-    }
-  });
-
-  (function tickPrompter() {
-    requestAnimationFrame(tickPrompter);
-    if (!tpPlaying || !tpViewport) return;
-    const speed = Number(tpSpeedInput?.value || 2.5) * 0.28;
-    tpScrollFloat += speed;
-    tpViewport.scrollTop = tpScrollFloat;
-    if (tpViewport.scrollTop + tpViewport.clientHeight >= tpViewport.scrollHeight - 2) {
-      setTpPlaying(false);
-    }
-  })();
-
-  // Step 03: Xiaohongshu Title Chips, #Tag Toggles & Full Post Copy
-  const xhsTitleOptions = $('xhs-title-options');
-  const xhsActiveTitle = $('xhs-active-title');
-  const xhsBodyInput = $('xhs-body-input');
-  const xhsSelectedLine = $('xhs-selected-tags-line');
-
-  function renderXhsTitleChips(titles) {
-    if (!xhsTitleOptions) return;
-    xhsTitleOptions.innerHTML = '';
-    (titles || []).forEach((t, idx) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'xhs-title-chip' + (idx === 0 ? ' is-on' : '');
-      btn.textContent = `备选 ${idx + 1}：${t}`;
-      btn.addEventListener('click', () => {
-        xhsTitleOptions.querySelectorAll('.xhs-title-chip').forEach((b) => b.classList.remove('is-on'));
-        btn.classList.add('is-on');
-        if (xhsActiveTitle) xhsActiveTitle.value = t;
-        refreshXhsInlineCanvas();
-      });
-      xhsTitleOptions.appendChild(btn);
+      const va = Number(a.getAttribute(`data-${hubSort}`) || 0);
+      const vb = Number(b.getAttribute(`data-${hubSort}`) || 0);
+      if (vb !== va) return vb - va;
+      return Number(b.getAttribute('data-views') || 0) - Number(a.getAttribute('data-views') || 0);
     });
-  }
-
-  function syncSelectedTagsLine() {
-    const picked = [...document.querySelectorAll('.xhs-tag-pill.is-picked')].map((b) => b.getAttribute('data-xhs-tag'));
-    if (xhsSelectedLine) {
-      xhsSelectedLine.textContent = picked.length
-        ? `已挂载 ${picked.length} 个话题：${picked.join(' ')}`
-        : '暂未选择话题，点击上方胶囊即可挂进文案末尾';
-    }
-    refreshXhsInlineCanvas();
-  }
-
-  function bindTagPills(scope = document) {
-    scope.querySelectorAll('[data-xhs-tag]').forEach((btn) => {
-      if (btn.dataset.tagBound) return;
-      btn.dataset.tagBound = '1';
-      btn.addEventListener('click', () => {
-        btn.classList.toggle('is-picked');
-        syncSelectedTagsLine();
-      });
-    });
-  }
-  bindTagPills();
-
-  $('xhs-custom-tag-input')?.addEventListener('keydown', (e) => {
-    if (e.key !== 'Enter') return;
-    e.preventDefault();
-    let val = e.target.value.trim();
-    if (!val) return;
-    if (!val.startsWith('#')) val = `#${val}`;
-    const firstRow = document.querySelector('.xtg-pills');
-    if (firstRow) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'xhs-tag-pill is-picked';
-      btn.setAttribute('data-xhs-tag', val);
-      btn.textContent = val;
-      firstRow.prepend(btn);
-      bindTagPills(firstRow);
-      syncSelectedTagsLine();
-    }
-    e.target.value = '';
-  });
-
-  xhsActiveTitle?.addEventListener('input', refreshXhsInlineCanvas);
-
-  document.querySelectorAll('[data-xhs-theme]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      xhsTheme = btn.getAttribute('data-xhs-theme') || 'paper';
-      document.querySelectorAll('[data-xhs-theme]').forEach((b) => b.classList.toggle('is-on', b === btn));
-      refreshXhsInlineCanvas();
-    });
-  });
-
-  $('download-xhs-cover-btn')?.addEventListener('click', () => {
-    downloadCanvasPng(xhsCanvas, 'xiaohongshu-cover-3x4.png');
-    toast('⬇ 已导出高清 3:4 小红书封面图！');
-  });
-
-  $('copy-full-xhs-btn')?.addEventListener('click', async (e) => {
-    const btn = e.currentTarget;
-    const title = (xhsActiveTitle?.value || '').trim();
-    const body = (xhsBodyInput?.value || '').trim();
-    const tags = [...document.querySelectorAll('.xhs-tag-pill.is-picked')].map((b) => b.getAttribute('data-xhs-tag')).join(' ');
-    const fullPost = [title, body, tags].filter(Boolean).join('\n\n');
-    await copyPlain(fullPost);
-    flashDone(btn, '已复制整篇文案与话题', '一键复制完整小红书发布包');
-    toast('✦ 已复制「标题 + 正文 + #话题」，直接去小红书粘贴即可！');
-  });
-
-  // Sync Whiteboard -> Spoken Script & Xiaohongshu
-  $('sync-board-to-script')?.addEventListener('click', () => {
-    const center = $('ex-center')?.value || '';
-    const pain = $('ex-pain')?.value || '';
-    const mech = $('ex-mech')?.value || '';
-    const action = $('ex-action')?.value || '';
-    const takeaway = $('ex-takeaway')?.value || '';
-
-    if (scriptInput) {
-      scriptInput.value = [
-        `[镜头：特写白板左侧红框] 先看大多数人最容易卡住的地方——${pain}。`,
-        `[切白板顶部标题] 所以今天只用这一张白板，跟你聊透：${center}。`,
-        `[画笔：圈出中间蓝框] 真正的转折点其实在这儿：${mech}。`,
-        `[顺箭头滑到右侧绿框 · 停顿半秒] 具体落到今天就能抄走的做法：${action}。`,
-        `[拉回全景收尾] 最后送你白板底下这句话：${takeaway}`,
-      ].join('\n\n');
-      renderTeleprompterScript();
-    }
-    if (xhsActiveTitle) xhsActiveTitle.value = center.slice(0, 20);
-    if (xhsBodyInput) {
-      xhsBodyInput.value = `${pain}\n\n用一张 Excalidraw 三格白板把破局思路梳理清楚了：\n\n1. 关键转折：${mech}\n2. 实操落地：${action}\n\n${takeaway}`;
-    }
-    refreshXhsInlineCanvas();
-    toast('✓ 已按最新白板节点同步刷新 Step 2 口播稿与 Step 3 小红书文案！');
-  });
-
-  // Load Candidate Preset Helper
-  function loadCandidate(cand) {
-    if (!cand) return;
-    triInput.value = cand.title;
-    if (sliderHot) sliderHot.value = String(cand.hot);
-    if (sliderInt) sliderInt.value = String(cand.interest);
-    if (sliderAi) sliderAi.value = String(cand.aiDepth);
-    evaluateTopic();
-    if ($('tri-verdict-desc') && cand.note) $('tri-verdict-desc').textContent = cand.note;
-
-    if (cand.board) {
-      if ($('ex-center')) $('ex-center').value = cand.board.center || '';
-      if ($('ex-pain')) $('ex-pain').value = cand.board.pain || '';
-      if ($('ex-mech')) $('ex-mech').value = cand.board.mechanism || '';
-      if ($('ex-action')) $('ex-action').value = cand.board.action || '';
-      if ($('ex-takeaway')) $('ex-takeaway').value = cand.board.takeaway || '';
-    }
-    if (scriptInput) scriptInput.value = cand.script || '';
-    renderTeleprompterScript();
-
-    renderXhsTitleChips(cand.xhsTitles || [cand.title]);
-    if (xhsActiveTitle) xhsActiveTitle.value = cand.xhsTitles?.[0] || cand.title;
-    if (xhsBodyInput) xhsBodyInput.value = cand.xhsBody || '';
-
-    const wanted = new Set(cand.selectedTags || []);
-    document.querySelectorAll('.xhs-tag-pill').forEach((pill) => {
-      pill.classList.toggle('is-picked', wanted.has(pill.getAttribute('data-xhs-tag')));
-    });
-    syncExcalidrawPreview();
-    syncSelectedTagsLine();
-  }
-
-  document.querySelectorAll('[data-topic-preset]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const id = btn.getAttribute('data-topic-preset');
-      const found = candidates.find((c) => c.id === id);
-      if (!found) return;
-      document.querySelectorAll('[data-topic-preset]').forEach((b) => b.classList.toggle('is-on', b === btn));
-      loadCandidate(found);
-      toast(`✓ 已载入选题样张：${found.title.slice(0, 16)}…`);
-    });
-  });
-
-  // Angle Reframing Buttons
-  document.querySelectorAll('[data-apply-angle]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const mode = btn.getAttribute('data-apply-angle');
-      const topic = triInput.value.trim() || 'AI 工作流实战';
-      if (mode === 'pitfall') {
-        if ($('ex-center')) $('ex-center').value = `避坑实测：${topic.slice(0, 14)}`;
-        if ($('ex-pain')) $('ex-pain').value = '跟风盲目套用热门方案 · 耗时又不稳定';
-        if ($('ex-mech')) $('ex-mech').value = '拆出真正卡脖子的两个边界条件';
-        if ($('ex-action')) $('ex-action').value = '只保留最小可用闭环，砍掉花哨步骤';
-      } else if (mode === 'board') {
-        if ($('ex-center')) $('ex-center').value = `一张白板拆透：${topic.slice(0, 13)}`;
-        if ($('ex-pain')) $('ex-pain').value = '概念满天飞 · 听完还是不会自己上手';
-        if ($('ex-mech')) $('ex-mech').value = '浓缩成输入 → 处理护栏 → 输出验证三步';
-        if ($('ex-action')) $('ex-action').value = '照着这三个手绘框直接套进日常项目';
+    let matched = 0;
+    const limit = hubExpanded ? 9999 : 18;
+    rows.forEach((row) => {
+      worksTbody.appendChild(row);
+      const ok = hubPlat === 'all' || row.getAttribute('data-plat') === hubPlat;
+      if (!ok) {
+        row.hidden = true;
+        row.classList.remove('is-folded');
       } else {
-        if ($('ex-center')) $('ex-center').value = `前后反差实测：${topic.slice(0, 13)}`;
-        if ($('ex-pain')) $('ex-pain').value = '默认提示词直出 · 一股廉价模板塑料味';
-        if ($('ex-mech')) $('ex-mech').value = '挂载私人弹药库标准 + 标杆参考约束';
-        if ($('ex-action')) $('ex-action').value = '一遍出精品，沉淀成可复用的 SKILL.md';
+        matched += 1;
+        row.hidden = false;
+        row.classList.toggle('is-folded', matched > limit);
       }
-      syncExcalidrawPreview();
-      $('step-excalidraw')?.scrollIntoView({ behavior: 'smooth' });
-      toast('✦ 已按所选切角生成白板框架，可继续微调或下载 .excalidraw');
+    });
+    if (worksCountEl) {
+      const shown = Math.min(matched, limit);
+      worksCountEl.textContent = `当前筛选共 ${matched} 条公开作品（显示前 ${shown} 条）`;
+    }
+    if (toggleAllBtn) {
+      toggleAllBtn.hidden = matched <= 18;
+      toggleAllBtn.textContent = hubExpanded ? '收起至前 18 条' : `展开全部 ${matched} 条`;
+    }
+  }
+
+  function selectHubPlatform(plat) {
+    hubPlat = plat || 'all';
+    switchHubTab('works');
+    document.querySelectorAll('[data-hub-plat]').forEach((b) => {
+      b.classList.toggle('is-on', b.getAttribute('data-hub-plat') === hubPlat);
+    });
+    document.querySelectorAll('[data-hub-jump-plat]').forEach((card) => {
+      card.classList.toggle('is-selected', hubPlat !== 'all' && card.getAttribute('data-hub-jump-plat') === hubPlat);
+    });
+    refreshWorksTable();
+  }
+
+  document.querySelectorAll('[data-hub-plat]').forEach((btn) => {
+    btn.addEventListener('click', () => selectHubPlatform(btn.getAttribute('data-hub-plat') || 'all'));
+  });
+  document.querySelectorAll('[data-hub-jump-plat]').forEach((card) => {
+    card.addEventListener('click', () => {
+      const target = card.getAttribute('data-hub-jump-plat') || 'all';
+      selectHubPlatform(hubPlat === target ? 'all' : target);
+    });
+  });
+  document.querySelectorAll('[data-hub-sort]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      hubSort = btn.getAttribute('data-hub-sort') || 'views';
+      document.querySelectorAll('[data-hub-sort]').forEach((b) => b.classList.toggle('is-on', b === btn));
+      refreshWorksTable();
+    });
+  });
+  toggleAllBtn?.addEventListener('click', () => {
+    hubExpanded = !hubExpanded;
+    toggleAllBtn.setAttribute('data-expanded', String(hubExpanded));
+    refreshWorksTable();
+  });
+  refreshWorksTable();
+
+  let svgStore = { palettes: {}, wordmarks: {}, marks: {} };
+  try {
+    const rawSvgJson = $('creator-svg-payload')?.textContent;
+    if (rawSvgJson) svgStore = JSON.parse(rawSvgJson);
+  } catch (e) {}
+  let currentWmPalette = Object.keys(svgStore.palettes || {})[0] || 'ink';
+
+  document.querySelectorAll('[data-wm-palette]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const pid = btn.getAttribute('data-wm-palette') || 'ink';
+      const bg = btn.getAttribute('data-wm-bg') || '#FAF8F3';
+      currentWmPalette = pid;
+      document.querySelectorAll('[data-wm-palette]').forEach((b) => b.classList.toggle('is-on', b === btn));
+      document.querySelectorAll('[data-wm-card]').forEach((card) => {
+        const wmId = card.getAttribute('data-wm-card') || '';
+        const variant = svgStore.wordmarks?.[wmId]?.[pid];
+        const stage = card.querySelector('.wm-stage');
+        const holder = card.querySelector('[data-wm-holder]');
+        if (stage) stage.style.background = bg;
+        if (holder && variant?.inlineSvg) holder.innerHTML = variant.inlineSvg;
+      });
     });
   });
 
-  $('copy-topic-brainstorm')?.addEventListener('click', async () => {
-    const topic = triInput.value.trim();
-    const dna = depotData.creator?.voiceDna?.systemPrompt || '';
-    const refBlock = activeVideoRef ? `\n\n同时请严格对齐我已挂载的视觉参考样本：\n${activeVideoRef.aiPrompt}` : '';
-    await copyPlain(
-      `我正在筹备一期 AI 自媒体视频，初步方向是：「${topic}」。\n请结合「热门痛点 × 我的实战体感 × AI 硬核增量」帮我发散 5 个高完播率切入角度（包含：踩坑劝退切角、三格白板拆解切角、前后反差切角），并为每个切角写出前 3 秒开口第一句话。${refBlock}\n\n${dna}`
-    );
-    toast(activeVideoRef ? `✦ 已复制选题发散指令（已附带「${activeVideoRef.title.slice(0, 12)}…」视觉参考）` : '✦ 已复制选题切角发散指令给 AI');
+  document.querySelectorAll('[data-wm-copy]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const wmId = btn.getAttribute('data-wm-copy') || '';
+      const variant = svgStore.wordmarks?.[wmId]?.[currentWmPalette];
+      if (!variant?.rawSvg) return;
+      await copyPlain(variant.rawSvg);
+      flashDone(btn, '已复制', '复制 SVG');
+      toast(`✦ 已复制 ${variant.filename} 矢量源码`);
+    });
   });
 
-  // Inject Hook from Hook Vault into Step 2 Script
-  document.querySelectorAll('[data-inject-hook]').forEach((btn) => {
+  document.querySelectorAll('[data-wm-download]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const hook = btn.getAttribute('data-inject-hook') || '';
-      if (!scriptInput || !hook) return;
-      scriptInput.value = `[镜头：开场前 3 秒直击痛点] ${hook}\n\n` + scriptInput.value;
-      renderTeleprompterScript();
-      $('step-teleprompter')?.scrollIntoView({ behavior: 'smooth' });
-      toast('↑ 已将该黄金钩子塞进 Step 2 口播稿第一句！');
+      const wmId = btn.getAttribute('data-wm-download') || '';
+      const variant = svgStore.wordmarks?.[wmId]?.[currentWmPalette];
+      if (!variant?.rawSvg) return;
+      downloadSvgFile(variant.rawSvg, variant.filename);
+      toast(`⬇ 已下载 ${variant.filename}`);
+    });
+  });
+
+  document.querySelectorAll('[data-mark-copy]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const mkId = btn.getAttribute('data-mark-copy') || '';
+      const mk = svgStore.marks?.[mkId];
+      if (!mk?.rawSvg) return;
+      await copyPlain(mk.rawSvg);
+      flashDone(btn, '已复制', '复制');
+      toast(`✦ 已复制手绘标注 ${mk.filename} 源码`);
+    });
+  });
+
+  document.querySelectorAll('[data-mark-download]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const mkId = btn.getAttribute('data-mark-download') || '';
+      const mk = svgStore.marks?.[mkId];
+      if (!mk?.rawSvg) return;
+      downloadSvgFile(mk.rawSvg, mk.filename);
+      toast(`⬇ 已下载 ${mk.filename}`);
+    });
+  });
+
+  document.querySelectorAll('[data-shot-group]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const grp = btn.getAttribute('data-shot-group') || 'all';
+      document.querySelectorAll('[data-shot-group]').forEach((b) => b.classList.toggle('is-on', b === btn));
+      document.querySelectorAll('[data-shot-item]').forEach((item) => {
+        item.hidden = grp !== 'all' && item.getAttribute('data-shot-item') !== grp;
+      });
     });
   });
 
@@ -4124,36 +3751,6 @@ function reportStorageFailure(area, error) {
     }
   });
 
-  // Check if Signals were sent over from /originals
-  let hydratedFromSignals = false;
-  try {
-    const pendingRaw = sessionStorage.getItem('orbit-pending-signals');
-    if (pendingRaw) {
-      sessionStorage.removeItem('orbit-pending-signals');
-      const sigs = JSON.parse(pendingRaw);
-      if (Array.isArray(sigs) && sigs.length) {
-        hydratedFromSignals = true;
-        triInput.value = sigs[0].title;
-        if ($('ex-center')) $('ex-center').value = sigs[0].title.slice(0, 22);
-        if ($('ex-pain')) $('ex-pain').value = sigs[0].body.slice(0, 34);
-        if ($('ex-mech')) $('ex-mech').value = (sigs[1]?.title || '提炼成可复用的结构与护栏').slice(0, 34);
-        if ($('ex-action')) $('ex-action').value = (sigs[2]?.title || '沉淀进个人工作台随时调用').slice(0, 34);
-        if ($('ex-takeaway')) $('ex-takeaway').value = '把踩过的坑变成随时能推上膛的弹药。';
-        $('sync-board-to-script')?.click();
-        toast(`✦ 已将 ${sigs.length} 条闪念自动铺进白板与口播流水线！`);
-      }
-    }
-  } catch (e) {}
-
-  // Initial Boot on /creator
-  if (!hydratedFromSignals && candidates[0]) {
-    loadCandidate(candidates[0]);
-  } else {
-    evaluateTopic();
-    renderTeleprompterScript();
-    syncExcalidrawPreview();
-    syncSelectedTagsLine();
-  }
 })();
 
 

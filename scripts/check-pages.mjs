@@ -117,7 +117,7 @@ for (const [route,html] of pages) {
   assert(quick && ['products','mindmap'].every(id=>quick.includes(`href="${base}/${id}/"`)),`Missing tool links on ${route}`);
   assert.equal(html.includes(`${base}/planetarium.js?v=`),route==='/'||route==='/questions/',`3D assets on ${route}`);
   const worlds = [...html.matchAll(/data-world="(\d+)"/g)];
-  if(worlds.length)assert.equal(worlds.length,route==='/'?6:3,route);
+  if(worlds.length)assert.equal(worlds.length,route==='/'?6:vault.questions.length,route);
 }
 assert(fs.existsSync(path.join(root,'planetarium.js')));
 console.log('Checked direct links to both private tools and the two 3D maps.');

@@ -1,0 +1,1961 @@
+{
+  "accountName": "Eric的AI进化论",
+  "syncedAt": "2026-12-31 05:51",
+  "totals": {
+    "platforms": 5,
+    "works": 167,
+    "views": 135620,
+    "likes": 3014,
+    "favorites": 2433,
+    "comments": 519,
+    "interactions": 5966,
+    "matrixEpisodes": 15
+  },
+  "platforms": [
+    {
+      "id": "xhs",
+      "name": "小红书",
+      "badge": "主力阵地",
+      "works": 106,
+      "views": 104284,
+      "likes": 2532,
+      "favorites": 2289,
+      "comments": 485,
+      "followers": 1566
+    },
+    {
+      "id": "douyin",
+      "name": "抖音",
+      "badge": "短视频分发",
+      "works": 21,
+      "views": 28804,
+      "likes": 475,
+      "favorites": 141,
+      "comments": 30,
+      "followers": 78
+    },
+    {
+      "id": "youtube",
+      "name": "YouTube",
+      "badge": "海外长/短片",
+      "works": 14,
+      "views": 1722,
+      "likes": 0,
+      "favorites": 0,
+      "comments": 2,
+      "followers": 4
+    },
+    {
+      "id": "bilibili",
+      "name": "B站",
+      "badge": "中长视频",
+      "works": 15,
+      "views": 470,
+      "likes": 6,
+      "favorites": 3,
+      "comments": 2,
+      "followers": 1
+    },
+    {
+      "id": "x",
+      "name": "X",
+      "badge": "国际动态",
+      "works": 11,
+      "views": 340,
+      "likes": 1,
+      "favorites": 0,
+      "comments": 0,
+      "followers": 5
+    }
+  ],
+  "episodesMatrix": [
+    {
+      "id": "EP23_让AI每天主动帮我发现认知盲区",
+      "title": "AI 认知篇 第 01 期",
+      "label": "AI 认知篇 第 01 期",
+      "publishDate": "2026-12-28",
+      "ratio": "3:4",
+      "durationSec": 180,
+      "totalViews": 1647,
+      "platformCount": 5,
+      "platforms": [
+        {
+          "platform": "xhs",
+          "name": "小红书",
+          "url": "https://www.xiaohongshu.com/explore/6b327441000000001203cd7d",
+          "views": 403,
+          "likes": 41,
+          "favorites": 31
+        },
+        {
+          "platform": "douyin",
+          "name": "抖音",
+          "url": "https://www.douyin.com/video/7724363936773967139",
+          "views": 1165,
+          "likes": 38,
+          "favorites": 14
+        },
+        {
+          "platform": "youtube",
+          "name": "YouTube",
+          "url": "https://www.youtube.com/shorts/LxizHCinp84",
+          "views": 20,
+          "likes": 0,
+          "favorites": 0
+        },
+        {
+          "platform": "bilibili",
+          "name": "B站",
+          "url": "https://www.bilibili.com/video/BV1hr1fzEEAf/",
+          "views": 25,
+          "likes": 0,
+          "favorites": 0
+        },
+        {
+          "platform": "x",
+          "name": "X",
+          "url": "https://x.com/EricAIEvolution/status/2137550077145346240",
+          "views": 34,
+          "likes": 1,
+          "favorites": 0
+        }
+      ]
+    },
+    {
+      "id": "EP21_Claude5.6四大新用法与实测",
+      "title": "AI 越强，人该管什么？（Claude 5.6 AI 产品经理深度拆解）",
+      "label": "EP21 · AI 越强，人该管什么？（Claude 5.6 AI 产品经理深度拆解）",
+      "publishDate": "2026-12-24",
+      "ratio": "3:4",
+      "durationSec": 101,
+      "totalViews": 804,
+      "platformCount": 5,
+      "platforms": [
+        {
+          "platform": "xhs",
+          "name": "小红书",
+          "url": "https://www.xiaohongshu.com/explore/6b2ce4c5000000002503a3a7",
+          "views": 583,
+          "likes": 23,
+          "favorites": 30
+        },
+        {
+          "platform": "douyin",
+          "name": "抖音",
+          "url": "https://www.douyin.com/video/7722799016991280418",
+          "views": 105,
+          "likes": 4,
+          "favorites": 2
+        },
+        {
+          "platform": "youtube",
+          "name": "YouTube",
+          "url": "https://www.youtube.com/shorts/JQ-Ks23GgxU",
+          "views": 19,
+          "likes": 0,
+          "favorites": 0
+        },
+        {
+          "platform": "bilibili",
+          "name": "B站",
+          "url": "https://www.bilibili.com/video/BV1puS4zREdb",
+          "views": 82,
+          "likes": 0,
+          "favorites": 0
+        },
+        {
+          "platform": "x",
+          "name": "X",
+          "url": "https://x.com/EricAIEvolution/status/2136047214053261360",
+          "views": 15,
+          "likes": 0,
+          "favorites": 0
+        }
+      ]
+    },
+    {
+      "id": "AI进化史_Claude四年进化史",
+      "title": "AI产品进化史 · Claude 四年进化史（62秒星标快切版）",
+      "label": "AI产品进化史 · Claude 四年进化史（62秒星标快切版）",
+      "publishDate": "2026-12-23",
+      "ratio": "16:9",
+      "durationSec": 62,
+      "totalViews": 431,
+      "platformCount": 5,
+      "platforms": [
+        {
+          "platform": "xhs",
+          "name": "小红书",
+          "url": "https://www.xiaohongshu.com/explore/6b2a28ac000000002903c4aa",
+          "views": 66,
+          "likes": 9,
+          "favorites": 4
+        },
+        {
+          "platform": "douyin",
+          "name": "抖音",
+          "url": "https://www.douyin.com/video/7722029316938255657",
+          "views": 275,
+          "likes": 7,
+          "favorites": 3
+        },
+        {
+          "platform": "youtube",
+          "name": "YouTube",
+          "url": "https://youtu.be/0uc7Z4keVH8",
+          "views": 1,
+          "likes": 0,
+          "favorites": 0
+        },
+        {
+          "platform": "bilibili",
+          "name": "B站",
+          "url": "https://www.bilibili.com/video/BV1dkU6z1EVq/",
+          "views": 72,
+          "likes": 0,
+          "favorites": 0
+        },
+        {
+          "platform": "x",
+          "name": "X",
+          "url": "https://x.com/EricAIEvolution/status/2135691891891175846",
+          "views": 17,
+          "likes": 0,
+          "favorites": 0
+        }
+      ]
+    },
+    {
+      "id": "EP20_OpenAI_GPT-Ada热点科普",
+      "title": "OpenAI 新模型 GPT-Ada 七大能力科普",
+      "label": "EP20 · OpenAI 新模型 GPT-Ada 七大能力科普",
+      "publishDate": "2026-12-22",
+      "ratio": "3:4",
+      "durationSec": 177,
+      "totalViews": 881,
+      "platformCount": 5,
+      "platforms": [
+        {
+          "platform": "xhs",
+          "name": "小红书",
+          "url": "https://www.xiaohongshu.com/explore/6b2a5a99000000000b03b951",
+          "views": 277,
+          "likes": 17,
+          "favorites": 4
+        },
+        {
+          "platform": "douyin",
+          "name": "抖音",
+          "url": "https://www.douyin.com/video/7722078852775677199",
+          "views": 505,
+          "likes": 11,
+          "favorites": 5
+        },
+        {
+          "platform": "youtube",
+          "name": "YouTube",
+          "url": "https://www.youtube.com/shorts/ZkBsR3Eqdlc",
+          "views": 5,
+          "likes": 0,
+          "favorites": 0
+        },
+        {
+          "platform": "bilibili",
+          "name": "B站",
+          "url": "https://www.bilibili.com/video/BV1xxUkzKEkg",
+          "views": 25,
+          "likes": 0,
+          "favorites": 1
+        },
+        {
+          "platform": "x",
+          "name": "X",
+          "url": "https://x.com/EricAIEvolution/status/2135555206062686561",
+          "views": 69,
+          "likes": 0,
+          "favorites": 0
+        }
+      ]
+    },
+    {
+      "id": "AI进化史_Gemini四年进化史",
+      "title": "AI产品进化史 · Google Gemini 四年进化史（62秒星芒快切版）",
+      "label": "AI产品进化史 · Google Gemini 四年进化史（62秒星芒快切版）",
+      "publishDate": "2026-12-22",
+      "ratio": "16:9",
+      "durationSec": 62,
+      "totalViews": 441,
+      "platformCount": 5,
+      "platforms": [
+        {
+          "platform": "xhs",
+          "name": "小红书",
+          "url": "https://www.xiaohongshu.com/explore/6b2a241b0000000004024d34",
+          "views": 62,
+          "likes": 3,
+          "favorites": 2
+        },
+        {
+          "platform": "douyin",
+          "name": "抖音",
+          "url": "https://www.douyin.com/video/7722024248167992586",
+          "views": 275,
+          "likes": 11,
+          "favorites": 2
+        },
+        {
+          "platform": "youtube",
+          "name": "YouTube",
+          "url": "https://youtu.be/xNnE0IF-CaE",
+          "views": 1,
+          "likes": 0,
+          "favorites": 0
+        },
+        {
+          "platform": "bilibili",
+          "name": "B站",
+          "url": "https://www.bilibili.com/video/BV1naU6zWEmm",
+          "views": 75,
+          "likes": 0,
+          "favorites": 1
+        },
+        {
+          "platform": "x",
+          "name": "X",
+          "url": "https://x.com/EricAIEvolution/status/2135329519464747486",
+          "views": 28,
+          "likes": 0,
+          "favorites": 0
+        }
+      ]
+    },
+    {
+      "id": "EP18_Codex与ChatGPT快切宣传片",
+      "title": "第一次用 ChatGPT，你问了什么？（四年进化史）",
+      "label": "EP18 · 第一次用 ChatGPT，你问了什么？（四年进化史）",
+      "publishDate": "2026-12-21",
+      "ratio": "16:9",
+      "durationSec": 62,
+      "totalViews": 338,
+      "platformCount": 5,
+      "platforms": [
+        {
+          "platform": "xhs",
+          "name": "小红书",
+          "url": "https://www.xiaohongshu.com/explore/6b29417f000000000a03cbdb",
+          "views": 168,
+          "likes": 9,
+          "favorites": 5
+        },
+        {
+          "platform": "douyin",
+          "name": "抖音",
+          "url": "https://www.douyin.com/video/7721775788244110607",
+          "views": 53,
+          "likes": 2,
+          "favorites": 2
+        },
+        {
+          "platform": "youtube",
+          "name": "YouTube",
+          "url": "https://youtu.be/-r6tu40e7uk",
+          "views": 0,
+          "likes": 0,
+          "favorites": 0
+        },
+        {
+          "platform": "bilibili",
+          "name": "B站",
+          "url": "https://www.bilibili.com/video/BV15mU6zVEb1/",
+          "views": 78,
+          "likes": 1,
+          "favorites": 1
+        },
+        {
+          "platform": "x",
+          "name": "X",
+          "url": "https://x.com/EricAIEvolution/status/2135256938678243405",
+          "views": 39,
+          "likes": 1,
+          "favorites": 0
+        }
+      ]
+    },
+    {
+      "id": "EP16_GPT6.3考研盲猜祝福",
+      "title": "看不见纸的祝福（Ultra满档剧情短片）",
+      "label": "EP16 · 看不见纸的祝福（Ultra满档剧情短片）",
+      "publishDate": "2026-12-19",
+      "ratio": "3:4",
+      "durationSec": 67,
+      "totalViews": 207,
+      "platformCount": 5,
+      "platforms": [
+        {
+          "platform": "xhs",
+          "name": "小红书",
+          "url": "https://www.xiaohongshu.com/explore/6b268f87000000000e003314",
+          "views": 161,
+          "likes": 10,
+          "favorites": 4
+        },
+        {
+          "platform": "douyin",
+          "name": "抖音",
+          "url": "https://www.douyin.com/video/7721017051573657050",
+          "views": 17,
+          "likes": 3,
+          "favorites": 1
+        },
+        {
+          "platform": "youtube",
+          "name": "YouTube",
+          "url": "https://www.youtube.com/shorts/_FGrAHV8ui4",
+          "views": 1,
+          "likes": 0,
+          "favorites": 0
+        },
+        {
+          "platform": "bilibili",
+          "name": "B站",
+          "url": "https://www.bilibili.com/video/BV1MBUDzFE4n/",
+          "views": 14,
+          "likes": 1,
+          "favorites": 0
+        },
+        {
+          "platform": "x",
+          "name": "X",
+          "url": "https://x.com/EricAIEvolution/status/2135580469219713171",
+          "views": 14,
+          "likes": 0,
+          "favorites": 0
+        }
+      ]
+    },
+    {
+      "id": "EP05_2026高效使用AI的6个底层方法",
+      "title": "别背提示词了！2026高效用AI的6个习惯",
+      "label": "EP05 · 别背提示词了！2026高效用AI的6个习惯",
+      "publishDate": "2026-12-17",
+      "ratio": "16:9",
+      "durationSec": 396,
+      "totalViews": 208,
+      "platformCount": 5,
+      "platforms": [
+        {
+          "platform": "xhs",
+          "name": "小红书",
+          "url": "https://www.xiaohongshu.com/explore/6b23ba2f000000000b007fc9",
+          "views": 24,
+          "likes": 5,
+          "favorites": 6
+        },
+        {
+          "platform": "douyin",
+          "name": "抖音",
+          "url": "https://www.douyin.com/video/7720219469703810345",
+          "views": 125,
+          "likes": 3,
+          "favorites": 4
+        },
+        {
+          "platform": "youtube",
+          "name": "YouTube",
+          "url": "https://youtu.be/lkBGsYpx6e4",
+          "views": 20,
+          "likes": 0,
+          "favorites": 0
+        },
+        {
+          "platform": "bilibili",
+          "name": "B站",
+          "url": "https://www.bilibili.com/video/BV1yymdziE6F/",
+          "views": 14,
+          "likes": 0,
+          "favorites": 0
+        },
+        {
+          "platform": "x",
+          "name": "X",
+          "url": "https://x.com/EricAIEvolution/status/2133511233647366635",
+          "views": 25,
+          "likes": 1,
+          "favorites": 0
+        }
+      ]
+    },
+    {
+      "id": "EP12_AGI联盟再集结_电影级升级",
+      "title": "AGI联盟再集结（60fps电影精修版）",
+      "label": "EP12 · AGI联盟再集结（60fps电影精修版）",
+      "publishDate": "2026-12-16",
+      "ratio": "16:9",
+      "durationSec": 66,
+      "totalViews": 1574,
+      "platformCount": 4,
+      "platforms": [
+        {
+          "platform": "xhs",
+          "name": "小红书",
+          "url": "https://www.xiaohongshu.com/explore/6b22a6a9000000002a00c0b9",
+          "views": 125,
+          "likes": 3,
+          "favorites": 2
+        },
+        {
+          "platform": "douyin",
+          "name": "抖音",
+          "url": "https://www.douyin.com/video/7719916464240626980",
+          "views": 130,
+          "likes": 7,
+          "favorites": 0
+        },
+        {
+          "platform": "youtube",
+          "name": "YouTube",
+          "url": "https://youtu.be/TwKVRZGQVpQ",
+          "views": 1306,
+          "likes": 0,
+          "favorites": 0
+        },
+        {
+          "platform": "bilibili",
+          "name": "B站",
+          "url": "https://www.bilibili.com/video/BV1DnmSzZEHq/",
+          "views": 13,
+          "likes": 0,
+          "favorites": 0
+        }
+      ]
+    },
+    {
+      "id": "EP10_OpenAI_Skydive实时控屏热评",
+      "title": "OpenAI Skydive 实时控屏深度热评",
+      "label": "EP10 · OpenAI Skydive 实时控屏深度热评",
+      "publishDate": "2026-12-15",
+      "ratio": "16:9",
+      "durationSec": 157,
+      "totalViews": 6286,
+      "platformCount": 4,
+      "platforms": [
+        {
+          "platform": "xhs",
+          "name": "小红书",
+          "url": "https://www.xiaohongshu.com/explore/6b211d4d000000000e001107",
+          "views": 792,
+          "likes": 19,
+          "favorites": 5
+        },
+        {
+          "platform": "douyin",
+          "name": "抖音",
+          "url": "https://www.douyin.com/video/7719485100928322825",
+          "views": 5460,
+          "likes": 44,
+          "favorites": 32
+        },
+        {
+          "platform": "bilibili",
+          "name": "B站",
+          "url": "https://www.bilibili.com/video/BV1VmUKzLEkB/",
+          "views": 3,
+          "likes": 0,
+          "favorites": 0
+        },
+        {
+          "platform": "x",
+          "name": "X",
+          "url": "https://x.com/EricAIEvolution/status/2135587245331788258",
+          "views": 31,
+          "likes": 0,
+          "favorites": 0
+        }
+      ]
+    },
+    {
+      "id": "EP11_一声回车剪出苹果大片",
+      "title": "一声回车，剪出苹果设计风概念大片",
+      "label": "EP11 · 一声回车，剪出苹果设计风概念大片",
+      "publishDate": "2026-12-15",
+      "ratio": "16:9",
+      "durationSec": 50,
+      "totalViews": 217,
+      "platformCount": 4,
+      "platforms": [
+        {
+          "platform": "xhs",
+          "name": "小红书",
+          "url": "https://www.xiaohongshu.com/explore/6b210790000000002802254a",
+          "views": 164,
+          "likes": 10,
+          "favorites": 5
+        },
+        {
+          "platform": "douyin",
+          "name": "抖音",
+          "url": "https://www.douyin.com/video/7719463777946602786",
+          "views": 26,
+          "likes": 5,
+          "favorites": 1
+        },
+        {
+          "platform": "bilibili",
+          "name": "B站",
+          "url": "https://www.bilibili.com/video/BV1WmUTzPEjm/",
+          "views": 12,
+          "likes": 0,
+          "favorites": 0
+        },
+        {
+          "platform": "x",
+          "name": "X",
+          "url": "https://x.com/EricAIEvolution/status/2135582528820195394",
+          "views": 15,
+          "likes": 0,
+          "favorites": 0
+        }
+      ]
+    },
+    {
+      "id": "EP04_AI代码做视频神器3D重制版",
+      "title": "零剪映零PR！代码直出60帧大片8大开源神器",
+      "label": "EP04 · 零剪映零PR！代码直出60帧大片8大开源神器",
+      "publishDate": "2026-12-12",
+      "ratio": "3:4",
+      "durationSec": 110,
+      "totalViews": 1044,
+      "platformCount": 4,
+      "platforms": [
+        {
+          "platform": "xhs",
+          "name": "小红书",
+          "url": "https://www.xiaohongshu.com/explore/6b1cd4ae000000001203ff6e",
+          "views": 593,
+          "likes": 19,
+          "favorites": 30
+        },
+        {
+          "platform": "douyin",
+          "name": "抖音",
+          "url": "https://www.douyin.com/video/7718276022889696546",
+          "views": 379,
+          "likes": 15,
+          "favorites": 4
+        },
+        {
+          "platform": "youtube",
+          "name": "YouTube",
+          "url": "https://www.youtube.com/shorts/IeX0l3x_1FM",
+          "views": 47,
+          "likes": 0,
+          "favorites": 0
+        },
+        {
+          "platform": "x",
+          "name": "X",
+          "url": "https://x.com/EricAIEvolution/status/2135584085716435330",
+          "views": 25,
+          "likes": 0,
+          "favorites": 0
+        }
+      ]
+    },
+    {
+      "id": "EP07_Antigravity与Gemini的3D光学隐喻",
+      "title": "原来它们是同一个立体！Antigravity × Gemini 3D光学隐喻",
+      "label": "EP07 · 原来它们是同一个立体！Antigravity × Gemini 3D光学隐喻",
+      "publishDate": "2026-12-11",
+      "ratio": "4:5",
+      "durationSec": 20,
+      "totalViews": 12210,
+      "platformCount": 5,
+      "platforms": [
+        {
+          "platform": "xhs",
+          "name": "小红书",
+          "url": "https://www.xiaohongshu.com/explore/6b1c1ce7000000000401a16d",
+          "views": 1952,
+          "likes": 68,
+          "favorites": 20
+        },
+        {
+          "platform": "douyin",
+          "name": "抖音",
+          "url": "https://www.douyin.com/video/7718076236316036379",
+          "views": 10010,
+          "likes": 115,
+          "favorites": 9
+        },
+        {
+          "platform": "youtube",
+          "name": "YouTube",
+          "url": "https://www.youtube.com/shorts/RI8CPHjCR28",
+          "views": 182,
+          "likes": 0,
+          "favorites": 0
+        },
+        {
+          "platform": "bilibili",
+          "name": "B站",
+          "url": "https://www.bilibili.com/video/BV1duCozyEdK/",
+          "views": 27,
+          "likes": 3,
+          "favorites": 0
+        },
+        {
+          "platform": "x",
+          "name": "X",
+          "url": "https://x.com/EricAIEvolution/status/2131419096092979386",
+          "views": 39,
+          "likes": 1,
+          "favorites": 0
+        }
+      ]
+    },
+    {
+      "id": "EP03_偷师神仙网站审美_extract-taste",
+      "title": "治好AI廉价味！把神仙网站审美偷进代码",
+      "label": "EP03 · 治好AI廉价味！把神仙网站审美偷进代码",
+      "publishDate": "2026-12-10",
+      "ratio": "9:16",
+      "durationSec": 85,
+      "totalViews": 760,
+      "platformCount": 5,
+      "platforms": [
+        {
+          "platform": "xhs",
+          "name": "小红书",
+          "url": "https://www.xiaohongshu.com/explore/6b1a4afd000000002a012b93",
+          "views": 72,
+          "likes": 3,
+          "favorites": 7
+        },
+        {
+          "platform": "douyin",
+          "name": "抖音",
+          "url": "https://www.douyin.com/video/7717565879826877734",
+          "views": 575,
+          "likes": 32,
+          "favorites": 13
+        },
+        {
+          "platform": "youtube",
+          "name": "YouTube",
+          "url": "https://www.youtube.com/shorts/LjIdgU0dRto",
+          "views": 61,
+          "likes": 0,
+          "favorites": 0
+        },
+        {
+          "platform": "bilibili",
+          "name": "B站",
+          "url": "https://www.bilibili.com/video/BV17oC7zgEYm/",
+          "views": 10,
+          "likes": 0,
+          "favorites": 0
+        },
+        {
+          "platform": "x",
+          "name": "X",
+          "url": "https://x.com/EricAIEvolution/status/2130919833403535775",
+          "views": 42,
+          "likes": 1,
+          "favorites": 0
+        }
+      ]
+    },
+    {
+      "id": "EP01_代码做视频神器盘点",
+      "title": "没开剪映和PR，用代码跑出3分钟大片",
+      "label": "EP01 · 没开剪映和PR，用代码跑出3分钟大片",
+      "publishDate": "2026-12-06",
+      "ratio": "16:9",
+      "durationSec": 184,
+      "totalViews": 1619,
+      "platformCount": 5,
+      "platforms": [
+        {
+          "platform": "xhs",
+          "name": "小红书",
+          "url": "https://www.xiaohongshu.com/explore/6b15741b000000000f02a1e5",
+          "views": 984,
+          "likes": 23,
+          "favorites": 16
+        },
+        {
+          "platform": "douyin",
+          "name": "抖音",
+          "url": "https://www.douyin.com/video/7716203852478942479",
+          "views": 543,
+          "likes": 17,
+          "favorites": 11
+        },
+        {
+          "platform": "youtube",
+          "name": "YouTube",
+          "url": "https://www.youtube.com/shorts/IeX0l3x_1FM",
+          "views": 47,
+          "likes": 0,
+          "favorites": 0
+        },
+        {
+          "platform": "bilibili",
+          "name": "B站",
+          "url": "https://www.bilibili.com/video/BV1TBUDzFE9C/",
+          "views": 20,
+          "likes": 1,
+          "favorites": 0
+        },
+        {
+          "platform": "x",
+          "name": "X",
+          "url": "https://x.com/EricAIEvolution/status/2135590608232456481",
+          "views": 25,
+          "likes": 0,
+          "favorites": 0
+        }
+      ]
+    }
+  ],
+  "works": [
+    {
+      "platform": "xhs",
+      "id": "6b1cd68d000000000e001c1d",
+      "title": "GPT-6.3 Astra 3小时做出来的《清明上河图》",
+      "url": "https://www.xiaohongshu.com/explore/6b1cd68d000000000e001c1d",
+      "date": "2026-12-12",
+      "views": 52800,
+      "likes": 614,
+      "favorites": 305,
+      "comments": 186,
+      "shares": 782,
+      "extra": {
+        "ctr": 10.7,
+        "impressions": 492320,
+        "newFollowers": 106,
+        "avgWatchSec": 58
+      }
+    },
+    {
+      "platform": "douyin",
+      "id": "7718076236316036379",
+      "title": "顶光是 Gemini，侧光是 Antigravity，原来",
+      "url": "https://www.douyin.com/video/7718076236316036379",
+      "date": "2026-12-12",
+      "views": 10010,
+      "likes": 115,
+      "favorites": 9,
+      "comments": 2,
+      "shares": 49,
+      "extra": {}
+    },
+    {
+      "platform": "xhs",
+      "id": "69ca9d7300000000210389f4",
+      "title": "NotebookLM我用它提效的方式，90%人还不知道",
+      "url": "https://www.xiaohongshu.com/explore/69ca9d7300000000210389f4",
+      "date": "2026-03-30",
+      "views": 6529,
+      "likes": 294,
+      "favorites": 484,
+      "comments": 18,
+      "shares": 41,
+      "extra": {}
+    },
+    {
+      "platform": "douyin",
+      "id": "7719485100928322825",
+      "title": "云朵跳出小鼠标控屏快26倍！OpenAI新大招实拆与避坑",
+      "url": "https://www.douyin.com/video/7719485100928322825",
+      "date": "2026-12-15",
+      "views": 5460,
+      "likes": 44,
+      "favorites": 32,
+      "comments": 0,
+      "shares": 19,
+      "extra": {}
+    },
+    {
+      "platform": "douyin",
+      "id": "7716764386496433434",
+      "title": "新一代AI，改好哪一点你就换？。12月新模型传闻：GPT-6.3 Astra、Gemini 4 Cobalt/Gluon/Krypton、Claude Sonnet 5.6/Opus 5.6。名称和排期仍待官宣。 如果下一代模型改好一个问题，你就愿意换，会是哪一个？ 我先提一个：已经确认过的地方，下一轮别再改坏。 你现在最常用谁，最想让它改好什么？   #大模型  #claude #ChatGPT #Gemini #这也能开播",
+      "url": "https://www.douyin.com/video/7716764386496433434",
+      "date": "2026-12-08",
+      "views": 5116,
+      "likes": 54,
+      "favorites": 12,
+      "comments": 6,
+      "shares": 6,
+      "extra": {}
+    },
+    {
+      "platform": "xhs",
+      "id": "6afad9400000000018025849",
+      "title": "Antigravity这算白跑了吗？",
+      "url": "https://www.xiaohongshu.com/explore/6afad9400000000018025849",
+      "date": "2026-11-16",
+      "views": 4096,
+      "likes": 16,
+      "favorites": 12,
+      "comments": 21,
+      "shares": 2,
+      "extra": {
+        "ctr": 26.2,
+        "impressions": 18031,
+        "avgWatchSec": 1
+      }
+    },
+    {
+      "platform": "xhs",
+      "id": "6b127e5d000000000f028a80",
+      "title": "Google 新的“流光设计”，Google 的审美向来",
+      "url": "https://www.xiaohongshu.com/explore/6b127e5d000000000f028a80",
+      "date": "2026-12-04",
+      "views": 3954,
+      "likes": 192,
+      "favorites": 122,
+      "comments": 8,
+      "shares": 49,
+      "extra": {
+        "ctr": 18.9,
+        "impressions": 24252,
+        "newFollowers": 2,
+        "avgWatchSec": 19
+      }
+    },
+    {
+      "platform": "xhs",
+      "id": "6af08eb7000000002b02ab86",
+      "title": "AI时代，优秀产品经理到底拼什么？",
+      "url": "https://www.xiaohongshu.com/explore/6af08eb7000000002b02ab86",
+      "date": "2026-11-09",
+      "views": 3304,
+      "likes": 204,
+      "favorites": 248,
+      "comments": 15,
+      "shares": 22,
+      "extra": {
+        "ctr": 2.6,
+        "impressions": 19299,
+        "newFollowers": 71,
+        "avgWatchSec": 25
+      }
+    },
+    {
+      "platform": "xhs",
+      "id": "69c7fa83000000002102c1df",
+      "title": "Skills和MCP傻傻分不清？一集讲透，不绕弯",
+      "url": "https://www.xiaohongshu.com/explore/69c7fa83000000002102c1df",
+      "date": "2026-03-29",
+      "views": 2790,
+      "likes": 101,
+      "favorites": 125,
+      "comments": 11,
+      "shares": 15,
+      "extra": {}
+    },
+    {
+      "platform": "xhs",
+      "id": "6b1c1ce7000000000401a16d",
+      "title": "竟然是同一个立体？Antigravity × Gemini",
+      "url": "https://www.xiaohongshu.com/explore/6b1c1ce7000000000401a16d",
+      "date": "2026-12-12",
+      "views": 1952,
+      "likes": 68,
+      "favorites": 20,
+      "comments": 6,
+      "shares": 28,
+      "extra": {
+        "ctr": 11.8,
+        "impressions": 14618,
+        "newFollowers": 3,
+        "avgWatchSec": 19
+      }
+    },
+    {
+      "platform": "xhs",
+      "id": "6afb20b7000000002a02bf40",
+      "title": "PDE：新机会，还是一人干三份活？",
+      "url": "https://www.xiaohongshu.com/explore/6afb20b7000000002a02bf40",
+      "date": "2026-11-17",
+      "views": 1792,
+      "likes": 32,
+      "favorites": 22,
+      "comments": 4,
+      "shares": 17,
+      "extra": {
+        "ctr": 28.8,
+        "impressions": 6047,
+        "newFollowers": 2,
+        "avgWatchSec": 37
+      }
+    },
+    {
+      "platform": "douyin",
+      "id": "7725040221804432691",
+      "title": "北京到北京，中间竟有5站在河北",
+      "url": "https://www.douyin.com/video/7725040221804432691",
+      "date": "2026-12-30",
+      "views": 1640,
+      "likes": 27,
+      "favorites": 3,
+      "comments": 2,
+      "shares": 9,
+      "extra": {}
+    },
+    {
+      "platform": "xhs",
+      "id": "69743f02000000002203aa2b",
+      "title": "你的AI只发挥了50%功力？试试自我打分法",
+      "url": "https://www.xiaohongshu.com/explore/69743f02000000002203aa2b",
+      "date": "2026-01-24",
+      "views": 1456,
+      "likes": 36,
+      "favorites": 71,
+      "comments": 2,
+      "shares": 6,
+      "extra": {}
+    },
+    {
+      "platform": "youtube",
+      "id": "TwKVRZGQVpQ",
+      "title": "AGI联盟再集结！DeepSeek 4.1 一拳干翻小马｜AGI Alliance Assembles (1080p 60fps Cinema Remaster)",
+      "url": "https://youtu.be/TwKVRZGQVpQ",
+      "date": "2026-12-17",
+      "views": 1306,
+      "likes": 0,
+      "favorites": 0,
+      "comments": 2,
+      "shares": 0,
+      "extra": {}
+    },
+    {
+      "platform": "douyin",
+      "id": "7725114868798208339",
+      "title": "北京地铁 22 号线终于通车啦！",
+      "url": "https://www.douyin.com/video/7725114868798208339",
+      "date": "2026-12-30",
+      "views": 1189,
+      "likes": 25,
+      "favorites": 2,
+      "comments": 3,
+      "shares": 3,
+      "extra": {}
+    },
+    {
+      "platform": "douyin",
+      "id": "7724363936773967139",
+      "title": "你没想到要问的问题，AI 能帮你发现吗？",
+      "url": "https://www.douyin.com/video/7724363936773967139",
+      "date": "2026-12-28",
+      "views": 1165,
+      "likes": 38,
+      "favorites": 14,
+      "comments": 2,
+      "shares": 1,
+      "extra": {}
+    },
+    {
+      "platform": "xhs",
+      "id": "6b0beeb5000000002a02b08e",
+      "title": "谷歌Antigravity汉化！全英文秒变中文✅",
+      "url": "https://www.xiaohongshu.com/explore/6b0beeb5000000002a02b08e",
+      "date": "2026-11-29",
+      "views": 1097,
+      "likes": 11,
+      "favorites": 8,
+      "comments": 5,
+      "shares": 6,
+      "extra": {
+        "ctr": 20.8,
+        "impressions": 6072,
+        "newFollowers": 1,
+        "avgWatchSec": 5
+      }
+    },
+    {
+      "platform": "xhs",
+      "id": "6b15741b000000000f02a1e5",
+      "title": "整理了6个写代码做视频的开源工具，全免费",
+      "url": "https://www.xiaohongshu.com/explore/6b15741b000000000f02a1e5",
+      "date": "2026-12-06",
+      "views": 984,
+      "likes": 23,
+      "favorites": 16,
+      "comments": 4,
+      "shares": 8,
+      "extra": {
+        "ctr": 3.4,
+        "impressions": 13659,
+        "newFollowers": 4,
+        "avgWatchSec": 21
+      }
+    },
+    {
+      "platform": "xhs",
+      "id": "69fefa290000000038035dbe",
+      "title": "用AI做个人网站，拿下大厂offer！",
+      "url": "https://www.xiaohongshu.com/explore/69fefa290000000038035dbe",
+      "date": "2026-05-09",
+      "views": 970,
+      "likes": 31,
+      "favorites": 11,
+      "comments": 4,
+      "shares": 4,
+      "extra": {}
+    },
+    {
+      "platform": "xhs",
+      "id": "6b0afd76000000002a00dea8",
+      "title": "AGI 联盟！集结！给反派点颜色瞧瞧！",
+      "url": "https://www.xiaohongshu.com/explore/6b0afd76000000002a00dea8",
+      "date": "2026-11-28",
+      "views": 893,
+      "likes": 44,
+      "favorites": 13,
+      "comments": 2,
+      "shares": 17,
+      "extra": {
+        "ctr": 12.7,
+        "impressions": 4738,
+        "newFollowers": 3,
+        "avgWatchSec": 14
+      }
+    },
+    {
+      "platform": "xhs",
+      "id": "680d93ea000000001a005e85",
+      "title": "🚀Cursor 0.49 爆肝更新！规则自动生成",
+      "url": "https://www.xiaohongshu.com/explore/680d93ea000000001a005e85",
+      "date": "2025-04-27",
+      "views": 795,
+      "likes": 22,
+      "favorites": 21,
+      "comments": 1,
+      "shares": 5,
+      "extra": {}
+    },
+    {
+      "platform": "xhs",
+      "id": "6b211d4d000000000e001107",
+      "title": "开口就能控Mac！OpenAI新大招实拆",
+      "url": "https://www.xiaohongshu.com/explore/6b211d4d000000000e001107",
+      "date": "2026-12-15",
+      "views": 792,
+      "likes": 19,
+      "favorites": 5,
+      "comments": 0,
+      "shares": 5,
+      "extra": {
+        "ctr": 6.1,
+        "impressions": 3493,
+        "newFollowers": 2,
+        "avgWatchSec": 13
+      }
+    },
+    {
+      "platform": "douyin",
+      "id": "7720271657012645155",
+      "title": "神奇宝贝！就决定是你啦！",
+      "url": "https://www.douyin.com/video/7720271657012645155",
+      "date": "2026-12-17",
+      "views": 738,
+      "likes": 36,
+      "favorites": 10,
+      "comments": 3,
+      "shares": 11,
+      "extra": {}
+    },
+    {
+      "platform": "xhs",
+      "id": "69d50e9e000000001a0271bc",
+      "title": "Gemini必备插件，4个我亲自用过的功能",
+      "url": "https://www.xiaohongshu.com/explore/69d50e9e000000001a0271bc",
+      "date": "2026-04-07",
+      "views": 671,
+      "likes": 23,
+      "favorites": 46,
+      "comments": 7,
+      "shares": 6,
+      "extra": {}
+    },
+    {
+      "platform": "xhs",
+      "id": "69ee2e67000000003601b7db",
+      "title": "Agent Skills是什么？比MCP还重要？",
+      "url": "https://www.xiaohongshu.com/explore/69ee2e67000000003601b7db",
+      "date": "2026-04-26",
+      "views": 656,
+      "likes": 27,
+      "favorites": 33,
+      "comments": 8,
+      "shares": 6,
+      "extra": {}
+    },
+    {
+      "platform": "xhs",
+      "id": "6aeb549d000000000e00d4ba",
+      "title": "howto｜9份资料，AI聊成了十几分钟的播客",
+      "url": "https://www.xiaohongshu.com/explore/6aeb549d000000000e00d4ba",
+      "date": "2026-11-05",
+      "views": 629,
+      "likes": 9,
+      "favorites": 6,
+      "comments": 7,
+      "shares": 3,
+      "extra": {
+        "ctr": 2.5,
+        "impressions": 19415,
+        "avgWatchSec": 1
+      }
+    },
+    {
+      "platform": "xhs",
+      "id": "6b1cd4ae000000001203ff6e",
+      "title": "零剪映零PR！代码跑大片的8个开源神器",
+      "url": "https://www.xiaohongshu.com/explore/6b1cd4ae000000001203ff6e",
+      "date": "2026-12-12",
+      "views": 593,
+      "likes": 19,
+      "favorites": 30,
+      "comments": 0,
+      "shares": 3,
+      "extra": {
+        "ctr": 4.5,
+        "impressions": 3149,
+        "newFollowers": 2,
+        "avgWatchSec": 301
+      }
+    },
+    {
+      "platform": "xhs",
+      "id": "6b2ce4c5000000002503a3a7",
+      "title": "AI越强，产品经理还管什么？",
+      "url": "https://www.xiaohongshu.com/explore/6b2ce4c5000000002503a3a7",
+      "date": "2026-12-24",
+      "views": 583,
+      "likes": 23,
+      "favorites": 30,
+      "comments": 5,
+      "shares": 6,
+      "extra": {
+        "ctr": 8.4,
+        "impressions": 1063,
+        "newFollowers": 4,
+        "avgWatchSec": 759
+      }
+    },
+    {
+      "platform": "douyin",
+      "id": "7717565879826877734",
+      "title": "让 AI 写网页，脑子里是高级极简，吐出来全是紫蓝渐变？",
+      "url": "https://www.douyin.com/video/7717565879826877734",
+      "date": "2026-12-10",
+      "views": 575,
+      "likes": 32,
+      "favorites": 13,
+      "comments": 2,
+      "shares": 6,
+      "extra": {}
+    },
+    {
+      "platform": "xhs",
+      "id": "69c6a94e000000002102d263",
+      "title": "一个人就是一支团队！我的 AI 产品开发 SOP",
+      "url": "https://www.xiaohongshu.com/explore/69c6a94e000000002102d263",
+      "date": "2026-03-28",
+      "views": 560,
+      "likes": 22,
+      "favorites": 27,
+      "comments": 4,
+      "shares": 3,
+      "extra": {}
+    },
+    {
+      "platform": "douyin",
+      "id": "7716203852478942479",
+      "title": "以后剪视频真不用拉时间轴了？6个免费开源工具一次讲透",
+      "url": "https://www.douyin.com/video/7716203852478942479",
+      "date": "2026-12-07",
+      "views": 543,
+      "likes": 17,
+      "favorites": 11,
+      "comments": 1,
+      "shares": 0,
+      "extra": {}
+    },
+    {
+      "platform": "xhs",
+      "id": "69d5cd02000000002301c0a6",
+      "title": "啃不动全英长视频？这个插件直接封神 🚀",
+      "url": "https://www.xiaohongshu.com/explore/69d5cd02000000002301c0a6",
+      "date": "2026-04-08",
+      "views": 541,
+      "likes": 26,
+      "favorites": 32,
+      "comments": 2,
+      "shares": 3,
+      "extra": {}
+    },
+    {
+      "platform": "xhs",
+      "id": "6b1eb620000000000a03ede6",
+      "title": "GPT-6.3 Astra 做这苹果发布会 视 15 分钟",
+      "url": "https://www.xiaohongshu.com/explore/6b1eb620000000000a03ede6",
+      "date": "2026-12-13",
+      "views": 538,
+      "likes": 16,
+      "favorites": 10,
+      "comments": 0,
+      "shares": 7,
+      "extra": {
+        "ctr": 9.5,
+        "impressions": 3370,
+        "avgWatchSec": 38
+      }
+    },
+    {
+      "platform": "xhs",
+      "id": "6b0562ca0000000023010736",
+      "title": "看着看着就哭了！",
+      "url": "https://www.xiaohongshu.com/explore/6b0562ca0000000023010736",
+      "date": "2026-11-24",
+      "views": 506,
+      "likes": 10,
+      "favorites": 8,
+      "comments": 9,
+      "shares": 1,
+      "extra": {
+        "ctr": 18.2,
+        "impressions": 2287,
+        "avgWatchSec": 28
+      }
+    },
+    {
+      "platform": "douyin",
+      "id": "7722078852775677199",
+      "title": "GPT-Ada读起来像挨打？看完这7项实测我愣了",
+      "url": "https://www.douyin.com/video/7722078852775677199",
+      "date": "2026-12-22",
+      "views": 505,
+      "likes": 11,
+      "favorites": 5,
+      "comments": 3,
+      "shares": 2,
+      "extra": {}
+    },
+    {
+      "platform": "xhs",
+      "id": "6adf73250000000017035355",
+      "title": "FDE和AI产品经理，普通人该冲哪个？",
+      "url": "https://www.xiaohongshu.com/explore/6adf73250000000017035355",
+      "date": "2026-10-26",
+      "views": 470,
+      "likes": 17,
+      "favorites": 21,
+      "comments": 11,
+      "shares": 1,
+      "extra": {
+        "ctr": 1.9,
+        "impressions": 12075,
+        "newFollowers": 3,
+        "avgWatchSec": 79
+      }
+    },
+    {
+      "platform": "douyin",
+      "id": "7719899096760339722",
+      "title": "GPT Astra6.3 把镜片剪成滑板轮，只差一帧！",
+      "url": "https://www.douyin.com/video/7719899096760339722",
+      "date": "2026-12-16",
+      "views": 442,
+      "likes": 17,
+      "favorites": 8,
+      "comments": 1,
+      "shares": 2,
+      "extra": {}
+    },
+    {
+      "platform": "xhs",
+      "id": "6b0f8eea000000002c037ddb",
+      "title": "位于中国的电脑无法安装 Claude Desktop",
+      "url": "https://www.xiaohongshu.com/explore/6b0f8eea000000002c037ddb",
+      "date": "2026-12-02",
+      "views": 437,
+      "likes": 9,
+      "favorites": 6,
+      "comments": 0,
+      "shares": 14,
+      "extra": {
+        "ctr": 16.1,
+        "impressions": 2142,
+        "newFollowers": 1,
+        "avgWatchSec": 9
+      }
+    },
+    {
+      "platform": "xhs",
+      "id": "6b327441000000001203cd7d",
+      "title": "你怎么知道，自己不知道什么？",
+      "url": "https://www.xiaohongshu.com/explore/6b327441000000001203cd7d",
+      "date": "2026-12-28",
+      "views": 403,
+      "likes": 41,
+      "favorites": 31,
+      "comments": 8,
+      "shares": 6,
+      "extra": {
+        "ctr": 5.3,
+        "impressions": 190,
+        "avgWatchSec": 32
+      }
+    },
+    {
+      "platform": "xhs",
+      "id": "696ba7ac0000000022033774",
+      "title": "2026年国内内卷VS出海搞钱，开发者出路在哪",
+      "url": "https://www.xiaohongshu.com/explore/696ba7ac0000000022033774",
+      "date": "2026-01-17",
+      "views": 395,
+      "likes": 6,
+      "favorites": 7,
+      "comments": 1,
+      "shares": 2,
+      "extra": {}
+    },
+    {
+      "platform": "douyin",
+      "id": "7718276022889696546",
+      "title": "零剪映零PR！用代码直出60帧大片的8个开源神器",
+      "url": "https://www.douyin.com/video/7718276022889696546",
+      "date": "2026-12-12",
+      "views": 379,
+      "likes": 15,
+      "favorites": 4,
+      "comments": 0,
+      "shares": 1,
+      "extra": {}
+    },
+    {
+      "platform": "douyin",
+      "id": "7722029316938255657",
+      "title": "一本小说只改一句话它都能找到！62秒看顶流AI四年进化",
+      "url": "https://www.douyin.com/video/7722029316938255657",
+      "date": "2026-12-23",
+      "views": 275,
+      "likes": 7,
+      "favorites": 3,
+      "comments": 1,
+      "shares": 0,
+      "extra": {}
+    },
+    {
+      "platform": "youtube",
+      "id": "RI8CPHjCR28",
+      "title": "竟然是同一个立体！没用 Blender 和 AE，我把 Antigravity × Gemini 做成了 20 秒无痕循环",
+      "url": "https://www.youtube.com/shorts/RI8CPHjCR28",
+      "date": "2026-12-12",
+      "views": 182,
+      "likes": 0,
+      "favorites": 0,
+      "comments": 0,
+      "shares": 0,
+      "extra": {}
+    },
+    {
+      "platform": "xhs",
+      "id": "6b2f3710000000000b038ad4",
+      "title": "数字人视频制作｜一张照3秒换棚拍替身",
+      "url": "https://www.xiaohongshu.com/explore/6b2f3710000000000b038ad4",
+      "date": "2026-12-26",
+      "views": 124,
+      "likes": 11,
+      "favorites": 19,
+      "comments": 1,
+      "shares": 6,
+      "extra": {
+        "ctr": 1.0,
+        "impressions": 11413,
+        "newFollowers": 2,
+        "avgWatchSec": 33
+      }
+    },
+    {
+      "platform": "douyin",
+      "id": "7722799016991280418",
+      "title": "AI越强人该管什么？5.6模型实测暴露的2个产品反转",
+      "url": "https://www.douyin.com/video/7722799016991280418",
+      "date": "2026-12-24",
+      "views": 105,
+      "likes": 4,
+      "favorites": 2,
+      "comments": 0,
+      "shares": 0,
+      "extra": {}
+    },
+    {
+      "platform": "bilibili",
+      "id": "BV1puS4zREdb",
+      "title": "Claude 5.6 实测：AI 越强，产品经理反而越不能把流程写死？",
+      "url": "https://www.bilibili.com/video/BV1puS4zREdb/",
+      "date": "2026-12-24",
+      "views": 82,
+      "likes": 0,
+      "favorites": 0,
+      "comments": 1,
+      "shares": 0,
+      "extra": {}
+    },
+    {
+      "platform": "bilibili",
+      "id": "BV15mU6zVEb1",
+      "title": "第一次用 ChatGPT，你问了什么？62秒看透 ChatGPT 与 Codex 四年 14 个里程碑",
+      "url": "https://www.bilibili.com/video/BV15mU6zVEb1/",
+      "date": "2026-12-22",
+      "views": 78,
+      "likes": 1,
+      "favorites": 1,
+      "comments": 1,
+      "shares": 0,
+      "extra": {}
+    },
+    {
+      "platform": "bilibili",
+      "id": "BV1naU6zWEmm",
+      "title": "62秒看完 Google Gemini 四年进化史！从手绘小鸭到票据成表，12个真实里程碑",
+      "url": "https://www.bilibili.com/video/BV1naU6zWEmm/",
+      "date": "2026-12-22",
+      "views": 75,
+      "likes": 0,
+      "favorites": 1,
+      "comments": 0,
+      "shares": 0,
+      "extra": {}
+    },
+    {
+      "platform": "bilibili",
+      "id": "BV1dkU6z1EVq",
+      "title": "62秒看完 Claude 四年进化史！从读懂整本小说到操作电脑、MCP与Skills，12个里程碑",
+      "url": "https://www.bilibili.com/video/BV1dkU6z1EVq/",
+      "date": "2026-12-23",
+      "views": 72,
+      "likes": 0,
+      "favorites": 0,
+      "comments": 0,
+      "shares": 0,
+      "extra": {}
+    },
+    {
+      "platform": "x",
+      "id": "2135555206062686561",
+      "title": "OpenAI's new GPT-Ada isn't just chatting—it writes code that designs 64-bit RISC-V chips, cuts GPU costs 72%, renders 48",
+      "url": "https://x.com/EricAIEvolution/status/2135555206062686561",
+      "date": "2026-12-23",
+      "views": 69,
+      "likes": 0,
+      "favorites": 0,
+      "comments": 0,
+      "shares": 0,
+      "extra": {}
+    },
+    {
+      "platform": "x",
+      "id": "2135356064501764332",
+      "title": "OpenAI's new GPT-Ada isn't just chatting—it writes code that designs 64-bit RISC-V chips, cuts GPU costs 72%, renders 48",
+      "url": "https://x.com/EricAIEvolution/status/2135356064501764332",
+      "date": "2026-12-22",
+      "views": 67,
+      "likes": 0,
+      "favorites": 0,
+      "comments": 0,
+      "shares": 0,
+      "extra": {}
+    },
+    {
+      "platform": "xhs",
+      "id": "6b2a28ac000000002903c4aa",
+      "title": "小说只改一句都能找到！62秒看四年进化",
+      "url": "https://www.xiaohongshu.com/explore/6b2a28ac000000002903c4aa",
+      "date": "2026-12-23",
+      "views": 66,
+      "likes": 9,
+      "favorites": 4,
+      "comments": 1,
+      "shares": 0,
+      "extra": {
+        "ctr": 9.5,
+        "impressions": 177,
+        "avgWatchSec": 6
+      }
+    },
+    {
+      "platform": "xhs",
+      "id": "6b2a241b0000000004024d34",
+      "title": "还记得那只手绘小鸭吗？62秒看四年进化",
+      "url": "https://www.xiaohongshu.com/explore/6b2a241b0000000004024d34",
+      "date": "2026-12-22",
+      "views": 62,
+      "likes": 3,
+      "favorites": 2,
+      "comments": 1,
+      "shares": 0,
+      "extra": {
+        "ctr": 0.2,
+        "impressions": 10223,
+        "avgWatchSec": 3
+      }
+    },
+    {
+      "platform": "youtube",
+      "id": "LjIdgU0dRto",
+      "title": "治好 AI 写页面廉价味！实测开源神器 extract-taste：1 行命令把 Apple 官网审美偷进代码",
+      "url": "https://www.youtube.com/shorts/LjIdgU0dRto",
+      "date": "2026-12-23",
+      "views": 61,
+      "likes": 0,
+      "favorites": 0,
+      "comments": 0,
+      "shares": 0,
+      "extra": {}
+    },
+    {
+      "platform": "youtube",
+      "id": "g22s_twQTEU",
+      "title": "GPT Ada七大能力科普 #agi #animation #ai #movie",
+      "url": "https://www.youtube.com/shorts/g22s_twQTEU",
+      "date": "2026-12-23",
+      "views": 58,
+      "likes": 0,
+      "favorites": 0,
+      "comments": 0,
+      "shares": 0,
+      "extra": {}
+    },
+    {
+      "platform": "youtube",
+      "id": "IeX0l3x_1FM",
+      "title": "Zero Premiere, Zero CapCut! 8 Open-Source Repos (508K+ Stars) to Code 60fps Cinema Videos",
+      "url": "https://www.youtube.com/shorts/IeX0l3x_1FM",
+      "date": "2026-12-23",
+      "views": 47,
+      "likes": 0,
+      "favorites": 0,
+      "comments": 0,
+      "shares": 0,
+      "extra": {}
+    },
+    {
+      "platform": "x",
+      "id": "2137550077145346240",
+      "title": "一个人没搜过「视觉心理学」，是因为没兴趣，还是因为压根没想到它和自己做视频有关？ 这次让 Codex 从别的领域给我挑一课，我才多问了自己一句。 把问号变成地球，什么不能变？ 看这 59 秒，盯住问号下面的黄点。",
+      "url": "https://x.com/EricAIEvolution/status/2137550077145346240",
+      "date": "2026-12-28",
+      "views": 34,
+      "likes": 1,
+      "favorites": 0,
+      "comments": 0,
+      "shares": 1,
+      "extra": {}
+    },
+    {
+      "platform": "x",
+      "id": "2135587245331788258",
+      "title": "OpenAI just dropped Skydive on macOS. Broke down 3 real workflows, why the same model got 17x-26x faster, Dec 14's 4-way",
+      "url": "https://x.com/EricAIEvolution/status/2135587245331788258",
+      "date": "2026-12-23",
+      "views": 31,
+      "likes": 0,
+      "favorites": 0,
+      "comments": 0,
+      "shares": 0,
+      "extra": {}
+    },
+    {
+      "platform": "x",
+      "id": "2135329519464747486",
+      "title": "Remember the hand-drawn duck Gemini recognized? From sketching lines to turning a desk of receipts into a spreadsheet —",
+      "url": "https://x.com/EricAIEvolution/status/2135329519464747486",
+      "date": "2026-12-22",
+      "views": 28,
+      "likes": 0,
+      "favorites": 0,
+      "comments": 0,
+      "shares": 0,
+      "extra": {}
+    },
+    {
+      "platform": "bilibili",
+      "id": "BV1duCozyEdK",
+      "title": "【60fps 光学解密】竟然是同一个立体！没用 Blender 和 AE，我把 Antigravity × Gemini 做成了 20 秒无痕循环",
+      "url": "https://www.bilibili.com/video/BV1duCozyEdK/",
+      "date": "2026-12-12",
+      "views": 27,
+      "likes": 3,
+      "favorites": 0,
+      "comments": 0,
+      "shares": 0,
+      "extra": {}
+    },
+    {
+      "platform": "bilibili",
+      "id": "BV1xxUkzKEkg",
+      "title": "名字像“挨打”？一口气拆解 OpenAI 新模型 GPT-Ada 的 7 项实测能力",
+      "url": "https://www.bilibili.com/video/BV1xxUkzKEkg/",
+      "date": "2026-12-22",
+      "views": 25,
+      "likes": 0,
+      "favorites": 1,
+      "comments": 0,
+      "shares": 0,
+      "extra": {}
+    },
+    {
+      "platform": "bilibili",
+      "id": "BV1hr1fzEEAf",
+      "title": "让 AI 帮我发现认知盲区，我用同一段动画试了两次",
+      "url": "https://www.bilibili.com/video/BV1hr1fzEEAf/",
+      "date": "2026-12-28",
+      "views": 25,
+      "likes": 0,
+      "favorites": 0,
+      "comments": 0,
+      "shares": 0,
+      "extra": {}
+    },
+    {
+      "platform": "x",
+      "id": "2135590608232456481",
+      "title": "全程没开剪映和 PR，用代码本地 60 帧跑出 3 分钟视频：拆解 6 个免费开源工具（Remotion / HyperFrames / Motion Canvas / Manim / Three.js / OpenMontage）。",
+      "url": "https://x.com/EricAIEvolution/status/2135590608232456481",
+      "date": "2026-12-23",
+      "views": 25,
+      "likes": 0,
+      "favorites": 0,
+      "comments": 0,
+      "shares": 0,
+      "extra": {}
+    },
+    {
+      "platform": "x",
+      "id": "2135584085716435330",
+      "title": "Zero Premiere. Zero CapCut. 100% code-rendered at 60fps. Distilled 508,000+ GitHub stars of code-to-video open-source to",
+      "url": "https://x.com/EricAIEvolution/status/2135584085716435330",
+      "date": "2026-12-23",
+      "views": 25,
+      "likes": 0,
+      "favorites": 0,
+      "comments": 0,
+      "shares": 0,
+      "extra": {}
+    },
+    {
+      "platform": "bilibili",
+      "id": "BV1TBUDzFE9C",
+      "title": "没开剪映和PR，用代码跑出3分钟60帧大片｜6个开源视频工具盘点",
+      "url": "https://www.bilibili.com/video/BV1TBUDzFE9C/",
+      "date": "2026-12-23",
+      "views": 20,
+      "likes": 1,
+      "favorites": 0,
+      "comments": 0,
+      "shares": 0,
+      "extra": {}
+    },
+    {
+      "platform": "youtube",
+      "id": "LxizHCinp84",
+      "title": "如何用 AI 发现认知盲区？两次 Codex 实测",
+      "url": "https://www.youtube.com/shorts/LxizHCinp84",
+      "date": "2026-12-28",
+      "views": 20,
+      "likes": 0,
+      "favorites": 0,
+      "comments": 0,
+      "shares": 0,
+      "extra": {}
+    },
+    {
+      "platform": "youtube",
+      "id": "lkBGsYpx6e4",
+      "title": "Stop Memorizing Prompt Formulas! 6 AI Habits I Actually Use in 2026｜别背提示词了！2026 高效用 AI 的 6 个习惯",
+      "url": "https://youtu.be/lkBGsYpx6e4",
+      "date": "2026-12-17",
+      "views": 20,
+      "likes": 0,
+      "favorites": 0,
+      "comments": 0,
+      "shares": 0,
+      "extra": {}
+    },
+    {
+      "platform": "youtube",
+      "id": "JQ-Ks23GgxU",
+      "title": "Claude 5.6 for AI PMs: Why Hardcoded Workflows Backfire｜AI 越强，产品经理该管什么？",
+      "url": "https://www.youtube.com/shorts/JQ-Ks23GgxU",
+      "date": "2026-12-25",
+      "views": 19,
+      "likes": 0,
+      "favorites": 0,
+      "comments": 0,
+      "shares": 0,
+      "extra": {}
+    },
+    {
+      "platform": "x",
+      "id": "2135691891891175846",
+      "title": "Anthropic changed a single sentence in a novel — Claude found it in 22s. Four years later, it operates computers, codes",
+      "url": "https://x.com/EricAIEvolution/status/2135691891891175846",
+      "date": "2026-12-23",
+      "views": 17,
+      "likes": 0,
+      "favorites": 0,
+      "comments": 0,
+      "shares": 0,
+      "extra": {}
+    },
+    {
+      "platform": "x",
+      "id": "2136047214053261360",
+      "title": "With Claude 5.6, rigid AI workflows now backfire—and pure chatboxes break when agents get too opinionated (rewriting 27",
+      "url": "https://x.com/EricAIEvolution/status/2136047214053261360",
+      "date": "2026-12-24",
+      "views": 15,
+      "likes": 0,
+      "favorites": 0,
+      "comments": 0,
+      "shares": 0,
+      "extra": {}
+    },
+    {
+      "platform": "x",
+      "id": "2135582528820195394",
+      "title": "I turned a single Enter keystroke sent to Codex into Beat 1 of a 49-second Apple-style 3D concept film. 12 procedural 3D",
+      "url": "https://x.com/EricAIEvolution/status/2135582528820195394",
+      "date": "2026-12-23",
+      "views": 15,
+      "likes": 0,
+      "favorites": 0,
+      "comments": 0,
+      "shares": 0,
+      "extra": {}
+    },
+    {
+      "platform": "bilibili",
+      "id": "BV1MBUDzFE4n",
+      "title": "藏起笔尖，只看笔杆，能猜出这句考研祝福吗？｜GPT-6.3 Astra 剧情短片",
+      "url": "https://www.bilibili.com/video/BV1MBUDzFE4n/",
+      "date": "2026-12-23",
+      "views": 14,
+      "likes": 1,
+      "favorites": 0,
+      "comments": 0,
+      "shares": 0,
+      "extra": {}
+    },
+    {
+      "platform": "bilibili",
+      "id": "BV1yymdziE6F",
+      "title": "别背提示词了！2026 我每天在用的 6 个底层 AI 习惯，换什么模型都能用",
+      "url": "https://www.bilibili.com/video/BV1yymdziE6F/",
+      "date": "2026-12-17",
+      "views": 14,
+      "likes": 0,
+      "favorites": 0,
+      "comments": 0,
+      "shares": 0,
+      "extra": {}
+    },
+    {
+      "platform": "x",
+      "id": "2135580469219713171",
+      "title": "Four Chinese characters. Nine seconds of pen movement. The tip stays out of frame. A short film for everyone taking the",
+      "url": "https://x.com/EricAIEvolution/status/2135580469219713171",
+      "date": "2026-12-23",
+      "views": 14,
+      "likes": 0,
+      "favorites": 0,
+      "comments": 0,
+      "shares": 0,
+      "extra": {}
+    },
+    {
+      "platform": "bilibili",
+      "id": "BV1DnmSzZEHq",
+      "title": "【60帧电影精修】AGI联盟，再再再次集结！DeepSeek-V4.1-Flash 1214 一拳参战！",
+      "url": "https://www.bilibili.com/video/BV1DnmSzZEHq/",
+      "date": "2026-12-16",
+      "views": 13,
+      "likes": 0,
+      "favorites": 0,
+      "comments": 0,
+      "shares": 0,
+      "extra": {}
+    },
+    {
+      "platform": "bilibili",
+      "id": "BV1WmUTzPEjm",
+      "title": "【4K60】一声回车，用 Codex 写代码剪出 49 秒苹果设计风概念大片",
+      "url": "https://www.bilibili.com/video/BV1WmUTzPEjm/",
+      "date": "2026-12-15",
+      "views": 12,
+      "likes": 0,
+      "favorites": 0,
+      "comments": 0,
+      "shares": 0,
+      "extra": {}
+    },
+    {
+      "platform": "youtube",
+      "id": "ZkBsR3Eqdlc",
+      "title": "OpenAI GPT-Ada Explained: 7 Wild Real-World Demos｜一口气拆解 GPT-Ada 七大实测能力",
+      "url": "https://www.youtube.com/shorts/ZkBsR3Eqdlc",
+      "date": "2026-12-23",
+      "views": 5,
+      "likes": 0,
+      "favorites": 0,
+      "comments": 0,
+      "shares": 0,
+      "extra": {}
+    },
+    {
+      "platform": "youtube",
+      "id": "0uc7Z4keVH8",
+      "title": "Claude: 4 Years, 12 Milestones in 62 Seconds (2023–2026)｜62秒看完 Claude 四年进化史",
+      "url": "https://youtu.be/0uc7Z4keVH8",
+      "date": "2026-12-23",
+      "views": 1,
+      "likes": 0,
+      "favorites": 0,
+      "comments": 0,
+      "shares": 0,
+      "extra": {}
+    },
+    {
+      "platform": "youtube",
+      "id": "3zF5h4yLk_o",
+      "title": "One Enter Key → 49s Apple-Style 3D Concept Film Built with Codex｜一声回车剪出苹果大片",
+      "url": "https://youtu.be/3zF5h4yLk_o",
+      "date": "2026-12-23",
+      "views": 1,
+      "likes": 0,
+      "favorites": 0,
+      "comments": 0,
+      "shares": 0,
+      "extra": {}
+    },
+    {
+      "platform": "youtube",
+      "id": "_FGrAHV8ui4",
+      "title": "Can You Guess Four Chinese Characters Without Seeing the Pen Tip?",
+      "url": "https://www.youtube.com/shorts/_FGrAHV8ui4",
+      "date": "2026-12-23",
+      "views": 1,
+      "likes": 0,
+      "favorites": 0,
+      "comments": 0,
+      "shares": 0,
+      "extra": {}
+    }
+  ]
+}
