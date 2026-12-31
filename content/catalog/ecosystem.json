@@ -1841,7 +1841,6 @@
       "kindLabel": "工作流",
       "name": "好站 / 好文拆解入库工作流",
       "tag": "总站复利沉淀",
-      "installCmd": "npx orbit-ai add workflow-deep-digest",
       "whyGood": "遇到惊艳的网站或 X 深度好帖，当场提炼「它好在哪 + 3 条可借鉴点 + 给 AI 的无井号纯文本指令」，同步沉淀进百宝箱与 /context/*.txt 上下文端点。",
       "whenToUse": "把刷到的零散好内容转化为人和 AI 都能随时调用的长期弹药时。"
     },

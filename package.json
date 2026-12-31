@@ -3,7 +3,7 @@
   "version": "0.6.0",
   "private": true,
   "type": "module",
-  "description": "Orbit · AI Workbench — 我们团队的 AI 工作台与灵感总站：设计灵感、学习收藏、Skills 工作流、产品孵化，人和 AI 都能读。",
+  "description": "Orbit · 个人 AI 工作台，记录原创思考，整理阅读、创作与可复用的方法。",
   "scripts": {
     "dev": "node --watch server.mjs",
     "start": "node server.mjs",
