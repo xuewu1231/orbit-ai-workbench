@@ -24,7 +24,10 @@ import {
 const DIST_DIR = path.join(ROOT_DIR, 'dist');
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 
+const routes = new Set();
 function writeRoute(routePath, html) {
+  if (routes.has(routePath)) throw new Error(`Duplicate route: ${routePath}`);
+  routes.add(routePath);
   const targetFile = routePath === '/' ? path.join(DIST_DIR, 'index.html') : path.join(DIST_DIR, routePath.slice(1), 'index.html');
   fs.mkdirSync(path.dirname(targetFile), { recursive: true });
   fs.writeFileSync(targetFile, html, 'utf8');
@@ -90,5 +93,5 @@ fs.writeFileSync(
 );
 
 console.log(
-  `Built ${data.allArticles.length + 6} pages + llms.txt + context/{design,creator,video-refs,skills}.txt + ${(data.skills || []).length} skills + vault.json into ${DIST_DIR}`
+  `Built ${routes.size} pages + llms.txt + context/{design,creator,video-refs,skills}.txt + ${(data.skills || []).length} skills + vault.json into ${DIST_DIR}`
 );

@@ -289,7 +289,7 @@ function createPresetMaps() {
             },
             {
               id: 'orb-c5',
-              topic: '产品系统',
+              topic: '行动工具',
               tags: ['双轨工作台'],
               children: [
                 { id: 'orb-c5-1', topic: '每日待办（日历 / 子任务 / 备忘）' },
@@ -507,7 +507,7 @@ function buildAiMarkdown(title, data) {
   return [
     `# 思维导图：${title}`,
     '',
-    '以下是我在 Orbit 产品系统整理的思维导图大纲，请基于这份结构帮我补充细节、提炼汇报金句或梳理行动优先级：',
+    '以下是我在 Orbit 行动工具整理的思维导图大纲，请基于这份结构帮我补充细节、提炼汇报金句或梳理行动优先级：',
     '',
     plain,
     '',
@@ -867,9 +867,10 @@ function initMindmapWorkbench() {
   function persistLocal() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
-      setSaveStatus('已保存');
-    } catch {
-      setSaveStatus('本地存储已满');
+      setSaveStatus('已存本机');
+    } catch (error) {
+      setSaveStatus('未保存，请导出');
+      window.reportStorageFailure?.('思维导图', error);
     }
   }
 
@@ -902,11 +903,20 @@ function initMindmapWorkbench() {
     active.updatedAt = Date.now();
   }
 
+  window.addEventListener('pagehide', () => {
+    if (!saveTimer || !mind) return;
+    clearTimeout(saveTimer);
+    saveTimer = null;
+    captureActiveMapFromCanvas();
+    persistLocal();
+  });
+
   function scheduleSave() {
     if (isApplyingRemote) return;
     setSaveStatus('保存中…');
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
+      saveTimer = null;
       captureActiveMapFromCanvas();
       persistLocal();
       syncServerDebounced();

@@ -1,50 +1,39 @@
 # Orbit · AI Workbench
 
-我们团队的 AI 工作台与灵感总站：人能看懂「好在哪、怎么用」，AI 能一键拿到整理好的参考提示词，Agent 能直接读取 `/llms.txt`。
+个人 AI 工作台。把读到的材料、自己形成的判断、创作时用过的方法分开整理，再通过搜索和 AI 索引找回来。
 
-## 里面有什么
+## 从哪里开始
 
-- **实战百宝箱**（`/ecosystem`）：分三格
-  - 设计灵感：设计得好的网站、UI 组件库、视觉风格
-  - 学习收藏：Prompt / Bot 市场、实战指南
-  - 技能工具箱：Skill、工作流、AI 工具
-  - 每条收藏都有「✦ 复制给 AI」（干净纯文本提示词）、悬停网站预览、原站图标、色号一键复制
-- **填空模板**：交接单、反问对齐、岗位卡、收藏卡，填完直接复制给 AI
-- **产品孵化**（`/products`）：已上线、内测中与构想池
-- **阅读系统**（`/curated`）：文章与帖子（`content/seen/*.md`、`content/curated/*.md`）、独立分目录的**播客精读**（`/podcasts`，数据存放在 `content/podcasts/*.md` 与 `content/podcasts/queue.json`）以及学习站点。
-- **给 AI 读的接口**：`/llms.txt`、`/vault.json`
+| 入口 | 用途 | 数据来源 |
+| --- | --- | --- |
+| 首页 `/` | 写感悟、新认知、方法论与复盘，回看旧文 | 提问来自 `content/catalog/workbench.json`。草稿仅存当前浏览器 |
+| 沉淀系统 `/originals/` | 全部原创与专题阅读 | `content/originals/**/*.md` |
+| 阅读系统 `/curated/`、`/podcasts/`、`/learning/` | 精选文章、帖子、播客、学习站点 | `content/curated/`、`content/seen/`、`content/podcasts/` 与收藏目录 |
+| 创作系统 `/creator/` | 视听参考、选题、分镜、口播与文案 | `content/depot/`，预设选题与滑块评分仅供练习 |
+| 收藏系统 `/ecosystem/`、`/vocabulary/`、`/kit/` | 设计、交互词典、Skill、工具和模板 | `content/catalog/`、`content/skills/` |
+| 行动工具 `/products/`、`/mindmap/` | 待办与思维导图，沿用原链接 | 当前浏览器 |
 
-## 本地运行
+## 保存与公开范围
 
-需要 Node.js 18+，无第三方依赖。
+仓库和 Pages 站点均公开。只有适合公开的材料才进入 `content/`。不要提交密钥、私人工作记录、未公开数据或未获授权的内容。
+
+线上版无需登录。原创草稿、阅读进度、个人批注、听后笔记、待办和脑图按浏览器保存，不会自动写回仓库或跨设备同步。清除站点数据前请先导出。首页支持导出单篇或全部草稿为 Markdown，复制整理指令不会自动发送。待办截图另存于 IndexedDB，不包含在待办 JSON 备份里。收藏表单只生成供确认的草稿。
+
+## 添加内容
+
+- 原创以 Markdown 编写，包含 `slug`、`kind: original`、`title`、`subtitle`、`date`、`summary`。可加 `category`、`tags`、`relatedSlugs`。一般思考可放在 `content/originals/journal/`。省略 `portal` 时归入通用原创。两个专题沿用 `ai-coding` 与 `code-video`。
+- 外部文章和帖子用 `content/catalog/added.json` 记录收录时间。播客待听列表在 `content/podcasts/queue.json`。
+- 收藏目录为 `content/catalog/ecosystem.json`。维护 `vaultItems` 时同步 `vault-added.json`。历史产品构想保留在 `products` 字段。品牌配置位于 `content/site.json`。
+- `/llms.txt` 是索引入口。`/vault.json` 提供原创、外部材料、词典和技能等结构化字段。按任务读取 `/context/` 下的文本或 `/skills/<slug>.md`。带 `demo` 标记的内容仅为示例。
+
+## 构建与验证
+
+使用 Node.js 22，无需安装第三方构建依赖。
 
 ```bash
-npm run dev     # 本地预览 http://localhost:4321（改内容后刷新即可）
-npm run build   # 导出纯静态站点到 dist/，可直接部署到 Vercel / Cloudflare Pages
+npm run dev
+BASE_PATH=/orbit-ai-workbench npm run build
+BASE_PATH=/orbit-ai-workbench node scripts/check-pages.mjs
 ```
 
-## 怎么加内容
-
-| 想加什么 | 改哪里 |
-| :--- | :--- |
-| 收藏一个网站 / 组件库 / Skill | 页面右上角「＋ 收录」，或编辑 `content/catalog/ecosystem.json` 的 `vaultItems` |
-| 产品或构想 | `content/catalog/ecosystem.json` 的 `products` |
-| 填空模板 | `content/catalog/ecosystem.json` 的 `templates` |
-| 首页 AI 工作台 | `content/catalog/workbench.json` |
-| 经历 | `content/originals/*.md`（`lane: made / company / method`，公司笔记再写 `module: knowledge / decision / now`；`<!-- PRO_CUT -->` 以下为 Pro 内容） |
-| 看见 · 文章 | `content/curated/*.md`（`studioNoteBody` 为读完留下的笔记） |
-| 看见 · 帖子 | `content/seen/*.md` |
-| 播客精读 / 待听清单 | `content/podcasts/*.md`（四层精读笔记）与 `content/podcasts/queue.json`（待听 / 待总结清单） |
-| 品牌名、定价 | `content/site.json` |
-
-收藏条目的 `shelf` 字段决定放在哪一格（`design` / `learning` / `toolkit`），填了 `url` 会自动使用原站图标，也可以用 `icon` 字段指定图标地址。
-
-## 目录结构
-
-```
-content/     站点内容（JSON + Markdown）
-lib/         内容加载、Markdown 解析、页面模板
-public/      样式、交互脚本、预览截图
-scripts/     静态构建脚本
-server.mjs   本地开发服务器（含收录接口）
-```
+`server.mjs` 用于本地开发。GitHub Pages 只部署 `dist/` 的静态产物。合并到 `main` 后，`.github/workflows/pages.yml` 触发构建部署。

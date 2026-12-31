@@ -1,3 +1,11 @@
+function reportStorageFailure(area, error) {
+  const banner = document.getElementById('storage-warning');
+  if (!banner) return;
+  const cause = error?.name === 'QuotaExceededError' ? '本机存储空间不足' : '无法写入本机存储';
+  banner.textContent = `${cause}，${area}可能未保存。请先复制或导出备份，再离开页面。`;
+  banner.hidden = false;
+}
+
 (function () {
   const htmlEl = document.documentElement;
   const $ = (id) => document.getElementById(id);
@@ -107,20 +115,6 @@
     themeBtn.setAttribute('aria-label', label);
     themeBtn.setAttribute('aria-pressed', dark ? 'true' : 'false');
   }
-  function paintLang() {
-    const current = htmlEl.getAttribute('data-lang') === 'en' ? 'en' : 'zh';
-    document.querySelectorAll('[data-set-lang]').forEach((btn) => {
-      btn.setAttribute('aria-pressed', btn.getAttribute('data-set-lang') === current ? 'true' : 'false');
-    });
-    const input = $('global-search-input');
-    if (input) {
-      input.placeholder = current === 'en'
-        ? 'Search collection, reading, studio, journal, products'
-        : '搜收藏、阅读、创作、沉淀或产品';
-    }
-    paintTheme();
-    paintSound();
-  }
   if (themeBtn) {
     paintTheme();
     themeBtn.addEventListener('click', () => {
@@ -133,18 +127,7 @@
       toast(next === 'dark' ? (en ? 'Dark' : '已换成深色') : (en ? 'Light' : '已换成浅色'));
     });
   }
-  document.querySelectorAll('[data-set-lang]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const next = btn.getAttribute('data-set-lang') === 'en' ? 'en' : 'zh';
-      if (htmlEl.getAttribute('data-lang') === next) return;
-      click(1080);
-      htmlEl.setAttribute('data-lang', next);
-      try { localStorage.setItem('studio-lang', next); } catch (e) {}
-      paintLang();
-      toast(next === 'zh' ? '已换成中文' : 'Switched to English');
-    });
-  });
-  paintLang();
+  paintSound();
 
   /* ---------------------------------------------------------------------------
      2. Scroll progress, back-to-top, side dock with scroll-spy
@@ -739,94 +722,7 @@
   });
 
   /* ---------------------------------------------------------------------------
-     9. Orbit workbench console
-     ------------------------------------------------------------------------- */
-  const wbButtons = Array.from(document.querySelectorAll('[data-wb-id]'));
-  const dossierCard = $('wb-dossier');
-  const consoleArea = $('workbench-console-area');
-  const tourBar = $('console-tour-bar');
-  const playFab = $('stage-autoplay-btn');
-  const playIcon = $('stage-play-icon');
-  let wbIndex = 0;
-  let autoTour = true;
-  let hoverPaused = false;
-  let tourProgress = 0;
-
-  if (consoleArea) {
-    consoleArea.addEventListener('mouseenter', () => { hoverPaused = true; });
-    consoleArea.addEventListener('mouseleave', () => { hoverPaused = false; });
-  }
-
-  function selectWb(idx, manual) {
-    if (!wbButtons[idx] || !window.__WORKBENCH_ITEMS__) return;
-    if (manual) click(1180);
-    wbIndex = idx;
-    tourProgress = 0;
-    if (tourBar) tourBar.style.width = '0%';
-    const btn = wbButtons[idx];
-    const item = window.__WORKBENCH_ITEMS__[btn.getAttribute('data-wb-id')];
-    if (!item) return;
-    wbButtons.forEach((b) => b.classList.remove('is-selected'));
-    btn.classList.add('is-selected');
-    if (dossierCard) dossierCard.classList.add('is-switching');
-    setTimeout(() => {
-      $('wb-tier').textContent = item.tier;
-      $('wb-badge').textContent = item.badge;
-      $('wb-name').textContent = item.name;
-      $('wb-summary').textContent = item.summary;
-      $('wb-boundaries').textContent = item.boundaries;
-      $('wb-skill').textContent = item.pairedSkill;
-      const cb = $('wb-copy-btn');
-      if (cb) cb.setAttribute('data-copy', item.pairedSkill);
-      const scoresEl = $('wb-scores');
-      if (scoresEl && item.scores) {
-        scoresEl.innerHTML = item.scores
-          .map((sc) => `<div class="score-meter"><div class="score-label-row"><span>${sc.label}</span><strong>${sc.val}%</strong></div><div class="score-track"><div class="score-fill" style="width:0%" data-w="${sc.val}"></div></div></div>`)
-          .join('');
-        requestAnimationFrame(() => scoresEl.querySelectorAll('[data-w]').forEach((f) => { f.style.width = f.getAttribute('data-w') + '%'; }));
-      }
-      $('wb-strengths').innerHTML = item.strengths.map((s) => '<li>' + s + '</li>').join('');
-      const link = $('wb-article-link');
-      if (link) {
-        if (item.relatedSlug) {
-          link.hidden = false;
-          link.href = (window.__BASE_PATH__ || '') + '/read/' + item.relatedSlug;
-          link.textContent = item.relatedTitle + ' →';
-        } else {
-          link.hidden = true;
-          link.removeAttribute('href');
-          link.textContent = '';
-        }
-      }
-      if (dossierCard) dossierCard.classList.remove('is-switching');
-    }, 130);
-  }
-
-  wbButtons.forEach((btn, idx) => {
-    btn.addEventListener('click', () => {
-      autoTour = false;
-      if (playIcon) playIcon.textContent = '▶';
-      selectWb(idx, true);
-    });
-  });
-
-  if (playFab && wbButtons.length) {
-    playFab.addEventListener('click', () => {
-      click(1050);
-      autoTour = !autoTour;
-      if (playIcon) playIcon.textContent = autoTour ? '❚❚' : '▶';
-      toast(autoTour ? '▶ 自动巡航已开启' : '❚❚ 已锁定当前工位');
-    });
-    setInterval(() => {
-      if (!autoTour || hoverPaused) return;
-      tourProgress += 2.2;
-      if (tourBar) tourBar.style.width = Math.min(100, tourProgress) + '%';
-      if (tourProgress >= 100) selectWb((wbIndex + 1) % wbButtons.length, false);
-    }, 100);
-  }
-
-  /* ---------------------------------------------------------------------------
-     10. Reveal on scroll, count-up stats, terminal typing
+     10. Reveal on scroll, count-up stats
      ------------------------------------------------------------------------- */
   const revealEls = document.querySelectorAll('.reveal-up');
   if ('IntersectionObserver' in window && revealEls.length) {
@@ -865,151 +761,8 @@
     countEls.forEach((el) => cio.observe(el));
   }
 
-  const typeLine = $('term-type-line');
-  if (typeLine) {
-    const total = Object.keys(vaultMap).length;
-    const msgs = [`✓ ${total} references · design / learning / toolkit`, '✓ every item ships with an AI-ready prompt', '→ next: Orbit MCP · search_vault()'];
-    let mi = 0, ci = 0;
-    (function typeTick() {
-      const msg = msgs[mi];
-      typeLine.textContent = msg.slice(0, ci) + '▍';
-      ci++;
-      if (ci > msg.length) {
-        mi = (mi + 1) % msgs.length;
-        ci = 0;
-        setTimeout(typeTick, 1600);
-      } else {
-        setTimeout(typeTick, 38);
-      }
-    })();
-  }
-
-  /* ---------------------------------------------------------------------------
-     11. Filters: catalog (free/pro) + vault shelves
-     ------------------------------------------------------------------------- */
-  const filterPills = document.querySelectorAll('[data-filter]');
   const catalogSearch = $('catalog-search');
-  const articleCards = document.querySelectorAll('.card-shell[data-access]');
-  const pressPills = document.querySelectorAll('[data-press]');
-  const pressShelves = document.querySelectorAll('[data-press-shelf]');
-  const pressEmpty = $('press-empty');
-  let curFilter = 'all';
-  let pressFilter = 'all';
   let curQuery = '';
-  const noteSections = document.querySelectorAll('[data-note-section]');
-  const noteLaneTabs = document.querySelectorAll('[data-note-lane]');
-  const noteModuleTabs = document.querySelectorAll('[data-note-module]');
-  const noteParams = new URLSearchParams(window.location.search);
-  let noteLane = noteParams.get('lane') || 'all';
-  let noteModule = noteParams.get('module') || 'all';
-  if (!document.querySelector(`[data-note-lane="${noteLane}"]`)) noteLane = 'all';
-  if (!document.querySelector(`[data-note-module="${noteModule}"]`)) noteModule = 'all';
-  if (noteModule !== 'all') noteLane = 'company';
-
-  function syncNoteUrl() {
-    const url = new URL(window.location.href);
-    if (noteLane === 'all') url.searchParams.delete('lane');
-    else url.searchParams.set('lane', noteLane);
-    if (noteModule === 'all') url.searchParams.delete('module');
-    else url.searchParams.set('module', noteModule);
-    history.replaceState(null, '', url);
-  }
-
-  function applyNotes() {
-    noteSections.forEach((section) => {
-      const id = section.getAttribute('data-note-section');
-      const laneOn = noteLane === 'all' || noteLane === id;
-      section.hidden = !laneOn;
-      section.querySelectorAll('[data-note-module-block]').forEach((block) => {
-        const mid = block.getAttribute('data-note-module-block');
-        block.hidden = !laneOn || (noteModule !== 'all' && noteModule !== mid);
-      });
-      section.querySelectorAll('.card-shell[data-access]').forEach((card) => {
-        const okA = curFilter === 'all' || card.getAttribute('data-access') === curFilter;
-        const okQ = !curQuery || (card.getAttribute('data-search') || '').toLowerCase().includes(curQuery);
-        card.style.display = okA && okQ ? '' : 'none';
-      });
-      section.querySelectorAll('[data-note-module-block]').forEach((block) => {
-        const any = [...block.querySelectorAll('.card-shell')].some((card) => card.style.display !== 'none');
-        const empty = block.querySelector('[data-note-empty]');
-        if (empty) empty.hidden = any;
-      });
-      const any = [...section.querySelectorAll('.card-shell')].some((card) => card.style.display !== 'none');
-      const empty = section.querySelector(':scope > [data-note-empty]');
-      if (empty) empty.hidden = any;
-    });
-    markTabs(noteLaneTabs, 'data-note-lane', noteLane);
-    markTabs(noteModuleTabs, 'data-note-module', noteModule);
-  }
-
-  function applyCatalog() {
-    if (noteSections.length) {
-      applyNotes();
-      return;
-    }
-    articleCards.forEach((card) => {
-      const okA = curFilter === 'all' || card.getAttribute('data-access') === curFilter;
-      const okQ = !curQuery || (card.getAttribute('data-search') || '').toLowerCase().includes(curQuery);
-      card.style.display = okA && okQ ? '' : 'none';
-    });
-  }
-  function applyPress() {
-    let shown = 0;
-    pressShelves.forEach((shelf) => {
-      const shelfOn = pressFilter === 'all' || shelf.getAttribute('data-press-shelf') === pressFilter;
-      let shelfShown = 0;
-      shelf.querySelectorAll('.book').forEach((book) => {
-        const okQ = !curQuery || (book.getAttribute('data-search') || '').toLowerCase().includes(curQuery);
-        const on = shelfOn && okQ;
-        book.hidden = !on;
-        if (on) shelfShown += 1;
-      });
-      shelf.hidden = shelfShown === 0;
-      shown += shelfShown;
-    });
-    if (pressEmpty) pressEmpty.hidden = shown !== 0;
-  }
-  filterPills.forEach((pill) => {
-    pill.addEventListener('click', () => {
-      click(1120);
-      filterPills.forEach((p) => p.classList.remove('is-active'));
-      pill.classList.add('is-active');
-      curFilter = pill.getAttribute('data-filter');
-      applyCatalog();
-    });
-  });
-  noteLaneTabs.forEach((tab) => {
-    tab.addEventListener('click', () => {
-      click(980);
-      noteLane = tab.getAttribute('data-note-lane') || 'all';
-      if (noteLane !== 'company') noteModule = 'all';
-      syncNoteUrl();
-      applyNotes();
-    });
-  });
-  noteModuleTabs.forEach((tab) => {
-    tab.addEventListener('click', () => {
-      click(980);
-      noteModule = tab.getAttribute('data-note-module') || 'all';
-      noteLane = 'company';
-      syncNoteUrl();
-      applyNotes();
-    });
-  });
-  if (noteSections.length) applyNotes();
-  pressPills.forEach((pill) => {
-    pill.addEventListener('click', () => {
-      click(1120);
-      pressPills.forEach((p) => {
-        p.classList.remove('is-active');
-        p.setAttribute('aria-selected', 'false');
-      });
-      pill.classList.add('is-active');
-      pill.setAttribute('aria-selected', 'true');
-      pressFilter = pill.getAttribute('data-press');
-      applyPress();
-    });
-  });
   const seenList = $('seen-list');
   const seenHits = seenList ? [...seenList.querySelectorAll('.seen-hit')] : [];
   const seenEmpty = $('seen-empty');
@@ -1161,8 +914,10 @@
     seenDropped.forEach((tag) => delete colors[tag]);
     const extra = [...seenExtra].filter((tag) => !seenDropped.has(tag) && !seenDefaults.colors[tag]);
     const dropped = [...seenDropped];
-    if (!Object.keys(bySlug).length && !Object.keys(colors).length && !extra.length && !dropped.length) localStorage.removeItem(SEEN_KEY);
-    else localStorage.setItem(SEEN_KEY, JSON.stringify({ colors, bySlug, extra, dropped }));
+    try {
+      if (!Object.keys(bySlug).length && !Object.keys(colors).length && !extra.length && !dropped.length) localStorage.removeItem(SEEN_KEY);
+      else localStorage.setItem(SEEN_KEY, JSON.stringify({ colors, bySlug, extra, dropped }));
+    } catch (error) { reportStorageFailure('阅读标签', error); }
     refreshTagList();
   }
   function loadSeen() {
@@ -1215,7 +970,8 @@
       });
       if (!Object.keys(clean).length) localStorage.removeItem(RS_KEY);
       else localStorage.setItem(RS_KEY, JSON.stringify(clean));
-    } catch (err) {}
+      return true;
+    } catch (err) { reportStorageFailure('阅读进度', err); return false; }
   }
   function getReadEntry(slug) {
     const map = loadReadMap();
@@ -1253,7 +1009,7 @@
         auto: Boolean(opts.auto),
       };
     }
-    saveReadMap(map);
+    if (!saveReadMap(map)) return prev.status;
     syncAllReadStatusUI();
     if (seenList) applySeen();
     if (!opts.silent) {
@@ -1726,7 +1482,7 @@
                 imported += 1;
               }
             });
-            saveReadMap(merged);
+            if (!saveReadMap(merged)) return;
             syncAllReadStatusUI();
             if (seenList) applySeen();
             toast(`✓ 已恢复 ${imported} 条阅读状态标记`);
@@ -1779,8 +1535,6 @@
     catalogSearch.addEventListener('input', (e) => {
       curQuery = e.target.value.trim().toLowerCase();
       if (seenHits.length) applySeen();
-      else if (pressShelves.length) applyPress();
-      else applyCatalog();
     });
   }
 
@@ -2166,243 +1920,37 @@
     });
   }
 
-  let proUnlocked = false;
-  function setPro(on) {
-    proUnlocked = on;
-    click(1300);
-    const gate = $('pro-gate-card');
-    const rest = $('pro-rest-content');
-    const label = $('pro-mode-state');
-    if (gate && rest) { gate.hidden = on; rest.hidden = !on; }
-    if (label) label.textContent = on ? 'Pro 已展开全文' : '访客试读锁';
-    toast(on ? '✦ 已开启 Pro 全文预览' : '已切回访客视角');
-  }
-  const founderBtn = $('founder-pro-toggle');
-  if (founderBtn) founderBtn.addEventListener('click', () => setPro(!proUnlocked));
-  const inlinePro = $('inline-pro-preview-btn');
-  if (inlinePro) inlinePro.addEventListener('click', () => setPro(true));
-  const modalPro = $('simulate-pro-unlock');
-  if (modalPro) modalPro.addEventListener('click', () => { setPro(true); $('pro-modal').hidden = true; });
-
-  const labBench = $('lab-bench');
-  if (labBench) {
-    const toolFromHash = () => {
-      const id = (location.hash || '').replace('#', '');
-      const pane = document.getElementById(id);
-      return pane && pane.getAttribute('data-lab-pane');
-    };
-    const openTool = (name) => {
-      if (!labBench.querySelector(`[data-lab-pane="${name}"]`)) return;
-      labBench.querySelectorAll('[data-lab-tool]').forEach((btn) => {
-        const on = btn.getAttribute('data-lab-tool') === name;
-        btn.classList.toggle('is-on', on);
-        btn.setAttribute('aria-selected', on ? 'true' : 'false');
-      });
-      labBench.querySelectorAll('[data-lab-pane]').forEach((pane) => {
-        pane.classList.toggle('is-on', pane.getAttribute('data-lab-pane') === name);
-      });
-      if (name === 'grain') window.dispatchEvent(new Event('grain-show'));
-    };
-    labBench.querySelectorAll('[data-lab-tool]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        click(980);
-        openTool(btn.getAttribute('data-lab-tool'));
-      });
-    });
-    if (toolFromHash()) openTool(toolFromHash());
-    window.addEventListener('hashchange', () => {
-      const name = toolFromHash();
-      if (name) openTool(name);
-    });
-
-    const slipFields = ['slip-goal', 'slip-done', 'slip-out', 'slip-files', 'slip-next'];
-    const renderSlip = () => {
-      const [goal, done, out, files, next] = slipFields.map((id) => $(id).value.trim());
-      $('slip-out-view').textContent = `目标\n${goal}\n\n已验证\n${done}\n\n排除过的方向\n${out}\n\n关键文件\n${files}\n\n下一步\n${next}`;
-    };
-    slipFields.forEach((id) => $(id).addEventListener('input', renderSlip));
-    renderSlip();
-    $('slip-copy').addEventListener('click', async () => {
-      click(1200);
-      await copyText($('slip-out-view').textContent);
-      toast('✓ 交接单已复制');
-    });
-
-    const swatchPresets = {
-      paper: ['#FFFFFF', '#F6F7F9', '#0A0A0B', '#2563EB'],
-      cloth: ['#F4F1EA', '#2C3358', '#1C223D', '#8E8A7E'],
-      ink: ['#0E0E0E', '#EFEAEA', '#1E9E52', '#060607'],
-    };
-    const swatchNames = ['底', '面', '字', '强调'];
-    let swatchColors = swatchPresets.paper.slice();
-    const paintSwatches = () => {
-      $('swatch-row').innerHTML = swatchColors
-        .map((hex, i) => `<span class="swatch-chip"><i style="background:${hex}"></i>${swatchNames[i]} ${hex}</span>`)
-        .join('');
-      $('swatch-prompt').textContent = `请按这四色做界面。底 ${swatchColors[0]}，面 ${swatchColors[1]}，字 ${swatchColors[2]}，强调只用 ${swatchColors[3]}。`;
-    };
-    const pickFour = (buckets) => {
-      const ranked = [...buckets.values()].filter((p) => p.n > 2).sort((a, b) => b.n - a.n);
-      const chosen = [];
-      const dist = (a, b) => {
-        const dr = a.r - b.r;
-        const dg = a.g - b.g;
-        const db = a.b - b.b;
-        return dr * dr + dg * dg + db * db;
-      };
-      for (const p of ranked) {
-        const avg = { r: p.r / p.n, g: p.g / p.n, b: p.b / p.n };
-        if (chosen.every((c) => dist(c, avg) > 1600)) chosen.push(avg);
-        if (chosen.length === 4) break;
-      }
-      while (chosen.length < 4) chosen.push(chosen[chosen.length - 1] || { r: 10, g: 10, b: 11 });
-      return chosen.map((c) => {
-        const h = (n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0');
-        return `#${h(c.r)}${h(c.g)}${h(c.b)}`.toUpperCase();
-      });
-    };
-    $('swatch-presets').addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-swatch]');
-      if (!btn) return;
-      click(900);
-      swatchColors = swatchPresets[btn.getAttribute('data-swatch')].slice();
-      paintSwatches();
-    });
-    $('swatch-file').addEventListener('change', () => {
-      const file = $('swatch-file').files && $('swatch-file').files[0];
-      if (!file) return;
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        canvas.width = 36;
-        canvas.height = 36;
-        const ctx = canvas.getContext('2d', { willReadFrequently: true });
-        ctx.drawImage(img, 0, 0, 36, 36);
-        const data = ctx.getImageData(0, 0, 36, 36).data;
-        const buckets = new Map();
-        for (let i = 0; i < data.length; i += 16) {
-          const r = data[i];
-          const g = data[i + 1];
-          const b = data[i + 2];
-          const a = data[i + 3];
-          if (a < 200) continue;
-          const key = `${r >> 4},${g >> 4},${b >> 4}`;
-          const cur = buckets.get(key) || { n: 0, r: 0, g: 0, b: 0 };
-          cur.n += 1;
-          cur.r += r;
-          cur.g += g;
-          cur.b += b;
-          buckets.set(key, cur);
-        }
-        swatchColors = pickFour(buckets);
-        paintSwatches();
-        URL.revokeObjectURL(img.src);
-      };
-      img.src = URL.createObjectURL(file);
-    });
-    paintSwatches();
-    $('swatch-copy').addEventListener('click', async () => {
-      click(1200);
-      await copyText(swatchColors.join(' ') + '\n' + $('swatch-prompt').textContent);
-      toast('✓ 四色已复制');
-    });
-
-    const renderFolio = () => {
-      const raw = $('folio-src').value.trim();
-      let paras = raw.split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean);
-      if (paras.length < 2) {
-        const bits = raw.split(/。/).map((s) => s.trim()).filter(Boolean);
-        paras = [];
-        for (let i = 0; i < bits.length; i += 2) paras.push(`${bits.slice(i, i + 2).join('。')}。`);
-      }
-      const escHtml = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-      const sections = paras.map((body, i) => {
-        const cut = body.split(/[。？！?]/)[0].trim();
-        return { id: `folio-s-${i + 1}`, num: String(i + 1).padStart(2, '0'), title: (cut || body).slice(0, 18), body };
-      });
-      $('folio-toc').innerHTML = sections
-        .map((s) => `<li><a href="#${s.id}">${s.num} ${escHtml(s.title)}</a></li>`)
-        .join('');
-      $('folio-prose').innerHTML = sections
-        .map((s) => `<h4 id="${s.id}">${s.num} ${escHtml(s.title)}</h4><p>${escHtml(s.body).replace(/\n/g, '<br>')}</p>`)
-        .join('');
-    };
-    $('folio-src').addEventListener('input', renderFolio);
-    renderFolio();
-
-    const plasticWords = ['智能驱动', '重新定义', '一站式', '底层逻辑', '深度融合', '全新升级', '致力于', '赋能', '打造', '闭环', '抓手', '极致', '全方位', '助力', '颠覆'];
-    const renderPlastic = () => {
-      const raw = $('plastic-src').value.trim();
-      let html = raw.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-      let hits = 0;
-      plasticWords.forEach((word) => {
-        if (!html.includes(word)) return;
-        hits += html.split(word).length - 1;
-        html = html.split(word).join(`<mark>${word}</mark>`);
-      });
-      $('plastic-read').innerHTML = html || '贴一句进来。';
-      $('plastic-note').textContent = hits
-        ? `点出 ${hits} 处空转。收成一句具体的事：谁，在哪个界面，完成哪一步。`
-        : '这句没有碰上词表里的空话。';
-    };
-    $('plastic-src').addEventListener('input', renderPlastic);
-    renderPlastic();
-
-    const nightFields = ['night-done', 'night-stuck', 'night-next'];
-    const renderNight = () => {
-      const [done, stuck, next] = nightFields.map((id) => $(id).value.trim());
-      const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-      $('night-out').textContent = `夜间纸条 · ${day.replace(/-/g, '.')}\n\n做成了\n${done}\n\n卡住了\n${stuck}\n\n明天第一件\n${next}`;
-    };
-    nightFields.forEach((id) => $(id).addEventListener('input', renderNight));
-    renderNight();
-    $('night-copy').addEventListener('click', async () => {
-      click(1100);
-      await copyText($('night-out').textContent);
-      toast('✓ 纸条已复制');
-    });
-  }
-
-  const sourceFolio = document.querySelector('.source-folio');
-  if (sourceFolio) {
-    const links = [...sourceFolio.querySelectorAll('.source-toc a')];
-    const heads = links
-      .map((a) => document.getElementById((a.getAttribute('href') || '').slice(1)))
-      .filter(Boolean);
-    const mark = () => {
-      if (!heads.length) return;
-      const line = Math.min(240, window.innerHeight * 0.32);
-      let current = heads[0];
-      for (const head of heads) {
-        if (head.getBoundingClientRect().top <= line) current = head;
-      }
-      links.forEach((a) => a.classList.toggle('is-current', a.getAttribute('href') === `#${current.id}`));
-    };
-    document.addEventListener('scroll', mark, { passive: true });
-    mark();
-  }
-
   const audioBtn = $('audio-companion-btn');
   const audioBar = $('audio-player-bar');
   const audioStop = $('audio-stop-btn');
   if (audioBtn && audioBar) audioBtn.addEventListener('click', () => (audioBar.hidden = !audioBar.hidden));
   if (audioStop && audioBar) audioStop.addEventListener('click', () => (audioBar.hidden = true));
 
-  async function postJson(url, payload) {
-    try {
-      return await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-    } catch (e) { return null; }
-  }
-
+  // Static Pages cannot write the repository. Keep intake local and explicit.
   const addForm = $('add-vault-form');
   if (addForm) {
-    addForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      click(1400);
-      const resp = await postJson('/api/vault-add', Object.fromEntries(new FormData(addForm).entries()));
-      if (resp && resp.ok) {
-        toast('✓ 已收录，提示词已自动生成，正在刷新…');
-        setTimeout(() => window.location.reload(), 700);
+    const draft = $('vault-draft');
+    const copy = $('copy-vault-draft');
+    addForm.addEventListener('input', () => {
+      draft.hidden = copy.hidden = true;
+      draft.value = '';
+    });
+    addForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const data = Object.fromEntries(new FormData(addForm));
+      draft.value = '请将以下资料整理成 Orbit 收藏草稿，先检查重复、敏感信息和分类。只给我待发确认卡，等我确认再收录。\n\n' + JSON.stringify(data, null, 2);
+      draft.hidden = copy.hidden = false;
+      draft.focus();
+      draft.select();
+    });
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(draft.value);
+        toast('已复制草稿，请粘贴到 Orbit 对话中确认');
+      } catch {
+        draft.focus();
+        draft.select();
+        toast('请手动复制已选中的草稿');
       }
     });
   }
@@ -2420,7 +1968,7 @@
     workflow: [
       ['01 · 给自己查', '多模型分工手册', '写清哪步用旗舰模型、哪步用便宜模型。'],
       ['02 · 实战原创', '《审稿耗时压缩 70%》', '用真实前后对比说话。'],
-      ['03 · 存进百宝箱', '自动质检 Skill', '团队和 Pro 会员一键装上就能用。'],
+      ['03 · 存进百宝箱', '自动质检 Skill', '把检查步骤留给下一次任务。'],
       ['04 · 产品孵化', '独立小插件', '外部也高频需要时，包装成独立产品。'],
     ],
     ui: [
@@ -6466,7 +6014,7 @@
     try {
       localStorage.setItem(ITEMS_KEY, JSON.stringify(items));
       localStorage.setItem(DAYNOTES_KEY, JSON.stringify(dayNotes));
-    } catch (e) {}
+    } catch (e) { reportStorageFailure('待办与小结', e); }
     if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
       clearTimeout(serverSyncTimer);
       serverSyncTimer = setTimeout(() => {
@@ -8187,7 +7735,7 @@
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast('已导出全部待办与每日小结备份');
+      showToast('已导出待办与小结，不含截图文件');
     });
   }
   if (importBtn && importFileInput) {
@@ -8619,9 +8167,15 @@ document.querySelectorAll('[data-jargon-translator]').forEach((card) => {
   }
 
   function saveQueueState() {
-    if (!hasQueueMods()) localStorage.removeItem(QUEUE_KEY);
-    else localStorage.setItem(QUEUE_KEY, JSON.stringify(queueState));
-    if (queueResetBtn) queueResetBtn.hidden = !hasQueueMods();
+    try {
+      if (!hasQueueMods()) localStorage.removeItem(QUEUE_KEY);
+      else localStorage.setItem(QUEUE_KEY, JSON.stringify(queueState));
+      if (queueResetBtn) queueResetBtn.hidden = !hasQueueMods();
+      return true;
+    } catch (error) {
+      reportStorageFailure('播客清单', error);
+      return false;
+    }
   }
 
   function applySelectTone(sel, status) {
@@ -8740,7 +8294,7 @@ document.querySelectorAll('[data-jargon-translator]').forEach((card) => {
     const customMatch = queueState.custom.find((c) => c.id === id);
     if (customMatch) customMatch.status = next;
     else queueState.statuses[id] = next;
-    saveQueueState();
+    if (!saveQueueState()) return;
     refreshQueueView();
     podToast('✓ 已更新播客状态');
   });
@@ -8751,7 +8305,7 @@ document.querySelectorAll('[data-jargon-translator]').forEach((card) => {
     const id = delBtn.getAttribute('data-pq-remove');
     queueState.custom = queueState.custom.filter((c) => c.id !== id);
     delBtn.closest('.pq-card')?.remove();
-    saveQueueState();
+    if (!saveQueueState()) return;
     refreshQueueView();
     podToast('已从待听清单移除');
   });
@@ -8779,8 +8333,8 @@ document.querySelectorAll('[data-jargon-translator]').forEach((card) => {
         status,
       };
       queueState.custom.unshift(item);
+      if (!saveQueueState()) { queueState.custom.shift(); return; }
       queueList.prepend(createCustomCardEl(item));
-      saveQueueState();
       refreshQueueView();
       queueAddForm.reset();
       podToast('✦ 已加入播客待听 / 待总结清单');
@@ -8815,7 +8369,8 @@ document.querySelectorAll('[data-jargon-translator]').forEach((card) => {
   function saveAllStore(map) {
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify(map));
-    } catch (e) {}
+      return true;
+    } catch (e) { reportStorageFailure('划线与笔记', e); return false; }
   }
 
   function entryTotalCount(entry) {
@@ -8919,7 +8474,7 @@ document.querySelectorAll('[data-jargon-translator]').forEach((card) => {
     } else {
       allStore[slug] = entry;
     }
-    saveAllStore(allStore);
+    const saved = saveAllStore(allStore);
 
     if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
       clearTimeout(serverSyncTimer);
@@ -8931,6 +8486,7 @@ document.querySelectorAll('[data-jargon-translator]').forEach((card) => {
         }).catch(() => {});
       }, 450);
     }
+    return saved;
   }
 
   /* Optional local server hydration on localhost when localStorage has no entry yet */
@@ -8953,7 +8509,7 @@ document.querySelectorAll('[data-jargon-translator]').forEach((card) => {
       .catch(() => {});
   }
 
-  const SKIP_ANCESTOR = 'button, input, textarea, script, style, .dcb-bar, .doc-zoom-pill, .pqc-actions, .pro-gate-wrapper, .interactive-sandbox, .cv-skin-studio, .cv-fx-grid, .cv-springs-box, .cv-flipbook-box';
+  const SKIP_ANCESTOR = 'button, input, textarea, script, style, .dcb-bar, .doc-zoom-pill, .pqc-actions, .interactive-sandbox, .cv-skin-studio, .cv-fx-grid, .cv-springs-box, .cv-flipbook-box';
 
   function collectTextSegments() {
     const walker = document.createTreeWalker(proseEl, NodeFilter.SHOW_TEXT, {
@@ -9460,7 +9016,7 @@ document.querySelectorAll('[data-jargon-translator]').forEach((card) => {
       const hl = entry.highlights.find((item) => item.id === activeHlId);
       if (hl && rnpInput) {
         hl.note = rnpInput.value.trim();
-        persist();
+        if (!persist()) return;
         renderEverything();
         showToast(hl.note ? '✦ 想法已保存' : '已清除该条想法');
       }
@@ -9493,23 +9049,29 @@ document.querySelectorAll('[data-jargon-translator]').forEach((card) => {
   /* Article-level memo auto-save */
   if (memoInput) {
     memoInput.value = entry.articleNote || '';
+    function flushMemo() {
+      clearTimeout(memoSaveTimer);
+      memoSaveTimer = null;
+      entry.articleNote = memoInput.value;
+      const saved = persist();
+      updateCountBadges();
+      renderInlineSummary();
+      if (memoStatus) memoStatus.textContent = saved ? '已存当前浏览器 ✓' : '保存失败，请复制';
+    }
     memoInput.addEventListener('input', () => {
       if (memoStatus) memoStatus.textContent = '输入中…';
       clearTimeout(memoSaveTimer);
-      memoSaveTimer = setTimeout(() => {
-        entry.articleNote = memoInput.value;
-        persist();
-        updateCountBadges();
-        renderInlineSummary();
-        if (memoStatus) memoStatus.textContent = '已自动保存 ✓';
-      }, 320);
+      memoSaveTimer = setTimeout(flushMemo, 320);
     });
+    memoInput.addEventListener('blur', () => { if (memoSaveTimer) flushMemo(); });
+    window.addEventListener('pagehide', () => { if (memoSaveTimer) flushMemo(); });
   }
 
   /* Export & Import JSON Backup */
   if (exportBtn) {
     exportBtn.addEventListener('click', () => {
       const data = loadAllStore();
+      if (entry.articleNote || entry.highlights.length) data[slug] = entry;
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -9531,7 +9093,7 @@ document.querySelectorAll('[data-jargon-translator]').forEach((card) => {
         const imported = JSON.parse(await file.text());
         if (imported && typeof imported === 'object') {
           const merged = { ...loadAllStore(), ...imported };
-          saveAllStore(merged);
+          if (!saveAllStore(merged)) return;
           if (merged[slug]) {
             entry = {
               articleNote: String(merged[slug].articleNote || ''),
@@ -9647,7 +9209,8 @@ document.querySelectorAll('[data-jargon-translator]').forEach((card) => {
       });
       if (Object.keys(cleaned).length) localStorage.setItem(POD_KEY, JSON.stringify(cleaned));
       else localStorage.removeItem(POD_KEY);
-    } catch (e) {}
+      return true;
+    } catch (e) { reportStorageFailure('播客笔记', e); return false; }
   }
 
   function formatTs(ts) {
@@ -9780,7 +9343,7 @@ document.querySelectorAll('[data-jargon-translator]').forEach((card) => {
             const cardLink = document.querySelector(`[data-pod-card][data-pod-slug="${CSS.escape(slug)}"] a.pod-card-head`);
             const href = cardLink
               ? `${cardLink.getAttribute('href')}#pod-notes-workbench`
-              : `/read/${encodeURIComponent(slug)}#pod-notes-workbench`;
+              : `${window.__BASE_PATH__ || ''}/read/${encodeURIComponent(slug)}#pod-notes-workbench`;
             const previewLis = [];
             c.podItems.forEach((it) => {
               const tag = TYPE_LABELS[it.type] || '笔记';
@@ -9868,7 +9431,7 @@ document.querySelectorAll('[data-jargon-translator]').forEach((card) => {
   function saveItems() {
     const store = readJson(POD_KEY);
     store[slug] = items;
-    writePodStore(store);
+    return writePodStore(store);
   }
 
   function syncStarredQuotes() {
@@ -9980,7 +9543,7 @@ document.querySelectorAll('[data-jargon-translator]').forEach((card) => {
       createdAt: Date.now(),
     };
     items.unshift(entry);
-    saveItems();
+    if (!saveItems()) { items.shift(); return null; }
     renderList();
     return entry;
   }
@@ -10006,11 +9569,11 @@ document.querySelectorAll('[data-jargon-translator]').forEach((card) => {
       const existing = items.find((it) => it.quote && it.quote.trim() === q);
       if (existing) {
         items = items.filter((it) => it.id !== existing.id);
-        saveItems();
+        if (!saveItems()) return;
         renderList();
         toast('已从听后重点清单移除');
       } else {
-        addItem({ type: 'highlight', quote: q, note: '', anchor });
+        if (!addItem({ type: 'highlight', quote: q, note: '', anchor })) return;
         toast('✦ 已将这句金句加入文末重点清单');
       }
       return;
@@ -10055,7 +9618,7 @@ document.querySelectorAll('[data-jargon-translator]').forEach((card) => {
         return;
       }
       const anchor = anchorSel?.value || '整期通用';
-      addItem({ type: activeType, quote: '', note: text, anchor });
+      if (!addItem({ type: activeType, quote: '', note: text, anchor })) return;
       if (inputEl) inputEl.value = '';
       if (activeFilter !== 'all' && activeFilter !== activeType) {
         activeFilter = 'all';
@@ -10091,7 +9654,7 @@ document.querySelectorAll('[data-jargon-translator]').forEach((card) => {
       const target = items.find((i) => i.id === id);
       if (!target) return;
       target.done = chk.checked;
-      saveItems();
+      if (!saveItems()) return;
       renderList();
     });
 
@@ -10116,7 +9679,7 @@ document.querySelectorAll('[data-jargon-translator]').forEach((card) => {
         const target = items.find((i) => i.id === id);
         if (target && ta) {
           target.note = ta.value.trim();
-          saveItems();
+          if (!saveItems()) return;
         }
         editingId = null;
         renderList();
@@ -10142,7 +9705,7 @@ document.querySelectorAll('[data-jargon-translator]').forEach((card) => {
         const id = delBtn.getAttribute('data-pnb-del');
         items = items.filter((i) => i.id !== id);
         if (editingId === id) editingId = null;
-        saveItems();
+        if (!saveItems()) return;
         renderList();
         toast('已删除该条记录');
       }
@@ -10160,7 +9723,7 @@ document.querySelectorAll('[data-jargon-translator]').forEach((card) => {
         const target = items.find((i) => i.id === id);
         if (target) {
           target.note = ta.value.trim();
-          saveItems();
+          if (!saveItems()) return;
         }
         editingId = null;
         renderList();

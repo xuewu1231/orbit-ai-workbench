@@ -181,7 +181,7 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, { ok: true, data: store });
     }
 
-    if (req.method === 'POST' && (pathname === '/api/vault-add' || pathname === '/api/subscribe' || pathname === '/api/feedback' || pathname === '/api/annotations' || pathname === '/api/todos' || pathname === '/api/mindmaps') && !writesEnabled()) {
+    if (req.method === 'POST' && (pathname === '/api/vault-add' || pathname === '/api/feedback' || pathname === '/api/annotations' || pathname === '/api/todos' || pathname === '/api/mindmaps') && !writesEnabled()) {
       res.writeHead(403, { 'Content-Type': 'application/json; charset=utf-8' });
       res.end(JSON.stringify({ ok: false, error: 'writes-disabled' }));
       return;
@@ -240,11 +240,6 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && pathname === '/api/vault-add') {
       const payload = await readRequestBody(req);
       if (payload.name && payload.whyGood) addVaultItem(payload);
-      return sendJson(res, { ok: true });
-    }
-    if (req.method === 'POST' && pathname === '/api/subscribe') {
-      const payload = await readRequestBody(req);
-      if (payload.email) appendJsonLog('subscribers.json', { email: String(payload.email) });
       return sendJson(res, { ok: true });
     }
     if (req.method === 'POST' && pathname === '/api/feedback') {
