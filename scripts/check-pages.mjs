@@ -107,6 +107,11 @@ for(const [route,html] of pages) {
     assert.equal(html.includes(`${base}/${name}?v=`),expected,`${route} ${name}`);
     if (expected) assert(fs.existsSync(path.join(root,name)),name);
   }
+  const isCreator = route === '/creator/';
+  for (const name of ['creator-studio.js','creator-studio.css']) {
+    assert.equal(html.includes(`${base}/${name}?v=`),isCreator,`${route} ${name}`);
+    if (isCreator) assert(fs.existsSync(path.join(root,name)),name);
+  }
 }
 console.log('Checked question trails, lab studies, dialog links and selective asset loading.');
 
@@ -117,7 +122,7 @@ for (const [route,html] of pages) {
   assert(quick && ['products','mindmap'].every(id=>quick.includes(`href="${base}/${id}/"`)),`Missing tool links on ${route}`);
   assert.equal(html.includes(`${base}/planetarium.js?v=`),route==='/'||route==='/questions/',`3D assets on ${route}`);
   const worlds = [...html.matchAll(/data-world="(\d+)"/g)];
-  if(worlds.length)assert.equal(worlds.length,route==='/'?6:3,route);
+  if(worlds.length)assert.equal(worlds.length,route==='/'?6:vault.questions.length,route);
 }
 assert(fs.existsSync(path.join(root,'planetarium.js')));
 console.log('Checked direct links to both private tools and the two 3D maps.');
