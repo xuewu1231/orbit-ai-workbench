@@ -107,6 +107,11 @@ for(const [route,html] of pages) {
     assert.equal(html.includes(`${base}/${name}?v=`),expected,`${route} ${name}`);
     if (expected) assert(fs.existsSync(path.join(root,name)),name);
   }
+  const isCreator = route === '/creator/';
+  for (const name of ['creator-studio.js','creator-studio.css']) {
+    assert.equal(html.includes(`${base}/${name}?v=`),isCreator,`${route} ${name}`);
+    if (isCreator) assert(fs.existsSync(path.join(root,name)),name);
+  }
 }
 console.log('Checked question trails, lab studies, dialog links and selective asset loading.');
 
